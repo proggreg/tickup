@@ -1,5 +1,6 @@
 import { serverSupabaseClient } from '#supabase/server';
 import { objectToCamel } from 'ts-case-convert';
+import { resolveDayRange } from '~~/server/utils/dayRange';
 
 export default defineEventHandler(async (event) => {
     try {
@@ -7,16 +8,13 @@ export default defineEventHandler(async (event) => {
         const supabase = await serverSupabaseClient(event);
 
         if (query.today) {
-            const start = new Date();
-            start.setHours(0, 0, 0, 0);
-            const end = new Date();
-            end.setHours(23, 59, 59, 999);
+            const { start, end } = resolveDayRange(query);
 
             const { data, error } = await supabase
                 .from('Todos')
                 .select('*')
-                .gte('due_date', start.toISOString())
-                .lt('due_date', end.toISOString());
+                .gte('due_date', start)
+                .lt('due_date', end);
 
             if (error) {
                 console.error('Supabase error:', error);
@@ -59,13 +57,12 @@ export default defineEventHandler(async (event) => {
         }
 
         if (query.overdue) {
-            const start = new Date();
-            start.setHours(0, 0, 0, 0);
+            const { start } = resolveDayRange(query);
 
             const { data, error } = await supabase
                 .from('Todos')
                 .select('*')
-                .lt('due_date', start.toISOString())
+                .lt('due_date', start)
                 .is('parent_id', null)
                 .order('due_date', { ascending: false });
 
