@@ -108,6 +108,10 @@ jobs:
                   NODE_ENV: test
                   NODE_OPTIONS: '--max-old-space-size=4096 --no-warnings'
 
+            - name: Print failure page snapshots
+              if: failure()
+              run: find test-results -name error-context.md -exec sh -c 'echo "=== $1"; cat "$1"' _ {} \; || true
+
             - name: Upload test results
               uses: actions/upload-artifact@v4
               if: always()

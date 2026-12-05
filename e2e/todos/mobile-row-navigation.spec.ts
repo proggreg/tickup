@@ -36,6 +36,9 @@ test.describe('Tapping a task row on mobile', () => {
 
         await page.waitForURL(/\/todo\/\d+$/);
         await expect(page.getByText('Page not found')).toHaveCount(0);
-        await expect(page.getByTestId('todo-detail-title').locator('input')).toHaveValue(todoName);
+        const titleField = page
+            .getByTestId('todo-detail-title')
+            .locator('textarea:not(.v-textarea__sizer)');
+        await expect(titleField).toHaveValue(todoName);
     });
 });
