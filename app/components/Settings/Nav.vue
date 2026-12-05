@@ -9,6 +9,7 @@ const emit = defineEmits<{ navigate: [section: string] }>();
 const navItems = [
     { id: 'workflow', icon: 'mdi-circle-slice-4', label: 'Workflow' },
     { id: 'integrations', icon: 'mdi-puzzle-outline', label: 'Integrations' },
+    { id: 'tokens', icon: 'mdi-key-outline', label: 'Access tokens' },
     { id: 'account', icon: 'mdi-account-outline', label: 'Account' },
 ];
 </script>
@@ -28,7 +29,10 @@ const navItems = [
                 :size="16"
                 :style="{ opacity: activeSection === item.id ? 1 : 0.7 }"
             />
-            <span class="settings-nav__label" style="margin-left: 8px">{{ item.label }}</span>
+            <span
+                class="settings-nav__label"
+                style="margin-left: 8px"
+            >{{ item.label }}</span>
         </v-list-item>
     </v-list>
 </template>

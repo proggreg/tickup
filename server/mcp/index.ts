@@ -1,20 +1,30 @@
 import { parseCookies, getHeader, getRequestURL } from 'h3';
 import { verifySupabaseAccessToken } from '../utils/oauth';
+import { bearerFromHeader, isMcpToken } from '../utils/mcpTokens';
+import { resolveMcpTokenSession } from './utils/auth';
 
 export default defineMcpHandler({
     middleware: async (event) => {
         const cookies = parseCookies(event);
         const hasSupabaseSession = Object.keys(cookies).some(
-            (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
+            k => k.startsWith('sb-') && k.endsWith('-auth-token'),
         );
         if (hasSupabaseSession) {
             event.context.hasSession = true;
             return;
         }
 
-        const auth = getHeader(event, 'authorization');
-        if (auth?.toLowerCase().startsWith('bearer ')) {
-            const token = auth.slice(7).trim();
+        const token = bearerFromHeader(getHeader(event, 'authorization'));
+        if (isMcpToken(token)) {
+            const session = await resolveMcpTokenSession(event, token);
+            if (session) {
+                event.context.hasSession = true;
+                event.context.user = { id: session.userId };
+                event.context.bearerToken = session.accessToken;
+                return;
+            }
+        }
+        else if (token) {
             const supabaseUrl = useRuntimeConfig(event).public.supabaseUrl as string | undefined;
             if (supabaseUrl) {
                 const claims = await verifySupabaseAccessToken(token, { supabaseUrl });
