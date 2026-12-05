@@ -9,20 +9,21 @@ CREATE TABLE IF NOT EXISTS "public"."mcp_tokens" (
     created_at timestamptz NOT NULL DEFAULT now(),
     last_used_at timestamptz,
     expires_at timestamptz,
-    revoked_at timestamptz
+    revoked_at timestamptz,
+    CONSTRAINT mcp_tokens_name_length CHECK (char_length(name) BETWEEN 1 AND 100),
+    CONSTRAINT mcp_tokens_expiry_after_creation CHECK (expires_at IS NULL OR expires_at > created_at)
 );
 
 CREATE INDEX IF NOT EXISTS mcp_tokens_user_id_idx ON "public"."mcp_tokens" (user_id);
 
 ALTER TABLE "public"."mcp_tokens" ENABLE ROW LEVEL SECURITY;
 
--- Users can see, create and revoke only their own tokens.
--- Token lookup by hash during MCP auth uses the service role, which bypasses RLS.
+-- Users can only read their own tokens. Creating and revoking go through the
+-- API routes, which authenticate the user and then write with the service role.
+-- There are deliberately no INSERT/UPDATE/DELETE policies: otherwise any user
+-- JWT (e.g. a stolen 1-hour token) could insert a permanent token with a chosen
+-- hash, or un-revoke one, directly through PostgREST.
 CREATE POLICY "mcp_tokens_select_own" ON "public"."mcp_tokens"
     FOR SELECT USING (auth.uid() = user_id);
 
-CREATE POLICY "mcp_tokens_insert_own" ON "public"."mcp_tokens"
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "mcp_tokens_update_own" ON "public"."mcp_tokens"
-    FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+REVOKE INSERT, UPDATE, DELETE ON "public"."mcp_tokens" FROM anon, authenticated;

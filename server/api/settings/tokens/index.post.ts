@@ -1,15 +1,13 @@
-import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
 import type { Database } from '~/types/database.types';
 import { generateMcpToken } from '../../../utils/mcpTokens';
+import { requireBrowserUser } from '../../../utils/requireBrowserUser';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_EXPIRY_DAYS = 365;
 
 export default defineEventHandler(async (event) => {
-    const user = await serverSupabaseUser(event);
-    if (!user) {
-        throw createError({ statusCode: 401, message: 'Unauthorized' });
-    }
+    const user = await requireBrowserUser(event);
 
     const body = await readBody<{ name?: unknown; expiresInDays?: unknown }>(event);
     const name = typeof body?.name === 'string' ? body.name.trim() : '';
@@ -33,7 +31,8 @@ export default defineEventHandler(async (event) => {
     }
 
     const { token, hash, prefix } = generateMcpToken();
-    const supabase = await serverSupabaseClient<Database>(event);
+    // Writes use the service role: RLS deliberately has no INSERT policy (see migration).
+    const supabase = serverSupabaseServiceRole<Database>(event);
     const { data, error } = await supabase
         .from('mcp_tokens')
         .insert({ user_id: user.sub, name, token_hash: hash, prefix, expires_at: expiresAt })

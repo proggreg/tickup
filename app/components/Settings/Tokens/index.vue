@@ -24,9 +24,7 @@ const expiryOptions = [
     { title: 'No expiry', value: null },
 ];
 
-const mcpConfigSnippet = computed(
-    () => `"Authorization": "Bearer \${TICKUP_MCP_TOKEN}"`,
-);
+const mcpConfigSnippet = '"Authorization": "Bearer ${TICKUP_MCP_TOKEN}"';
 
 function formatDate(value: string | null) {
     return value ? new Date(value).toLocaleDateString() : 'Never';
@@ -67,18 +65,33 @@ async function createToken() {
 
 async function copyToken() {
     if (!createdToken.value) return;
-    await navigator.clipboard.writeText(createdToken.value);
-    notify('Token copied');
+    try {
+        await navigator.clipboard.writeText(createdToken.value);
+        notify('Token copied');
+    }
+    catch {
+        notify('Copy failed. Select the token and copy it manually.');
+    }
 }
 
-async function revokeToken(token: McpToken) {
+const tokenToRevoke = ref<McpToken | null>(null);
+const revoking = ref(false);
+
+async function confirmRevoke() {
+    const token = tokenToRevoke.value;
+    if (!token) return;
+    revoking.value = true;
     try {
         await $fetch(`/api/settings/tokens/${token.id}`, { method: 'DELETE' });
         tokens.value = tokens.value.filter(t => t.id !== token.id);
         notify(`Revoked "${token.name}"`);
+        tokenToRevoke.value = null;
     }
     catch {
         notify('Failed to revoke access token');
+    }
+    finally {
+        revoking.value = false;
     }
 }
 
@@ -187,7 +200,7 @@ onMounted(loadTokens);
                         color="error"
                         size="small"
                         :data-testid="`revoke-token-${token.id}`"
-                        @click="revokeToken(token)"
+                        @click="tokenToRevoke = token"
                     >
                         Revoke
                     </v-btn>
@@ -201,5 +214,30 @@ onMounted(loadTokens);
         >
             No active tokens.
         </p>
+        <v-dialog
+            :model-value="!!tokenToRevoke"
+            max-width="420"
+            @update:model-value="tokenToRevoke = null"
+        >
+            <v-card :title="`Revoke ${tokenToRevoke?.name}?`">
+                <v-card-text>
+                    Any client using this token loses access immediately. This can't be undone.
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer />
+                    <v-btn @click="tokenToRevoke = null">
+                        Cancel
+                    </v-btn>
+                    <v-btn
+                        color="error"
+                        data-testid="confirm-revoke-token"
+                        :loading="revoking"
+                        @click="confirmRevoke"
+                    >
+                        Revoke
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
     </v-card>
 </template>

@@ -1,6 +1,6 @@
 import { parseCookies, getHeader, getRequestURL } from 'h3';
 import { verifySupabaseAccessToken } from '../utils/oauth';
-import { bearerFromHeader, isMcpToken } from '../utils/mcpTokens';
+import { bearerFromHeader, looksLikeMcpToken, McpTokenUnavailableError } from '../utils/mcpTokens';
 import { resolveMcpTokenSession } from './utils/auth';
 
 export default defineMcpHandler({
@@ -15,8 +15,22 @@ export default defineMcpHandler({
         }
 
         const token = bearerFromHeader(getHeader(event, 'authorization'));
-        if (isMcpToken(token)) {
-            const session = await resolveMcpTokenSession(event, token);
+        if (looksLikeMcpToken(token)) {
+            let session;
+            try {
+                session = await resolveMcpTokenSession(event, token);
+            }
+            catch (err) {
+                if (!(err instanceof McpTokenUnavailableError)) throw err;
+                return new Response(JSON.stringify({ error: 'temporarily_unavailable' }), {
+                    status: 503,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'no-store',
+                        'Retry-After': '5',
+                    },
+                });
+            }
             if (session) {
                 event.context.hasSession = true;
                 event.context.user = { id: session.userId };

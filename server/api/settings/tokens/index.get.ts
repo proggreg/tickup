@@ -1,11 +1,9 @@
-import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseClient } from '#supabase/server';
 import type { Database } from '~/types/database.types';
+import { requireBrowserUser } from '../../../utils/requireBrowserUser';
 
 export default defineEventHandler(async (event) => {
-    const user = await serverSupabaseUser(event);
-    if (!user) {
-        throw createError({ statusCode: 401, message: 'Unauthorized' });
-    }
+    const user = await requireBrowserUser(event);
 
     const supabase = await serverSupabaseClient<Database>(event);
     const { data, error } = await supabase
@@ -13,6 +11,7 @@ export default defineEventHandler(async (event) => {
         .select('id, name, prefix, created_at, last_used_at, expires_at')
         .eq('user_id', user.sub)
         .is('revoked_at', null)
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
         .order('created_at', { ascending: false });
 
     if (error) {

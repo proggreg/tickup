@@ -9,7 +9,8 @@ import {
 import {
     bearerFromHeader,
     exchangeMcpToken,
-    isMcpToken,
+    looksLikeMcpToken,
+    McpTokenUnavailableError,
     type McpTokenSession,
 } from '../../utils/mcpTokens';
 
@@ -20,6 +21,7 @@ function publicSupabaseConfig(event: H3Event) {
 /**
  * Resolve a personal access token (tkp_…) on the request into a Supabase
  * session for its owner. Memoised on the event so the exchange runs once per request.
+ * Returns null for an invalid token; throws McpTokenUnavailableError on outages.
  */
 export async function resolveMcpTokenSession(
     event: H3Event,
@@ -56,8 +58,17 @@ export async function mcpSupabaseClient(event: H3Event): Promise<SupabaseClient>
 
     if (!bearer) return serverSupabaseClient(event);
 
-    if (isMcpToken(bearer)) {
-        const session = await resolveMcpTokenSession(event, bearer);
+    if (looksLikeMcpToken(bearer)) {
+        let session: McpTokenSession | null;
+        try {
+            session = await resolveMcpTokenSession(event, bearer);
+        }
+        catch (err) {
+            if (err instanceof McpTokenUnavailableError) {
+                throw createError({ statusCode: 503, statusMessage: 'Token service unavailable' });
+            }
+            throw err;
+        }
         if (!session) {
             throw createError({ statusCode: 401, statusMessage: 'Invalid access token' });
         }
