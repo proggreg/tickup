@@ -50,4 +50,56 @@ test.describe('Sort list by priority', () => {
         const titles = page.getByTestId('todo-title');
         await expect(titles.first()).toHaveText(highName);
     });
+
+    // Regression: "Default" after "Priority" left the list in priority order,
+    // and the direction arrow pointed down while the sort was ascending.
+    test('Default restores the original order and the arrow matches the direction', async ({
+        listAPI,
+        page,
+    }) => {
+        const list = await listAPI.new({
+            name: `Sort Default List ${uuidv4()}`,
+            listType: 'simple',
+        });
+
+        const lowName = `Low ${uuidv4()}`;
+        const highName = `High ${uuidv4()}`;
+        for (const [name, priorityLev] of [[lowName, 'low'], [highName, 'high']]) {
+            await page.request.post('/api/todo', {
+                data: {
+                    name,
+                    listId: list.id,
+                    status: 'Open',
+                    priorityLev,
+                    color: '#87909e',
+                    links: [],
+                    attachments: [],
+                    edit: false,
+                },
+            });
+        }
+
+        await page.goto(`/list/${list.id}`);
+        await page.waitForLoadState('networkidle');
+
+        const titles = page.getByTestId('todo-title');
+        await expect(titles.first()).toHaveText(lowName);
+
+        const direction = page.getByTestId('list-sort-direction');
+        await expect(direction).toHaveAttribute('aria-label', 'Sort ascending');
+        await expect(direction.locator('.mdi-arrow-up')).toHaveCount(1);
+        await direction.click();
+        await expect(direction).toHaveAttribute('aria-label', 'Sort descending');
+        await expect(direction.locator('.mdi-arrow-down')).toHaveCount(1);
+        await direction.click();
+
+        await page.getByTestId('list-sort-select').click();
+        await page.getByRole('option', { name: 'Priority' }).click();
+        await expect(titles.first()).toHaveText(highName);
+
+        await page.getByTestId('list-sort-select').click();
+        await page.getByRole('option', { name: 'Default' }).click();
+        await expect(titles.first()).toHaveText(lowName);
+    });
 });
+

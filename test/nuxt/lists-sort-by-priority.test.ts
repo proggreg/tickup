@@ -25,4 +25,29 @@ describe('lists store - sortByPriority', () => {
             'no priority',
         ]);
     });
+
+    // Regression: choosing "Default" after "Priority" in List/Sort.vue left the
+    // list in priority order because the default branch did nothing.
+    it('sortByOrder restores the saved order after a priority sort', () => {
+        const store = useListsStore();
+        store.currentList.todos = [
+            { name: 'first', order: 0, priorityLev: 'low' },
+            { name: 'unordered newer', priorityLev: 'high', createdAt: '2026-02-01T00:00:00Z' },
+            { name: 'second', order: 1, priorityLev: 'high' },
+            { name: 'third', order: 2, priorityLev: '' },
+            { name: 'unordered older', priorityLev: 'high', createdAt: '2026-01-01T00:00:00Z' },
+        ] as Task[];
+
+        store.sortByPriority('ascending');
+        store.sortByOrder();
+
+        expect(store.currentList.todos.map(t => t.name)).toEqual([
+            'first',
+            'second',
+            'third',
+            'unordered older',
+            'unordered newer',
+        ]);
+    });
 });
+

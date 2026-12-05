@@ -11,6 +11,9 @@ function applySort() {
     else if (selectedSort.value === 'dueDate') {
         store.sortByDate(sortDirection.value);
     }
+    else {
+        store.sortByOrder();
+    }
 }
 
 // Start each list on its saved default sort
@@ -24,16 +27,9 @@ watch(
 );
 
 watch([selectedSort, sortDirection], applySort);
-const icon = ref('mdi-arrow-down');
+const icon = computed(() => (sortDirection.value === 'ascending' ? 'mdi-arrow-up' : 'mdi-arrow-down'));
 function changeIcon() {
-    if (sortDirection.value === 'ascending') {
-        sortDirection.value = 'descending';
-        icon.value = 'mdi-arrow-down';
-    }
-    else {
-        sortDirection.value = 'ascending';
-        icon.value = 'mdi-arrow-up';
-    }
+    sortDirection.value = sortDirection.value === 'ascending' ? 'descending' : 'ascending';
 }
 </script>
 
@@ -53,6 +49,8 @@ function changeIcon() {
         <v-col>
             <v-btn
                 :icon="icon"
+                data-testid="list-sort-direction"
+                :aria-label="`Sort ${sortDirection}`"
                 @click="changeIcon"
             />
         </v-col>

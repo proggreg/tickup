@@ -367,6 +367,16 @@ export const useListsStore = defineStore('lists', {
                 return newDirection === 'ascending' ? result : -result;
             });
         },
+        // Restore the list's saved order (what /api/list/:id returns). Todos without an
+        // order go last, oldest first.
+        sortByOrder() {
+            const created = (t: Task) => (t.createdAt ? new Date(t.createdAt).getTime() : 0);
+            this.currentList.todos.sort(
+                (a, b) =>
+                    (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY)
+                    || created(a) - created(b),
+            );
+        },
         sortByPriority(newDirection: string) {
             const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
             this.currentList.todos.sort((a, b) => {

@@ -17,6 +17,7 @@ declare global {
         selected?: boolean;
         color?: string;
         priorityLev?: string;
+        order?: number | null;
         githubBranchName?: string;
         githubRepo?: string;
         githubLink?: string;
