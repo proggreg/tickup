@@ -80,6 +80,7 @@
         "zod": "^4.4.2"
     },
     "dependencies": {
+        "@ai-sdk/mcp": "^2.0.110",
         "@aws-sdk/client-bedrock": "^3.922.0",
         "@aws-sdk/client-bedrock-runtime": "^3.922.0",
         "@aws-sdk/client-s3": "^3.922.0",
@@ -92,6 +93,8 @@
         "@types/bcrypt": "^6.0.0",
         "@vite-pwa/nuxt": "^1.0.7",
         "@vuepic/vue-datepicker": "^12.0.0",
+        "agents": "^0.19.0",
+        "ai": "^7.1.1",
         "aws-sdk": "^2.1692.0",
         "cheerio": "^1.1.2",
         "jose": "^6.2.3",

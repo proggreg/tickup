@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Client } from '@modelcontextprotocol/sdk/client/index';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
 const transport = new StreamableHTTPClientTransport(new URL(location.origin + '/mcp'));
 const mcpClient = new Client({ name: 'tickup-client', version: '0.0.1' }, { capabilities: {} });
