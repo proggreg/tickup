@@ -1,7 +1,7 @@
 export { Task, Status, List };
 
 declare global {
-    type ViewType = 'list' | 'board';
+    type View = 'list' | 'table' | 'board';
     type ListType = 'simple' | 'table' | '';
 
     interface Task {
@@ -9,7 +9,7 @@ declare global {
         name: string;
         status?: string;
         id?: string;
-        dueDate?: Date;
+        dueDate?: string;
         listId?: string;
         list?: List;
         desc?: string;
@@ -17,6 +17,7 @@ declare global {
         selected?: boolean;
         color?: string;
         priorityLev?: string;
+        order?: number | null;
         githubBranchName?: string;
         githubRepo?: string;
         githubLink?: string;
@@ -62,6 +63,7 @@ declare global {
         icon?: string;
         githubRepo?: string;
         defaultView?: View;
+        defaultSort?: SortValue;
     }
 
     interface listsState {
@@ -73,13 +75,23 @@ declare global {
         todaysTodos: Task[];
         overdueTodos: Task[];
         recentTodos: Task[];
-        view: ViewType;
+        view: View;
         newTodo: Task;
         panelOpen: boolean;
     }
 
+    type SortValue = 'default' | 'priority' | 'dueDate';
+
+    interface SortOption {
+        text: string;
+        value: SortValue;
+    }
+
+    type SortOptions = SortOption[];
+
     interface Settings {
         statuses: Status[];
+        defaultSortOption: SortOptions;
     }
 
     export interface PwaInjection {
