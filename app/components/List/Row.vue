@@ -65,11 +65,11 @@ function relativeDue(
   }" @click="selectTodo(task)">
     <button class="task-check d-flex align-center justify-center flex-shrink-0"
       :style="{ border: `2px solid ${statusColor(task.status)}` }" @click.stop="toggleTodo(task)" />
-    <span class="flex-grow-1 text-truncate text-body-2 font-weight-medium task-name" data-testid="task-title">
+    <span class="flex-grow-1 text-truncate text-body-2 font-weight-medium task-name" data-testid="todo-title">
       {{ task.name }}
     </span>
     <div>
-      <v-icon v-if="priorityColor(task.priorityLev)" data-testid="task-priority-icon" size="14"
+      <v-icon v-if="priorityColor(task.priorityLev)" data-testid="todo-priority-icon" size="14"
         :color="priorityColor(task.priorityLev)" style="margin-top: -2px">
         mdi-flag
       </v-icon>
