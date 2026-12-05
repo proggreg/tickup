@@ -76,6 +76,7 @@ function formatDate(dateStr: string) {
             </v-list-item-title>
 
             <v-list-item-subtitle class="d-flex align-center ga-2 mt-1">
+                <PriorityIcon :level="item.priorityLev" size="13" />
                 <v-chip v-if="item.list" size="x-small" variant="tonal" label>
                     {{ item.list.name }}
                 </v-chip>

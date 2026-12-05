@@ -95,4 +95,36 @@ test.describe('Homepage - todos list', () => {
         expect(names).toContain(insideName);
         expect(names).not.toContain(outsideName);
     });
+
+    // Regression for task 7235: the today/overdue/all branches of /api/todos
+    // hand-mapped snake_case columns and dropped priority_lev, so My Work never
+    // showed a task's priority.
+    test('should return priorityLev for today and overdue todos', async ({ request }) => {
+        const testId = uuidv4();
+        const list = await createList(request, { name: `Test List ${testId}` });
+
+        const todayName = `Priority Today ${testId}`;
+        await createTodo(request, {
+            name: todayName,
+            dueDate: new Date(),
+            listId: list.id,
+            priorityLev: 'high',
+        });
+
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 2);
+        const overdueName = `Priority Overdue ${testId}`;
+        await createTodo(request, {
+            name: overdueName,
+            dueDate: yesterday,
+            listId: list.id,
+            priorityLev: 'low',
+        });
+
+        const today = await (await request.get('/api/todos?today=true')).json();
+        expect(today.find(todo => todo.name === todayName)?.priorityLev).toBe('high');
+
+        const overdue = await (await request.get('/api/todos?overdue=true')).json();
+        expect(overdue.find(todo => todo.name === overdueName)?.priorityLev).toBe('low');
+    });
 });

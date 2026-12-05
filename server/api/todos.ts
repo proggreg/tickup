@@ -21,20 +21,7 @@ export default defineEventHandler(async (event) => {
                 return [];
             }
 
-            // Transform snake_case fields to camelCase
-            return (data || []).map((todo) => ({
-                ...todo,
-                dueDate: todo.due_date,
-                completedDate: todo.completed_date,
-                userId: todo.user_id,
-                listId: todo.list_id,
-                parentId: todo.parent_id,
-                githubBranchName: todo.github_branch_name,
-                notificationDateTime: todo.notification_date_time,
-                notificationSent: todo.notification_sent,
-                createdAt: todo.created_at,
-                updatedAt: todo.updated_at,
-            }));
+            return (data || []).map(todo => objectToCamel(todo));
         }
 
         if (query.recent) {
@@ -71,19 +58,7 @@ export default defineEventHandler(async (event) => {
                 return [];
             }
 
-            // Transform snake_case fields to camelCase
-            return (data || []).map((todo) => ({
-                ...todo,
-                dueDate: todo.due_date,
-                completedDate: todo.completed_date,
-                userId: todo.user_id,
-                listId: todo.list_id,
-                githubBranchName: todo.github_branch_name,
-                notificationDateTime: todo.notification_date_time,
-                notificationSent: todo.notification_sent,
-                createdAt: todo.created_at,
-                updatedAt: todo.updated_at,
-            }));
+            return (data || []).map(todo => objectToCamel(todo));
         }
 
         const { data, error } = await supabase.from('Todos').select('*').is('parent_id', null);
@@ -93,19 +68,7 @@ export default defineEventHandler(async (event) => {
             return [];
         }
 
-        // Transform snake_case fields to camelCase
-        return (data || []).map((todo) => ({
-            ...todo,
-            dueDate: todo.due_date,
-            completedDate: todo.completed_date,
-            userId: todo.user_id,
-            listId: todo.list_id,
-            githubBranchName: todo.github_branch_name,
-            notificationDateTime: todo.notification_date_time,
-            notificationSent: todo.notification_sent,
-            createdAt: todo.created_at,
-            updatedAt: todo.updated_at,
-        }));
+        return (data || []).map(todo => objectToCamel(todo));
     } catch (error) {
         console.error('Error fetching todos:', error);
         return [];

@@ -33,20 +33,6 @@ function formatDue(todo: Task): string {
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-const PRIORITY_COLORS: Record<string, string> = {
-    high: '#ba1b24',
-    medium: '#e07b1f',
-    low: '#506076',
-};
-
-function priorityColor(level: string): string | null {
-    return PRIORITY_COLORS[level?.toLowerCase()] ?? null;
-}
-
-function priorityIcon(level: string): string {
-    return ['high', 'medium'].includes(level?.toLowerCase()) ? 'mdi-flag' : 'mdi-flag-outline';
-}
-
 function toggleStatus(todo: Task) {
     todo.status = todo.status === 'Closed' ? 'Open' : 'Closed';
     listsStore.updateTodo(todo);
@@ -235,7 +221,7 @@ function onComposerKey(e: KeyboardEvent) {
                                     <!-- Meta row -->
                                     <v-row
                                         v-if="
-                                            todo.priorityLev ||
+                                            findPriority(todo.priorityLev).key !== 'none' ||
                                             todo.dueDate ||
                                             todo.subtasks?.length
                                         "
@@ -244,19 +230,14 @@ function onComposerKey(e: KeyboardEvent) {
                                         class="flex-wrap ga-2"
                                     >
                                         <v-col
-                                            v-if="
-                                                todo.priorityLev && priorityColor(todo.priorityLev)
-                                            "
+                                            v-if="findPriority(todo.priorityLev).key !== 'none'"
                                             cols="auto"
-                                            :title="todo.priorityLev + ' priority'"
                                         >
-                                            <v-icon
+                                            <PriorityIcon
+                                                :level="todo.priorityLev"
                                                 size="13"
-                                                :color="priorityColor(todo.priorityLev)!"
                                                 style="margin-top: -2px"
-                                            >
-                                                {{ priorityIcon(todo.priorityLev) }}
-                                            </v-icon>
+                                            />
                                         </v-col>
 
                                         <v-col
