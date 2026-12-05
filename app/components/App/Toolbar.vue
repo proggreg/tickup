@@ -1,20 +1,23 @@
 <script setup lang="ts">
+import { flattenTree, removeFromTree } from '~/stores/helpers';
+
 const on = useToolbar();
 const store = useListsStore();
 
-const toolbarOn = computed(() => {
-    if (!store.currentList.todos || store.currentList.todos.length === 0) return false;
-    return store.currentList.todos.some((todo) => todo.selected);
-});
+// Subtasks are nested under their parents, so look through the whole tree
+const selectedTodos = computed(() =>
+    flattenTree(store.currentList.todos ?? []).filter((todo) => todo.selected),
+);
+
+const toolbarOn = computed(() => selectedTodos.value.length > 0);
 
 function deleteSelected() {
     // TODO use delete many
-    const deleteTodos = store.currentList.todos.filter((todo) => todo.selected);
-    for (const todo of deleteTodos) {
+    for (const todo of [...selectedTodos.value]) {
         if (!todo.id) continue;
         store.deleteTodo(todo.id);
+        store.currentList.todos = removeFromTree(store.currentList.todos ?? [], todo.id);
     }
-    store.currentList.todos = store.currentList.todos.filter((todo) => !todo.selected);
 
     on.value = false;
 }

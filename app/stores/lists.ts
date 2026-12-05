@@ -1,4 +1,10 @@
-import { createNewTodoState, createNewListState, localDayRange } from './helpers';
+import {
+    createNewTodoState,
+    createNewListState,
+    localDayRange,
+    findInTree,
+    removeFromTree,
+} from './helpers';
 
 // Serializes updateTodo calls so rapid bulk actions (e.g. checking several
 // todos in quick succession) don't fire a burst of concurrent PUT requests,
@@ -240,6 +246,7 @@ export const useListsStore = defineStore('lists', {
             });
             if (this.currentTodo?.subtasks) this.currentTodo.subtasks.push(subtask);
             else if (this.currentTodo) this.currentTodo.subtasks = [subtask];
+            this.groupUnderParent(subtask, parentId);
             return subtask;
         },
         async deleteSubtask(subtaskId: string | number) {
@@ -249,6 +256,25 @@ export const useListsStore = defineStore('lists', {
                     (s: Task) => String(s.id) !== String(subtaskId),
                 );
             }
+            this.currentList.todos = removeFromTree(this.currentList.todos ?? [], subtaskId);
+        },
+        /**
+         * Keep the current list's tree in step when a task becomes a subtask:
+         * take it out of wherever it sits and put it under its parent.
+         * The task panel's `currentTodo` may be a separate copy of the list item
+         * (e.g. on /todo/[id]), so this cannot rely on shared references.
+         */
+        groupUnderParent(subtask: Task, parentId: string | number) {
+            if (!this.currentList?.todos) return;
+            const todos = removeFromTree(this.currentList.todos, subtask.id);
+            const parent = findInTree(todos, parentId);
+            if (parent) {
+                if (!parent.subtasks) parent.subtasks = [];
+                if (!parent.subtasks.some((s: Task) => String(s.id) === String(subtask.id))) {
+                    parent.subtasks.push(subtask);
+                }
+            }
+            this.currentList.todos = todos;
         },
         debounceUpdateTodo: useDebounceFn(function (...args) {
             // @ts-expect-error: debounce context must be bound to the store, this workaround ensures correct `this`
@@ -257,13 +283,13 @@ export const useListsStore = defineStore('lists', {
         async deleteTodo(id: string) {
             await $fetch(`/api/todo/${id}`, { method: 'DELETE' });
 
-            this.currentList.todos = this.currentList.todos.filter((todo: Task) => todo.id !== id);
+            this.currentList.todos = removeFromTree(this.currentList.todos ?? [], id);
             this.todaysTodos = this.todaysTodos.filter((todo: Task) => todo.id !== id);
             this.overdueTodos = this.overdueTodos.filter((todo: Task) => todo.id !== id);
             this.todos = this.todos.filter((todo: Task) => todo.id !== id);
             for (const list of this.lists) {
                 if (list.todos) {
-                    list.todos = list.todos.filter((todo: Task) => todo.id !== id);
+                    list.todos = removeFromTree(list.todos, id);
                 }
             }
         },

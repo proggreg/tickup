@@ -2,7 +2,13 @@
 const listsStore = useListsStore();
 const settingsStore = useSettingsStore();
 const { mobile } = useDisplay();
-const props = defineProps<{ task: Task }>();
+const props = withDefaults(defineProps<{ task: Task; depth?: number }>(), { depth: 0 });
+
+const hasSubtasks = computed(() => !!props.task.subtasks?.length);
+const expanded = ref(true);
+const doneSubtasks = computed(
+    () => props.task.subtasks?.filter((s: Task) => s.status === 'Closed').length ?? 0,
+);
 
 function selectTodo(task: Task) {
     listsStore.setCurrentTodo(task);
@@ -41,45 +47,83 @@ function relativeDue(dueDate: string, done: boolean): { text: string; overdue: b
 </script>
 
 <template>
-    <div
-        class="task-row d-flex align-center ga-3 px-4 py-3 rounded-lg"
-        :class="{
-            'task-row--selected': listsStore.currentTodo?.id === task.id && listsStore.panelOpen,
-        }"
-        @click="selectTodo(task)"
-    >
-        <button
-            class="task-check d-flex align-center justify-center flex-shrink-0"
-            :style="{ border: `2px solid ${statusColor(task.status)}` }"
-            @click.stop="toggleTodo(task)"
-        />
-        <span
-            class="flex-grow-1 text-truncate text-body-2 font-weight-medium task-name"
-            data-testid="todo-title"
+    <div>
+        <div
+            class="task-row d-flex align-center ga-3 py-3 pr-4 rounded-lg"
+            :class="{
+                'task-row--selected':
+                    listsStore.currentTodo?.id === task.id && listsStore.panelOpen,
+            }"
+            :style="{ paddingLeft: `${8 + depth * 28}px` }"
+            data-testid="task-row"
+            :data-depth="depth"
+            @click="selectTodo(task)"
         >
-            {{ task.name }}
-        </span>
-        <div>
-            <PriorityIcon :level="task.priorityLev" style="margin-top: -2px" />
-        </div>
-        <span
-            class="w-20 d-inline-flex align-center ga-1 text-caption font-weight-medium flex-shrink-0"
-            :class="relativeDue(task.dueDate, false)?.overdue ? 'text-error' : 'text-disabled'"
-        >
-            <div style="width: 70px">
-                <v-icon size="13">
-                    {{
-                        relativeDue(task.dueDate, false)?.overdue
-                            ? 'mdi-calendar-alert'
-                            : 'mdi-calendar-blank-outline'
-                    }}
+            <v-btn
+                v-if="hasSubtasks"
+                icon
+                size="x-small"
+                variant="text"
+                density="compact"
+                class="flex-shrink-0"
+                data-testid="subtasks-toggle"
+                :aria-label="expanded ? 'Hide subtasks' : 'Show subtasks'"
+                :aria-expanded="expanded"
+                @click.stop="expanded = !expanded"
+            >
+                <v-icon size="16">
+                    {{ expanded ? 'mdi-chevron-down' : 'mdi-chevron-right' }}
                 </v-icon>
-                {{ relativeDue(task.dueDate, false)?.text }}
+            </v-btn>
+            <span v-else class="flex-shrink-0" style="width: 20px" />
+            <button
+                class="task-check d-flex align-center justify-center flex-shrink-0"
+                :style="{ border: `2px solid ${statusColor(task.status)}` }"
+                @click.stop="toggleTodo(task)"
+            />
+            <span
+                class="flex-grow-1 text-truncate text-body-2 font-weight-medium task-name"
+                :data-testid="depth === 0 ? 'todo-title' : 'subtask-title'"
+            >
+                {{ task.name }}
+            </span>
+            <span
+                v-if="hasSubtasks"
+                class="text-caption font-weight-medium text-medium-emphasis flex-shrink-0"
+                data-testid="subtask-count"
+            >
+                {{ doneSubtasks }}/{{ task.subtasks!.length }}
+            </span>
+            <div>
+                <PriorityIcon :level="task.priorityLev" style="margin-top: -2px" />
             </div>
-        </span>
-        <v-icon class="task-chevron flex-shrink-0" size="18" color="medium-emphasis">
-            mdi-chevron-right
-        </v-icon>
+            <span
+                class="w-20 d-inline-flex align-center ga-1 text-caption font-weight-medium flex-shrink-0"
+                :class="relativeDue(task.dueDate, false)?.overdue ? 'text-error' : 'text-disabled'"
+            >
+                <div style="width: 70px">
+                    <v-icon size="13">
+                        {{
+                            relativeDue(task.dueDate, false)?.overdue
+                                ? 'mdi-calendar-alert'
+                                : 'mdi-calendar-blank-outline'
+                        }}
+                    </v-icon>
+                    {{ relativeDue(task.dueDate, false)?.text }}
+                </div>
+            </span>
+            <v-icon class="task-chevron flex-shrink-0" size="18" color="medium-emphasis">
+                mdi-chevron-right
+            </v-icon>
+        </div>
+        <div v-if="hasSubtasks && expanded" data-testid="subtask-group">
+            <ListRow
+                v-for="subtask in task.subtasks"
+                :key="subtask.id"
+                :task="subtask"
+                :depth="depth + 1"
+            />
+        </div>
     </div>
 </template>
 

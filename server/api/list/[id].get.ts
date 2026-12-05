@@ -28,19 +28,18 @@ export default defineEventHandler(async (event) => {
             });
         }
 
-        // Get todos for this list (using snake_case field name)
-        const { data: listTodos, error: todosError } = await supabase
-            .from('Todos')
-            .select('*')
-            .eq('list_id', id)
-            .order('order', { ascending: true });
+        // Top-level tasks, each with its subtasks nested under `subtasks`
+        const { data: listTodos, error: todosError } = await fetchListTodosWithSubtasks(
+            supabase,
+            id,
+        );
 
         if (todosError) {
             console.error('Error fetching todos:', todosError);
         }
 
         // Return list with todos embedded for compatibility with existing frontend code
-        return { ...objectToCamel(list), todos: objectToCamel(listTodos) };
+        return { ...objectToCamel(list), todos: objectToCamel(listTodos ?? []) };
     } catch (error: any) {
         // If it's already a createError, re-throw it
         if (error.statusCode) {

@@ -91,6 +91,8 @@ async function linkExistingTodo(todo: Task) {
     if (!listsStore.currentTodo.subtasks.some((st) => st.id === updated.id)) {
         listsStore.currentTodo.subtasks.push(updated);
     }
+    // Move it out of the list's top level and under its new parent (keeps its own subtasks)
+    listsStore.groupUnderParent(todo, listsStore.currentTodo.id);
 }
 
 function navigateToSubtask(subtaskId: string | number) {

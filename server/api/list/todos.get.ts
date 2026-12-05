@@ -1,3 +1,4 @@
+import { objectToCamel } from 'ts-case-convert';
 import { serverSupabaseClient } from '#supabase/server';
 
 export default defineEventHandler(async (event) => {
@@ -5,11 +6,8 @@ export default defineEventHandler(async (event) => {
         const { listId } = getQuery(event);
         if (listId) {
             const supabase = await serverSupabaseClient(event);
-            const { data, error } = await supabase
-                .from('Todos')
-                .select('*')
-                .eq('list_id', listId)
-                .is('parent_id', null);
+            // Top-level tasks, each with its subtasks nested under `subtasks`
+            const { data, error } = await fetchListTodosWithSubtasks(supabase, String(listId));
 
             if (error) {
                 throw createError({
@@ -18,19 +16,8 @@ export default defineEventHandler(async (event) => {
                 });
             }
 
-            // Transform snake_case fields to camelCase for API response
-            return (data || []).map((todo) => ({
-                ...todo,
-                dueDate: todo.due_date,
-                completedDate: todo.completed_date,
-                userId: todo.user_id,
-                listId: todo.list_id,
-                githubBranchName: todo.github_branch_name,
-                notificationDateTime: todo.notification_date_time,
-                notificationSent: todo.notification_sent,
-                createdAt: todo.created_at,
-                updatedAt: todo.updated_at,
-            }));
+            // Keep the original snake_case keys alongside camelCase ones: MCP tools read both
+            return (data || []).map((todo) => ({ ...todo, ...objectToCamel(todo) }));
         }
         return [];
     } catch (e) {
