@@ -64,7 +64,10 @@ test.describe('Sort list by priority', () => {
 
         const lowName = `Low ${uuidv4()}`;
         const highName = `High ${uuidv4()}`;
-        for (const [name, priorityLev] of [[lowName, 'low'], [highName, 'high']]) {
+        for (const [name, priorityLev] of [
+            [lowName, 'low'],
+            [highName, 'high'],
+        ]) {
             await page.request.post('/api/todo', {
                 data: {
                     name,
@@ -112,4 +115,3 @@ test.describe('Sort list by priority', () => {
         await expect(titles.first()).toHaveText(lowName);
     });
 });
-

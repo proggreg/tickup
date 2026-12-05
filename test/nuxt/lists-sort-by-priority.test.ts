@@ -18,7 +18,7 @@ describe('lists store - sortByPriority', () => {
 
         store.sortByPriority('descending');
 
-        expect(store.currentList.todos.map(t => t.name)).toEqual([
+        expect(store.currentList.todos.map((t) => t.name)).toEqual([
             'high',
             'medium',
             'low',
@@ -38,7 +38,7 @@ describe('lists store - sortByPriority', () => {
 
         store.sortByPriority('ascending');
 
-        expect(store.currentList.todos.map(t => t.name)).toEqual([
+        expect(store.currentList.todos.map((t) => t.name)).toEqual([
             'no priority',
             'low',
             'medium',
@@ -61,7 +61,7 @@ describe('lists store - sortByPriority', () => {
         store.sortByPriority('ascending');
         store.sortByOrder();
 
-        expect(store.currentList.todos.map(t => t.name)).toEqual([
+        expect(store.currentList.todos.map((t) => t.name)).toEqual([
             'first',
             'second',
             'third',
@@ -70,4 +70,3 @@ describe('lists store - sortByPriority', () => {
         ]);
     });
 });
-

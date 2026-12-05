@@ -7,11 +7,9 @@ const sortDirection = ref('ascending');
 function applySort() {
     if (selectedSort.value === 'priority') {
         store.sortByPriority(sortDirection.value);
-    }
-    else if (selectedSort.value === 'dueDate') {
+    } else if (selectedSort.value === 'dueDate') {
         store.sortByDate(sortDirection.value);
-    }
-    else {
+    } else {
         store.sortByOrder();
     }
 }
@@ -37,7 +35,9 @@ watch(selectedSort, (sort) => {
 });
 
 watch([selectedSort, sortDirection], applySort);
-const icon = computed(() => (sortDirection.value === 'ascending' ? 'mdi-arrow-up' : 'mdi-arrow-down'));
+const icon = computed(() =>
+    sortDirection.value === 'ascending' ? 'mdi-arrow-up' : 'mdi-arrow-down',
+);
 function changeIcon() {
     sortDirection.value = sortDirection.value === 'ascending' ? 'descending' : 'ascending';
 }

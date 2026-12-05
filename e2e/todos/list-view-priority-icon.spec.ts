@@ -22,10 +22,7 @@ test.describe('Priority icon in list view', () => {
         });
     }
 
-    test('shows a priority icon for medium and low priority todos', async ({
-        listAPI,
-        page,
-    }) => {
+    test('shows a priority icon for medium and low priority todos', async ({ listAPI, page }) => {
         const list = await listAPI.new({
             name: `List View Priority ${uuidv4()}`,
             listType: 'simple',
@@ -42,7 +39,10 @@ test.describe('Priority icon in list view', () => {
         await page.goto(`/list/${list.id}`);
         await page.waitForLoadState('networkidle');
 
-        const mediumRow = page.getByTestId('todo-title').filter({ hasText: mediumName }).locator('..');
+        const mediumRow = page
+            .getByTestId('todo-title')
+            .filter({ hasText: mediumName })
+            .locator('..');
         const lowRow = page.getByTestId('todo-title').filter({ hasText: lowName }).locator('..');
         const noneRow = page.getByTestId('todo-title').filter({ hasText: noneName }).locator('..');
 
