@@ -24,5 +24,5 @@ export const PRIORITIES: readonly PriorityOption[] = [
 // Lowercased so legacy stored values like 'High' still resolve.
 export function findPriority(value: string | null | undefined): PriorityOption {
     const normalised = value?.toLowerCase() ?? '';
-    return PRIORITIES.find(p => p.value === normalised) ?? NONE_PRIORITY;
+    return PRIORITIES.find((p) => p.value === normalised) ?? NONE_PRIORITY;
 }
