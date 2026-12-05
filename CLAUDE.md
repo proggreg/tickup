@@ -71,7 +71,7 @@ When creating a PR, set the base branch to the parent task's branch (not `main`)
 
 Each MCP tool has a paired test task and branch in tickup (format: `write-a-test-for-the-'<tool-name>'-mcp-tool`). When fixing a bug in an MCP tool, switch to that tool's test branch and include the fix there. Bug fixes and tests for the same tool ship together. Every bug fix must have a regression test that would have caught it.
 
-To find in-progress MCP work: use `search_todos` via the tickup MCP (`mcp__tickup-ewrmrye0m-greg-fields-projects__search_todos`) with keyword `"MCP"`. The parent epic is todo #2108 "implement mcp tool tests".
+To find in-progress MCP work: use `search_todos` via the tickup MCP (`mcp__tickup__search_todos`, or `mcp__claude_ai_Tickup_Prod__search_todos` in cloud sessions) with keyword `"MCP"`. The parent epic is todo #2108 "implement mcp tool tests".
 
 **Known field gotcha**: the `Todos` DB column for a todo's description is `desc`, not `description`. `objectToSnake` does not rename this. Any MCP tool that accepts a `description` input must manually remap it to `desc` before the Supabase call. The `update-todo` tool has this fix; watch for the same issue in future tools.
 
