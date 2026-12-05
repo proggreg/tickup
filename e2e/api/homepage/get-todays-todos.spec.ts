@@ -122,9 +122,9 @@ test.describe('Homepage - todos list', () => {
         });
 
         const today = await (await request.get('/api/todos?today=true')).json();
-        expect(today.find(todo => todo.name === todayName)?.priorityLev).toBe('high');
+        expect(today.find((todo) => todo.name === todayName)?.priorityLev).toBe('high');
 
         const overdue = await (await request.get('/api/todos?overdue=true')).json();
-        expect(overdue.find(todo => todo.name === overdueName)?.priorityLev).toBe('low');
+        expect(overdue.find((todo) => todo.name === overdueName)?.priorityLev).toBe('low');
     });
 });

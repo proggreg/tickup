@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
                 return [];
             }
 
-            return (data || []).map(todo => objectToCamel(todo));
+            return (data || []).map((todo) => objectToCamel(todo));
         }
 
         if (query.recent) {
@@ -58,7 +58,7 @@ export default defineEventHandler(async (event) => {
                 return [];
             }
 
-            return (data || []).map(todo => objectToCamel(todo));
+            return (data || []).map((todo) => objectToCamel(todo));
         }
 
         const { data, error } = await supabase.from('Todos').select('*').is('parent_id', null);
@@ -68,7 +68,7 @@ export default defineEventHandler(async (event) => {
             return [];
         }
 
-        return (data || []).map(todo => objectToCamel(todo));
+        return (data || []).map((todo) => objectToCamel(todo));
     } catch (error) {
         console.error('Error fetching todos:', error);
         return [];
