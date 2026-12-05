@@ -7,7 +7,7 @@ const props = defineProps<{ task: Task }>();
 function selectTodo(task: Task) {
     listsStore.setCurrentTodo(task);
     if (mobile.value) {
-        navigateTo(`/task/${task.id}`);
+        navigateTo(`/todo/${task.id}`);
     } else {
         listsStore.panelOpen = true;
     }
