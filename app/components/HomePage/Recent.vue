@@ -237,6 +237,7 @@ function toggleStatus(todo: Todo) {
                                           : 'Open'
                                 }}
                             </span>
+                            <PriorityIcon :level="row.todo.priorityLev" size="12" class="ml-1" />
                         </div>
                     </div>
                 </div>

@@ -22,19 +22,6 @@ function statusColor(status: string): string {
     return settingsStore.statuses.find((s: Status) => s.name === status)?.color ?? '#005ac2';
 }
 
-function priorityColor(level: string | undefined): string | null {
-    switch (level?.toLowerCase()) {
-        case 'high':
-            return 'error';
-        case 'medium':
-            return 'warning';
-        case 'low':
-            return 'success';
-        default:
-            return null;
-    }
-}
-
 const today = new Date();
 today.setHours(0, 0, 0, 0);
 
@@ -73,15 +60,7 @@ function relativeDue(dueDate: string, done: boolean): { text: string; overdue: b
             {{ task.name }}
         </span>
         <div>
-            <v-icon
-                v-if="priorityColor(task.priorityLev)"
-                data-testid="todo-priority-icon"
-                size="14"
-                :color="priorityColor(task.priorityLev)"
-                style="margin-top: -2px"
-            >
-                mdi-flag
-            </v-icon>
+            <PriorityIcon :level="task.priorityLev" style="margin-top: -2px" />
         </div>
         <span
             class="w-20 d-inline-flex align-center ga-1 text-caption font-weight-medium flex-shrink-0"

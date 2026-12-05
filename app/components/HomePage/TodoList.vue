@@ -126,6 +126,9 @@ const deleteTodo = async () => {
                     <v-list-item-subtitle v-if="showDueDates && todo.dueDate">
                         {{ formatDate(todo.dueDate) }}
                     </v-list-item-subtitle>
+                    <template #append>
+                        <PriorityIcon :level="todo.priorityLev" />
+                    </template>
                 </v-list-item>
             </v-list-group>
 
@@ -169,6 +172,9 @@ const deleteTodo = async () => {
                     <v-list-item-subtitle v-if="showDueDates && todo.dueDate">
                         {{ formatDate(todo.dueDate) }}
                     </v-list-item-subtitle>
+                    <template #append>
+                        <PriorityIcon :level="todo.priorityLev" />
+                    </template>
                 </v-list-item>
             </v-list-group>
         </v-list>
@@ -215,6 +221,9 @@ const deleteTodo = async () => {
                 <v-list-item-title class="todo-title" data-testid="todo-title">
                     {{ todo.name }}
                 </v-list-item-title>
+                <template #append>
+                    <PriorityIcon :level="todo.priorityLev" />
+                </template>
             </v-list-item>
         </v-list>
     </v-card>
