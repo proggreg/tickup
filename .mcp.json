@@ -11,6 +11,13 @@
         "tickup": {
             "type": "http",
             "url": "https://tickup.gregfield.dev/mcp"
+        },
+        "tickup-cloud": {
+            "type": "http",
+            "url": "https://tickup.gregfield.dev/mcp",
+            "headers": {
+                "Authorization": "Bearer ${TICKUP_MCP_TOKEN}"
+            }
         }
     }
 }

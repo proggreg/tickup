@@ -8,6 +8,42 @@ export type Database = {
     };
     public: {
         Tables: {
+            mcp_tokens: {
+                Row: {
+                    created_at: string;
+                    expires_at: string | null;
+                    id: number;
+                    last_used_at: string | null;
+                    name: string;
+                    prefix: string;
+                    revoked_at: string | null;
+                    token_hash: string;
+                    user_id: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    expires_at?: string | null;
+                    id?: never;
+                    last_used_at?: string | null;
+                    name: string;
+                    prefix: string;
+                    revoked_at?: string | null;
+                    token_hash: string;
+                    user_id: string;
+                };
+                Update: {
+                    created_at?: string;
+                    expires_at?: string | null;
+                    id?: never;
+                    last_used_at?: string | null;
+                    name?: string;
+                    prefix?: string;
+                    revoked_at?: string | null;
+                    token_hash?: string;
+                    user_id?: string;
+                };
+                Relationships: [];
+            };
             Lists: {
                 Row: {
                     created_at: string | null;
