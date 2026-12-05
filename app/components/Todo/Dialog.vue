@@ -9,6 +9,7 @@ const isOpen = computed(() => dialog.value.open && dialog.value.page === 'todo')
 const name = ref('');
 const dueDate = ref<Date | undefined>(undefined);
 const selectedListId = ref<string | null>(null);
+const priorityLev = ref('');
 
 const todo = computed<Task>(() => ({
     name: name.value,
@@ -20,7 +21,7 @@ const todo = computed<Task>(() => ({
     color: '#87909e',
     links: [],
     attachments: [],
-    priorityLev: '',
+    priorityLev: priorityLev.value,
 }));
 
 function close() {
@@ -32,6 +33,7 @@ function resetState() {
     name.value = '';
     dueDate.value = undefined;
     selectedListId.value = null;
+    priorityLev.value = '';
 }
 
 async function addTodo() {
@@ -100,7 +102,7 @@ async function addTodo() {
                     @keyup.enter="addTodo"
                 />
 
-                <v-row>
+                <v-row align="center">
                     <v-col>
                         <ListSelect
                             v-model="selectedListId"
@@ -120,6 +122,13 @@ async function addTodo() {
                             :todo="todo"
                             :todo-due-date="dueDate"
                             @set-date="(newDate: Date) => (dueDate = newDate)"
+                        />
+                    </v-col>
+                    <v-col cols="auto">
+                        <PriorityMenu
+                            v-model="priorityLev"
+                            testid="dialog-priority-button"
+                            :item-testid="(level) => `dialog-priority-${level}`"
                         />
                     </v-col>
                 </v-row>

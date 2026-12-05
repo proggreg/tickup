@@ -18,6 +18,12 @@
             "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
             "computedHash": "d606a1146be6d54fb9e73f718b5320b9acac5ff2ba2d7230a555df4b5a923b4a"
         },
+        "tdd": {
+            "source": "mattpocock/skills",
+            "sourceType": "github",
+            "skillPath": "skills/engineering/tdd/SKILL.md",
+            "computedHash": "e753a5da75292bbe59d302d89566bc2c53d0e73944da2f0e944a7578883c07d0"
+        },
         "vitest": {
             "source": "antfu/skills",
             "sourceType": "github",
