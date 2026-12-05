@@ -1,4 +1,4 @@
-import { createNewTodoState, createNewListState } from './helpers';
+import { createNewTodoState, createNewListState, localDayRange } from './helpers';
 
 // Serializes updateTodo calls so rapid bulk actions (e.g. checking several
 // todos in quick succession) don't fire a burst of concurrent PUT requests,
@@ -324,7 +324,7 @@ export const useListsStore = defineStore('lists', {
         },
         async getTodaysTodos() {
             const todos = await $fetch<Task[]>('/api/todos', {
-                query: { today: true },
+                query: { today: true, ...localDayRange() },
             });
 
             if (todos) {
@@ -341,7 +341,7 @@ export const useListsStore = defineStore('lists', {
         },
         async getOverdueTodos() {
             const todos = await $fetch<Task[]>('/api/todos', {
-                query: { overdue: true },
+                query: { overdue: true, ...localDayRange() },
             });
 
             if (todos) {
