@@ -76,7 +76,9 @@ test.describe('Task priorities', () => {
         await expect(page.getByTestId('todo-priority-button')).toBeVisible();
         await page.getByTestId('todo-priority-button').click();
         const putPromise = page.waitForResponse(
-            r => /\/api\/todo\/\d+$/.test(new URL(r.url()).pathname) && r.request().method() === 'PUT',
+            (r) =>
+                /\/api\/todo\/\d+$/.test(new URL(r.url()).pathname) &&
+                r.request().method() === 'PUT',
         );
         await page.getByTestId('todo-priority-high').click();
 
@@ -111,7 +113,9 @@ test.describe('Task priorities', () => {
 
         await page.getByTestId('todo-priority-button').click();
         const putPromise = page.waitForResponse(
-            r => /\/api\/todo\/\d+$/.test(new URL(r.url()).pathname) && r.request().method() === 'PUT',
+            (r) =>
+                /\/api\/todo\/\d+$/.test(new URL(r.url()).pathname) &&
+                r.request().method() === 'PUT',
         );
         await page.getByTestId('todo-priority-none').click();
 
