@@ -75,11 +75,12 @@ test.describe('Task priorities', () => {
         // Desktop opens the detail side panel; mobile routes to /todo/:id. Both render TodoDetail.
         await expect(page.getByTestId('todo-priority-button')).toBeVisible();
         await page.getByTestId('todo-priority-button').click();
+        const putPromise = page.waitForResponse(
+            r => /\/api\/todo\/\d+$/.test(new URL(r.url()).pathname) && r.request().method() === 'PUT',
+        );
         await page.getByTestId('todo-priority-high').click();
 
-        const putResponse = await page.waitForResponse(
-            r => r.url().includes('/api/todo/') && r.request().method() === 'PUT',
-        );
+        const putResponse = await putPromise;
         expect(putResponse.status()).toBe(200);
         const body: Todo = await putResponse.json();
         expect(body.priorityLev).toBe('high');
@@ -109,11 +110,12 @@ test.describe('Task priorities', () => {
         await page.waitForLoadState('networkidle');
 
         await page.getByTestId('todo-priority-button').click();
+        const putPromise = page.waitForResponse(
+            r => /\/api\/todo\/\d+$/.test(new URL(r.url()).pathname) && r.request().method() === 'PUT',
+        );
         await page.getByTestId('todo-priority-none').click();
 
-        const putResponse = await page.waitForResponse(
-            r => r.url().includes('/api/todo/') && r.request().method() === 'PUT',
-        );
+        const putResponse = await putPromise;
         expect(putResponse.status()).toBe(200);
         const body: Todo = await putResponse.json();
         expect(body.priorityLev).toBe('');

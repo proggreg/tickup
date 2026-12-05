@@ -11,17 +11,6 @@ const dueDate = ref<Date | undefined>(undefined);
 const selectedListId = ref<string | null>(null);
 const priorityLev = ref('');
 
-const priorities = [
-    { label: 'High', value: 'high', color: 'error', icon: 'mdi-flag' },
-    { label: 'Medium', value: 'medium', color: 'warning', icon: 'mdi-flag' },
-    { label: 'Low', value: 'low', color: 'success', icon: 'mdi-flag' },
-    { label: 'None', value: '', color: 'grey', icon: 'mdi-flag-outline' },
-];
-
-const currentPriority = computed(
-    () => priorities.find(p => p.value === priorityLev.value) ?? priorities[3],
-);
-
 const todo = computed<Task>(() => ({
     name: name.value,
     dueDate: dueDate.value,
@@ -136,34 +125,11 @@ async function addTodo() {
                         />
                     </v-col>
                     <v-col cols="auto">
-                        <v-menu>
-                            <template #activator="{ props }">
-                                <v-btn
-                                    v-bind="props"
-                                    :icon="currentPriority.icon"
-                                    :color="currentPriority.color"
-                                    size="small"
-                                    variant="text"
-                                    density="compact"
-                                    data-testid="dialog-priority-button"
-                                />
-                            </template>
-                            <v-list density="compact">
-                                <v-list-item
-                                    v-for="p in priorities"
-                                    :key="p.value || 'none'"
-                                    :data-testid="`dialog-priority-${p.label.toLowerCase()}`"
-                                    @click="priorityLev = p.value"
-                                >
-                                    <template #prepend>
-                                        <v-icon :color="p.color">
-                                            {{ p.icon }}
-                                        </v-icon>
-                                    </template>
-                                    <v-list-item-title>{{ p.label }}</v-list-item-title>
-                                </v-list-item>
-                            </v-list>
-                        </v-menu>
+                        <PriorityMenu
+                            v-model="priorityLev"
+                            testid="dialog-priority-button"
+                            :item-testid="(level) => `dialog-priority-${level}`"
+                        />
                     </v-col>
                 </v-row>
             </v-card-text>
