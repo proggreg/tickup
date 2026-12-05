@@ -97,6 +97,16 @@ test.describe('Sort list by priority', () => {
         await page.getByRole('option', { name: 'Priority' }).click();
         await expect(titles.first()).toHaveText(highName);
 
+        // Regression: the up arrow sorted high to low. Priority starts descending
+        // (down arrow, high first); up must mean low first.
+        await expect(direction).toHaveAttribute('aria-label', 'Sort descending');
+        await expect(direction.locator('.mdi-arrow-down')).toHaveCount(1);
+        await direction.click();
+        await expect(direction.locator('.mdi-arrow-up')).toHaveCount(1);
+        await expect(titles.first()).toHaveText(lowName);
+        await direction.click();
+        await expect(titles.first()).toHaveText(highName);
+
         await page.getByTestId('list-sort-select').click();
         await page.getByRole('option', { name: 'Default' }).click();
         await expect(titles.first()).toHaveText(lowName);

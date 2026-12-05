@@ -7,7 +7,7 @@ describe('lists store - sortByPriority', () => {
         setActivePinia(createPinia());
     });
 
-    it('orders todos high, medium, low, none when ascending', () => {
+    it('orders todos high, medium, low, none when descending', () => {
         const store = useListsStore();
         store.currentList.todos = [
             { name: 'no priority', priorityLev: '' },
@@ -16,13 +16,33 @@ describe('lists store - sortByPriority', () => {
             { name: 'medium', priorityLev: 'medium' },
         ] as Task[];
 
-        store.sortByPriority('ascending');
+        store.sortByPriority('descending');
 
         expect(store.currentList.todos.map(t => t.name)).toEqual([
             'high',
             'medium',
             'low',
             'no priority',
+        ]);
+    });
+
+    // Regression: the up (ascending) arrow sorted high to low.
+    it('orders todos none, low, medium, high when ascending', () => {
+        const store = useListsStore();
+        store.currentList.todos = [
+            { name: 'high', priorityLev: 'high' },
+            { name: 'no priority', priorityLev: '' },
+            { name: 'medium', priorityLev: 'medium' },
+            { name: 'low', priorityLev: 'low' },
+        ] as Task[];
+
+        store.sortByPriority('ascending');
+
+        expect(store.currentList.todos.map(t => t.name)).toEqual([
+            'no priority',
+            'low',
+            'medium',
+            'high',
         ]);
     });
 

@@ -16,15 +16,25 @@ function applySort() {
     }
 }
 
+// Priority reads best high-first, so it starts descending; other sorts start ascending.
+function defaultDirection(sort: SortValue | null) {
+    return sort === 'priority' ? 'descending' : 'ascending';
+}
+
 // Start each list on its saved default sort
 watch(
     () => store.currentList,
     (list) => {
         selectedSort.value = list?.defaultSort ?? null;
+        sortDirection.value = defaultDirection(selectedSort.value);
         applySort();
     },
     { immediate: true },
 );
+
+watch(selectedSort, (sort) => {
+    sortDirection.value = defaultDirection(sort);
+});
 
 watch([selectedSort, sortDirection], applySort);
 const icon = computed(() => (sortDirection.value === 'ascending' ? 'mdi-arrow-up' : 'mdi-arrow-down'));

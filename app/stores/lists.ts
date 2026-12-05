@@ -377,11 +377,12 @@ export const useListsStore = defineStore('lists', {
                     || created(a) - created(b),
             );
         },
+        // Ascending = lowest priority first (none, low, medium, high); descending = high first.
         sortByPriority(newDirection: string) {
-            const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+            const rank: Record<string, number> = { low: 1, medium: 2, high: 3 };
             this.currentList.todos.sort((a, b) => {
-                const rankA = rank[a.priorityLev?.toLowerCase() ?? ''] ?? 3;
-                const rankB = rank[b.priorityLev?.toLowerCase() ?? ''] ?? 3;
+                const rankA = rank[a.priorityLev?.toLowerCase() ?? ''] ?? 0;
+                const rankB = rank[b.priorityLev?.toLowerCase() ?? ''] ?? 0;
                 const result = rankA - rankB;
 
                 return newDirection === 'ascending' ? result : -result;
