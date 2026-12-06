@@ -1,35 +1,14 @@
 import { defineEventHandler, readBody, getQuery } from 'h3';
 import { serverSupabaseServiceRole } from '#supabase/server';
 import type { Database } from '~~/types/database.types';
-import { handleDelete, handlePullRequest, handlePush } from './events';
+import { getEventBranchName, handleDelete, handlePullRequest, handlePush } from './events';
 import type { EmitterWebhookEvent } from '@octokit/webhooks';
 
-type PushEvent = EmitterWebhookEvent<'push'>['payload'];
 type PullRequestEvent = EmitterWebhookEvent<'pull_request'>['payload'];
-type DeleteEvent = EmitterWebhookEvent<'delete'>['payload'];
 
 export default defineEventHandler(async (event) => {
     const supabase = await serverSupabaseServiceRole<Database>(event);
     const { userId } = await getQuery(event);
-
-    if (event.method === 'GET') {
-        const query = getQuery(event);
-        const ref = Array.isArray(query.ref) ? query.ref[0] : query.ref;
-
-        const { data, error } = await supabase
-            .from('Todos')
-            .update({ status: 'Closed' })
-            .eq('github_branch_name', ref)
-            .select()
-            .single();
-
-        if (error) {
-            console.error('Error updating todo:', error);
-            return null;
-        }
-
-        return data;
-    }
 
     if (typeof userId !== 'string') {
         return {
@@ -42,9 +21,9 @@ export default defineEventHandler(async (event) => {
 
     try {
         const githubEvent = event.headers.get('X-GitHub-Event');
-        const branchName = body.ref?.split('/').pop();
-
-        const repoFullName = body.repository?.full_name;
+        const branchName = githubEvent ? getEventBranchName(githubEvent, body) : undefined;
+        const repoFullName = (body as { repository?: { full_name?: string } })?.repository
+            ?.full_name;
 
         if (!githubEvent || !branchName || !repoFullName) {
             return {
@@ -84,7 +63,7 @@ export default defineEventHandler(async (event) => {
         }
 
         if (githubEvent === 'push') {
-            handlePush(supabase, body as PushEvent, subscribedUserIds, branchName);
+            await handlePush(supabase, subscribedUserIds, branchName);
 
             return {
                 status: 'success',
@@ -93,7 +72,7 @@ export default defineEventHandler(async (event) => {
         }
 
         if (githubEvent === 'pull_request') {
-            handlePullRequest(supabase, body as PullRequestEvent, subscribedUserIds, branchName);
+            await handlePullRequest(supabase, body as PullRequestEvent, subscribedUserIds);
 
             return {
                 status: 'success',
@@ -102,7 +81,7 @@ export default defineEventHandler(async (event) => {
         }
 
         if (githubEvent === 'delete') {
-            handleDelete(supabase, body as DeleteEvent, subscribedUserIds, branchName);
+            await handleDelete(supabase, subscribedUserIds, branchName);
 
             return {
                 status: 'success',
