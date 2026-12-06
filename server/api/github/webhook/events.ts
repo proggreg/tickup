@@ -181,7 +181,8 @@ export async function handlePullRequest(
 ) {
     const pr = body.pull_request;
     const branchName = pr?.head?.ref;
-    const repoFullName = body.repository?.full_name;
+    // The branch lives in the PR's head repo, which is a fork's repo for PRs from forks.
+    const repoFullName = pr?.head?.repo?.full_name ?? body.repository?.full_name;
     if (!branchName || !repoFullName) return;
 
     if (body.action === 'opened') {

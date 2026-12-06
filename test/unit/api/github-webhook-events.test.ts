@@ -251,6 +251,42 @@ describe('repository matching', () => {
     });
 });
 
+describe('pull requests from forks', () => {
+    const FORK = 'someone-else/tickup';
+    const forkPayload = {
+        action: 'closed',
+        repository: { full_name: REPO },
+        pull_request: {
+            merged: true,
+            html_url: 'https://github.com/proggreg/tickup/pull/2',
+            head: { ref: BRANCH, repo: { full_name: FORK } },
+        },
+    };
+
+    it("matches the fork's branch, not a same-named branch in the base repo", async () => {
+        const mock = mockSupabase([
+            { id: 1, github_repo: REPO },
+            { id: 2, github_repo: FORK },
+        ]);
+
+        await handlePullRequest(mock.client, forkPayload as never, userIds);
+
+        expect(mock.writes().flatMap((q) => argsOf(q, 'in'))).toEqual([['id', [2]]]);
+    });
+
+    it('falls back to the base repo when the head repo is missing', async () => {
+        const mock = mockSupabase([{ id: 1, github_repo: REPO }]);
+        const payload = {
+            ...forkPayload,
+            pull_request: { ...forkPayload.pull_request, head: { ref: BRANCH, repo: null } },
+        };
+
+        await handlePullRequest(mock.client, payload as never, userIds);
+
+        expect(mock.writes().flatMap((q) => argsOf(q, 'in'))).toEqual([['id', [1]]]);
+    });
+});
+
 describe('handlePush and handleDelete', () => {
     it('sets the todo to In Progress on push', async () => {
         const { client, queries, writes } = mockSupabase();
