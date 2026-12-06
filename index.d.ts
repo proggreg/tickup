@@ -61,6 +61,8 @@ declare global {
         image?: string;
         listType: ListType;
         icon?: string;
+        /** Open top-level todos, from GET /api/lists. */
+        openCount?: number;
         githubRepo?: string;
         defaultView?: View;
         defaultSort?: SortValue;
