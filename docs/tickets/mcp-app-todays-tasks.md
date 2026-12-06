@@ -47,7 +47,7 @@ interface TodaysTasksPayload {
   timezone: string;
   today: TodaysTaskItem[];
   overdue: TodaysTaskItem[];
-  counts: { today: number; done: number; overdue: number };
+  counts: { today: number; overdue: number };   // open tasks only
 }
 ```
 
@@ -55,20 +55,22 @@ interface TodaysTasksPayload {
 
 New `server/mcp/utils/todays-tasks.ts` → `getTodaysTasksPayload({ timezone, includeOverdue })`:
 1. Work out `[start, end)` for "today" in the given timezone (helper in `server/utils/dayRange.ts`, e.g. `dayRangeInTimeZone(tz, now)` using `Intl.DateTimeFormat`). Reject an invalid timezone with a clear `createError` 400.
-2. Run two Supabase queries through `mcpSupabaseClient`, joining `Lists(id, name)` the same way the `recent` branch of `/api/todos` does: today (`due_date` in range) and overdue (`due_date < start`, not completed). **Both queries filter `parent_id is null`, so subtasks are never shown** (decided).
+2. Run two Supabase queries through `mcpSupabaseClient`, joining `Lists(id, name)` the same way the `recent` branch of `/api/todos` does: today (`due_date` in range) and overdue (`due_date < start`). Both queries filter on:
+   - `parent_id is null`, so **subtasks are never shown** (decided)
+   - `status is null or status != 'Closed'`, so **completed tasks are hidden** (decided). The app marks completion with `status: 'Closed'` (see `List/Item.vue`), not `completed_date`.
 3. Return items in camelCase (`objectToCamel`), sorted by priority (high → low), then due time.
 
 Querying Supabase directly, rather than calling `/api/todos`, avoids the cookie-forwarding hop and gets us the list join. `/api/todos` stays unchanged.
 
 ### UI (Vue SFC rendered in a sandboxed iframe)
 
-- Header: date and progress ("3 of 7 done").
+- Header: date and "N tasks left".
 - **Overdue** section (collapsed when empty, warning colour), then **Today**.
 - Each row has a checkbox, the name, a priority dot, a list-name chip and the due time. Clicking the name calls `openLink(item.url)`.
-- Checkbox: optimistic toggle, then `callTool('update_todo', { id, status, completed_date })`. **Caveat:** `callTool` replaces `data` with whatever the called tool returns. Either re-call `show_todays_tasks` straight afterwards, or keep a local copy of the list and only commit the server result once the refresh comes back. Check this in the inspector first.
+- Checkbox: the row fades out and is removed straight away, then `callTool('update_todo', { id, status: 'Closed' })`. If the update fails, the row comes back with an error. Completed tasks are never rendered. **Caveat:** `callTool` replaces `data` with whatever the called tool returns. Either re-call `show_todays_tasks` straight afterwards, or keep a local copy of the list and only commit the server result once the refresh comes back. Check this in the inspector first.
 - Footer actions: "Refresh" (`callTool('show_todays_tasks', …)`) and "Plan my day" (`sendPrompt('Help me plan my day around these tasks')`).
 - Theme: follow `hostContext.theme` (light/dark). Use `hostContext` timezone/locale when it is available.
-- Empty state: "Nothing due today 🎉".
+- Empty state: "All done for today 🎉".
 - **Styling exception:** the iframe is a standalone single-file bundle, and the Vuetify plugin is not registered there. We will use scoped plain CSS in this one file, which goes against the CLAUDE.md "no custom CSS" rule. Record this in CLAUDE.md so it isn't flagged in review.
 - CSP: the defaults are fine. Data is inlined and tool calls go through the host bridge, so no extra origins are needed.
 
@@ -93,7 +95,9 @@ Following the project convention (each MCP tool has a paired test task and branc
 - empty user → `today: []`, `overdue: []`, `counts` all zero
 - a todo due today (in the given timezone) lands in `today` with its list name
 - a subtask due today is excluded from `today`, `overdue` and `counts`
-- a todo due yesterday and not completed lands in `overdue`; a completed one does not
+- a `'Closed'` todo due today is excluded from `today` and `counts`
+- an open todo due yesterday lands in `overdue`; a `'Closed'` one does not
+- a todo with `null` status is treated as open
 - timezone boundary: a todo at 23:30Z appears for `Europe/London` (BST) "tomorrow" but not for `UTC`
 - invalid timezone → `isError`
 - `dayRangeInTimeZone` unit tests
@@ -101,6 +105,6 @@ Following the project convention (each MCP tool has a paired test task and branc
 ## Open questions
 
 1. ~~Should subtasks due today be shown?~~ **Decided: no.** Only top-level todos (`parent_id is null`) are shown.
-2. Should completed-today tasks stay visible (struck through) or be hidden?
+2. ~~Should completed tasks stay visible?~~ **Decided: hide them.** Ticking a task removes its row.
 3. Should "Plan my day" stay a `sendPrompt`, or become a proper MCP prompt (`server/mcp/prompts/plan-my-day.ts`)?
 4. Later: a quick-add input in the widget that calls `create_todo` with today's due date?
