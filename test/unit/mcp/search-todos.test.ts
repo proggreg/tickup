@@ -12,7 +12,7 @@ describe('search_todos MCP tool', () => {
         );
         expect(searchTodosTool).toBeDefined();
         expect(searchTodosTool?.description).toBe(
-            'Search todos by name (case-insensitive substring match)',
+            'Search todos by name (case-insensitive substring match). Pass `type` to only return todos of that type, e.g. all bugs with query "" and type "bug".',
         );
     });
 

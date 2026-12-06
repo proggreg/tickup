@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     DEFAULT_TASK_TYPES,
     MAX_TASK_TYPE_LENGTH,
+    canonicalTaskType,
     findTaskType,
     normaliseTaskType,
     taskTypeOptions,
@@ -26,6 +27,13 @@ describe('task types', () => {
             color: 'secondary',
             icon: 'mdi-tag-outline',
         });
+    });
+
+    it('stores built-in types lowercase and custom types as typed', () => {
+        expect(canonicalTaskType('BUG')).toBe('bug');
+        expect(canonicalTaskType('  Tech   debt ')).toBe('Tech debt');
+        expect(canonicalTaskType('')).toBeNull();
+        expect(canonicalTaskType(null)).toBeNull();
     });
 
     it('normalises whitespace and caps the length', () => {

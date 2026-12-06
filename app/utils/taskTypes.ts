@@ -42,6 +42,14 @@ export function findTaskType(value: string | null | undefined): TaskTypeOption |
 }
 
 /**
+ * The value to store for a type: a built-in type's lowercase value, a custom
+ * type's normalised name, or null to clear it.
+ */
+export function canonicalTaskType(value: string | null | undefined): string | null {
+    return findTaskType(value)?.value ?? null;
+}
+
+/**
  * Built-in types first, then the custom types in `used`, each once.
  * Custom types are matched case-insensitively so "Spike" and "spike" appear once.
  */
