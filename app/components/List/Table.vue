@@ -1,101 +1,94 @@
 <script setup lang="ts">
 const settingsStore = useSettingsStore();
 const listsStore = useListsStore();
+const { isTodoClosed } = useTodoStatus();
 
-// Track expanded groups
-const expanded = ref<string[]>(['Open']);
-const opened = ref<string[]>([]);
-
-// Store table functions
-const tableGroupFns = ref<{
-    toggleGroup?: (item: any) => void;
-    isGroupOpen?: (item: any) => boolean;
-}>({});
-
-// Handle initial expansion
-onMounted(() => {
-    nextTick(() => {
-        const { toggleGroup, isGroupOpen } = tableGroupFns.value;
-        const openGroup = { key: 'status', value: 'Open' };
-
-        if (toggleGroup && isGroupOpen) {
-            const isOpen = isGroupOpen(openGroup);
-
-            if (!isOpen) {
-                toggleGroup(openGroup);
-            }
-        }
-    });
+// One group per status, in the user's status order, plus any status a todo
+// has that isn't in the settings (so no todo is ever hidden).
+const groups = computed(() => {
+    const todos = listsStore.currentList?.todos ?? [];
+    const names = settingsStore.statuses.map(s => s.name);
+    for (const todo of todos) {
+        if (todo.status && !names.includes(todo.status)) names.push(todo.status);
+    }
+    return names.map(name => ({
+        status: settingsStore.statuses.find(s => s.name === name) ?? { name, color: '#717c82' },
+        todos: todos.filter((t: Task) => t.status === name),
+    }));
 });
 
-const headers = reactive([
-    { title: 'Title', key: 'name', sortable: true },
-    { title: 'Description', key: 'desc', sortable: true },
-    { title: 'Date', key: 'dueDate', sortable: true },
-    { title: '', key: 'actions', sortable: false },
-    {
-        title: 'Status',
-        key: 'status',
-        sortable: true,
-        sort: (a: string, b: string) => {
-            return (
-                settingsStore.statuses.findIndex((status) => status.name === a) -
-                settingsStore.statuses.findIndex((status) => status.name === b)
-            );
-        },
-    },
-]);
+// Sorting applies inside every group.
+type SortKey = 'name' | 'dueDate';
+const sort = ref<{ key: SortKey; order: 'asc' | 'desc' } | null>(null);
 
-const group = ref([
-    {
-        key: 'status',
-        order: true,
-        title: 'Status',
-    },
-]);
+function toggleSort(key: SortKey) {
+    if (sort.value?.key !== key) sort.value = { key, order: 'asc' };
+    else if (sort.value.order === 'asc') sort.value = { key, order: 'desc' };
+    else sort.value = null;
+}
+
+function sorted(todos: Task[]) {
+    if (!sort.value) return todos;
+    const { key, order } = sort.value;
+    const dir = order === 'asc' ? 1 : -1;
+    return [...todos].sort((a, b) => {
+        if (key === 'name') return dir * (a.name ?? '').localeCompare(b.name ?? '');
+        const da = a.dueDate ? new Date(a.dueDate).getTime() : Infinity;
+        const db = b.dueDate ? new Date(b.dueDate).getTime() : Infinity;
+        return dir * (da - db);
+    });
+}
+
+// Collapsed groups are remembered per list; closed/done start collapsed.
+const storageKey = computed(() => `table-collapsed-${listsStore.currentList?.id ?? 'none'}`);
+const collapsed = ref<string[]>([]);
+
+function load() {
+    try {
+        const stored = localStorage.getItem(storageKey.value);
+        collapsed.value = stored
+            ? JSON.parse(stored)
+            : settingsStore.statuses.filter(s => isTodoClosed(s.name)).map(s => s.name);
+    }
+    catch {
+        collapsed.value = [];
+    }
+}
+
+onMounted(load);
+watch(storageKey, load);
+
+function toggleGroup(name: string) {
+    collapsed.value = collapsed.value.includes(name)
+        ? collapsed.value.filter(n => n !== name)
+        : [...collapsed.value, name];
+    localStorage.setItem(storageKey.value, JSON.stringify(collapsed.value));
+}
 </script>
 
 <template>
-    <v-data-table
-        v-model:expanded="expanded"
-        :headers="headers"
-        :items="listsStore.currentList.todos"
-        hover
-        :group-by="group"
-        multi-sort
-        show-expand
-        item-value="_id"
-        items-per-page="-1"
-        :opened="opened"
-        :default-expanded="['Open']"
-        variant="plain"
+    <div
+        class="status-table"
+        data-testid="status-table"
     >
-        <template #headers="{}" />
-        <template #body="{ columns, groupedItems, toggleGroup, isGroupOpen, sortBy, toggleSort }">
-            <template v-if="groupedItems.length">
-                <template v-for="groupItem in groupedItems" :key="groupItem.key">
-                    <ListTableGroupHeader
-                        :columns="columns"
-                        :group-item="groupItem"
-                        :is-group-open="isGroupOpen"
-                        :toggle-group="toggleGroup"
-                        :sort-by="sortBy"
-                        :toggle-sort="toggleSort"
-                        :expanded="expanded"
-                        @vue:mounted="tableGroupFns.value = { toggleGroup, isGroupOpen }"
-                    />
-                </template>
-            </template>
-            <template v-else>
-                <AppEmptyState />
-            </template>
-        </template>
-        <template #bottom />
-    </v-data-table>
+        <ListTableGroup
+            v-for="group in groups"
+            :key="group.status.name"
+            :status="group.status"
+            :todos="sorted(group.todos)"
+            :collapsed="collapsed.includes(group.status.name)"
+            :sort="sort"
+            @toggle="toggleGroup(group.status.name)"
+            @sort="toggleSort"
+        />
+        <AppEmptyState v-if="!listsStore.currentList?.todos?.length" />
+    </div>
 </template>
 
 <style scoped>
-.table-header {
-    padding: 0 !important;
+.status-table {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 </style>
