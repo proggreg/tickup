@@ -1,14 +1,14 @@
 {
-  "name": "tickup",
-  "owner": {
-    "name": "proggreg"
-  },
-  "description": "Claude Code mods for working on tickup",
-  "plugins": [
-    {
-      "name": "tickup-current-task",
-      "source": "./.claude/skills/tickup-current-task",
-      "description": "Shows the tickup task currently being worked on"
-    }
-  ]
+    "name": "tickup",
+    "owner": {
+        "name": "proggreg"
+    },
+    "description": "Claude Code mods for working on tickup",
+    "plugins": [
+        {
+            "name": "tickup-current-task",
+            "source": "./.claude/skills/tickup-current-task",
+            "description": "Shows the tickup task currently being worked on"
+        }
+    ]
 }
