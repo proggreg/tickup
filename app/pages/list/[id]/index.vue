@@ -40,10 +40,10 @@ const views: { key: View; icon: string; label: string }[] = [
 
 <template>
     <div class="overflow-y-auto fill-height flex-grow-1">
-        <div class="mx-auto px-7 pt-7 pb-12" style="width: 100%">
+        <div class="mx-auto px-0 pt-0 pb-8 px-md-6 pt-md-6 pb-md-12" style="width: 100%">
             <div>
                 <!-- Header -->
-                <v-row no-gutters align="center" class="mb-4 flex-nowrap ga-3">
+                <v-row no-gutters align="center" class="mb-3 flex-nowrap ga-3">
                     <v-col cols="auto">
                         <v-avatar
                             rounded="lg"
