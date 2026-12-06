@@ -55,7 +55,7 @@ interface TodaysTasksPayload {
 
 New `server/mcp/utils/todays-tasks.ts` → `getTodaysTasksPayload({ timezone, includeOverdue })`:
 1. Work out `[start, end)` for "today" in the given timezone (helper in `server/utils/dayRange.ts`, e.g. `dayRangeInTimeZone(tz, now)` using `Intl.DateTimeFormat`). Reject an invalid timezone with a clear `createError` 400.
-2. Run two Supabase queries through `mcpSupabaseClient`, joining `Lists(id, name)` the same way the `recent` branch of `/api/todos` does: today (`due_date` in range) and overdue (`due_date < start`, not completed, `parent_id is null`).
+2. Run two Supabase queries through `mcpSupabaseClient`, joining `Lists(id, name)` the same way the `recent` branch of `/api/todos` does: today (`due_date` in range) and overdue (`due_date < start`, not completed). **Both queries filter `parent_id is null`, so subtasks are never shown** (decided).
 3. Return items in camelCase (`objectToCamel`), sorted by priority (high → low), then due time.
 
 Querying Supabase directly, rather than calling `/api/todos`, avoids the cookie-forwarding hop and gets us the list join. `/api/todos` stays unchanged.
@@ -92,6 +92,7 @@ Following the project convention (each MCP tool has a paired test task and branc
 - `resources/read` on that URI returns `text/html;profile=mcp-app`
 - empty user → `today: []`, `overdue: []`, `counts` all zero
 - a todo due today (in the given timezone) lands in `today` with its list name
+- a subtask due today is excluded from `today`, `overdue` and `counts`
 - a todo due yesterday and not completed lands in `overdue`; a completed one does not
 - timezone boundary: a todo at 23:30Z appears for `Europe/London` (BST) "tomorrow" but not for `UTC`
 - invalid timezone → `isError`
@@ -99,7 +100,7 @@ Following the project convention (each MCP tool has a paired test task and branc
 
 ## Open questions
 
-1. Should subtasks due today be shown (flat, or nested under their parent)? The current `today` query includes them; `overdue` does not.
+1. ~~Should subtasks due today be shown?~~ **Decided: no.** Only top-level todos (`parent_id is null`) are shown.
 2. Should completed-today tasks stay visible (struck through) or be hidden?
 3. Should "Plan my day" stay a `sendPrompt`, or become a proper MCP prompt (`server/mcp/prompts/plan-my-day.ts`)?
 4. Later: a quick-add input in the widget that calls `create_todo` with today's due date?
