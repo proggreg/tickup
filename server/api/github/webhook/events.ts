@@ -1,4 +1,6 @@
 import type { EmitterWebhookEvent } from '@octokit/webhooks';
+import { createError } from 'h3';
+import { verifyGithubSignature } from '../../../utils/githubWebhookSignature';
 
 type PullRequestEvent = EmitterWebhookEvent<'pull_request'>['payload'];
 
@@ -222,4 +224,92 @@ export async function handleDelete(
         { status: 'Closed' },
         'delete event',
     );
+}
+
+type WebhookRequest = {
+    /** The configured webhook secret; every request is rejected when it is missing. */
+    secret: string | undefined;
+    /** The request body exactly as received: the signature covers these bytes. */
+    rawBody: string;
+    /** The `X-Hub-Signature-256` header. */
+    signature: string | null | undefined;
+    /** The `X-GitHub-Event` header. */
+    githubEvent: string | null | undefined;
+    /** The `userId` query parameter the webhook URL was registered with. */
+    userId: unknown;
+    /** Called only once the request is verified, so unverified requests never reach the DB. */
+    getSupabase: () => SupabaseClient | Promise<SupabaseClient>;
+};
+
+/**
+ * Verifies a GitHub webhook delivery and applies it to the subscribed user's todos.
+ * Throws 500 if no secret is configured, 401 for a missing or wrong signature, and 400 for a
+ * body that isn't JSON. Other problems return a status object, as GitHub only needs a 2xx.
+ */
+export async function processGithubWebhook(request: WebhookRequest) {
+    if (!request.secret) {
+        console.error('GitHub webhook rejected: GITHUB_WEBHOOK_SECRET is not configured');
+        throw createError({ statusCode: 500, message: 'Webhook secret is not configured' });
+    }
+
+    if (!verifyGithubSignature(request.secret, request.rawBody, request.signature)) {
+        throw createError({ statusCode: 401, message: 'Invalid webhook signature' });
+    }
+
+    let body: unknown;
+    try {
+        body = JSON.parse(request.rawBody);
+    } catch {
+        throw createError({ statusCode: 400, message: 'Webhook body is not valid JSON' });
+    }
+
+    const { userId, githubEvent } = request;
+    if (typeof userId !== 'string') {
+        return { status: 'error', message: 'Missing required query parameter: userId' };
+    }
+
+    const branchName = githubEvent ? getEventBranchName(githubEvent, body) : undefined;
+    const repoFullName = (body as { repository?: { full_name?: string } })?.repository?.full_name;
+
+    if (!githubEvent || !branchName || !repoFullName) {
+        return { status: 'ignored', message: 'Missing required webhook metadata' };
+    }
+
+    const supabase = await request.getSupabase();
+    const { data: users, error: usersError } = await supabase
+        .from('Users')
+        .select('id, github_webhook_subscriptions')
+        .eq('id', userId);
+
+    if (usersError || !users?.length) {
+        return { status: 'ignored', message: 'No matching users for installation' };
+    }
+
+    const subscribedUserIds = (users as { id: string; github_webhook_subscriptions: unknown }[])
+        .filter((user) => {
+            const subscriptions = user.github_webhook_subscriptions;
+            return !Array.isArray(subscriptions) || subscriptions.includes(repoFullName);
+        })
+        .map((user) => user.id);
+
+    if (!subscribedUserIds.length) {
+        return { status: 'ignored', message: 'No users subscribed to this repository' };
+    }
+
+    if (githubEvent === 'push') {
+        await handlePush(supabase, subscribedUserIds, repoFullName, branchName);
+        return { status: 'success', message: 'Push webhook processed' };
+    }
+
+    if (githubEvent === 'pull_request') {
+        await handlePullRequest(supabase, body as PullRequestEvent, subscribedUserIds);
+        return { status: 'success', message: 'Pull Request webhook processed' };
+    }
+
+    if (githubEvent === 'delete') {
+        await handleDelete(supabase, subscribedUserIds, repoFullName, branchName);
+        return { status: 'success', message: 'Delete webhook processed' };
+    }
+
+    return { status: 'ignored', message: `Unhandled GitHub event: ${githubEvent}` };
 }
