@@ -61,6 +61,31 @@ describe('get_todos MCP tool', () => {
         },
     );
 
+    // Regression for task 7792: closed todos were returned as overdue.
+    mcpTest(
+        'overdue filter leaves out closed todos but keeps open and null-status ones',
+        async ({ client, createTodo }) => {
+            const id = crypto.randomUUID();
+            const pastDue = new Date();
+            pastDue.setDate(pastDue.getDate() - 2);
+            const dueDate = pastDue.toISOString();
+
+            await createTodo({ name: `closed-${id}`, dueDate, status: 'Closed' });
+            await createTodo({ name: `open-${id}`, dueDate, status: 'Open' });
+            await createTodo({ name: `no-status-${id}`, dueDate, status: null });
+
+            const result = await client.callTool({
+                name: 'get_todos',
+                arguments: { overdue: true },
+            });
+
+            const names = parseTodos(result).map((t) => t.name);
+            expect(names).not.toContain(`closed-${id}`);
+            expect(names).toContain(`open-${id}`);
+            expect(names).toContain(`no-status-${id}`);
+        },
+    );
+
     mcpTest('returns error content for invalid argument type', async ({ client }) => {
         const result = await client.callTool({
             name: 'get_todos',

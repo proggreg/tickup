@@ -51,6 +51,10 @@ export default defineEventHandler(async (event) => {
                 .select('*')
                 .lt('due_date', start)
                 .is('parent_id', null)
+                // A closed task isn't overdue. Matches isTodoClosed's closed/done,
+                // case-insensitive (but untrimmed). A plain neq would also drop null statuses,
+                // because NULL <> 'Closed' isn't true in SQL.
+                .or('status.is.null,and(status.not.ilike.closed,status.not.ilike.done)')
                 .order('due_date', { ascending: false });
 
             if (error) {

@@ -19,6 +19,15 @@ export const useListsStore = defineStore('lists', {
         recentTodos: [],
         panelOpen: false,
     }),
+    getters: {
+        // The API only returns open overdue todos, but a todo ticked on the home
+        // page stays in overdueTodos (under "Closed") until the next fetch, so
+        // counts must leave it out.
+        openOverdueTodos(state): Task[] {
+            const { isTodoClosed } = useTodoStatus();
+            return state.overdueTodos.filter((todo: Task) => !isTodoClosed(todo.status));
+        },
+    },
     actions: {
         async addList(): Promise<List> {
             console.log('add list');

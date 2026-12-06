@@ -9,6 +9,7 @@ export async function createTodo(
         listId?: string;
         parentId?: string;
         priorityLev?: string;
+        status?: string | null;
     },
 ) {
     const payload: Todo = { ...createNewTodoState(), ...todo };

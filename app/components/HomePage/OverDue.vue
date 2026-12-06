@@ -6,6 +6,8 @@ onBeforeMount(() => {
 });
 </script>
 
+<!-- Renders all of overdueTodos so a todo ticked here shows under "Closed";
+     counts use the openOverdueTodos getter instead. -->
 <template>
     <HomePageTodoList
         :todos="listsStore.overdueTodos"
