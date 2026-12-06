@@ -44,6 +44,18 @@ const views: { key: View; icon: string; label: string }[] = [
             <div>
                 <!-- Header -->
                 <v-row no-gutters align="center" class="mb-4 flex-nowrap ga-3">
+                    <v-col cols="auto">
+                        <v-avatar
+                            rounded="lg"
+                            size="40"
+                            color="primary-container"
+                            data-testid="list-icon-tile"
+                        >
+                            <v-icon color="on-primary-container" size="22">
+                                {{ listsStore.currentList?.icon || 'mdi-format-list-bulleted' }}
+                            </v-icon>
+                        </v-avatar>
+                    </v-col>
                     <v-col class="overflow-hidden">
                         <h1 class="list-title text-truncate ma-0">
                             {{ listsStore.currentList?.name }}
