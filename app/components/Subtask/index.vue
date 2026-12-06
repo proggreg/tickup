@@ -416,14 +416,14 @@ function formatDueDate(date: Date | string | undefined): string {
 
 <style scoped>
 .subtasks {
-    --st-fg: #2a3439;
-    --st-fg-mid: rgba(42, 52, 57, 0.58);
-    --st-fg-low: rgba(42, 52, 57, 0.38);
-    --st-fg-faint: rgba(42, 52, 57, 0.22);
-    --st-border: rgba(113, 124, 130, 0.16);
-    --st-hover: rgba(113, 124, 130, 0.07);
-    --st-paper: #f7f9fb;
-    --st-primary: #005ac2;
+    --st-fg: rgb(var(--v-theme-on-surface));
+    --st-fg-mid: rgba(var(--v-theme-on-surface), 0.58);
+    --st-fg-low: rgba(var(--v-theme-on-surface), 0.38);
+    --st-fg-faint: rgba(var(--v-theme-on-surface), 0.22);
+    --st-border: rgba(var(--v-border-color), 0.16);
+    --st-hover: rgba(var(--v-border-color), 0.07);
+    --st-paper: rgb(var(--v-theme-background));
+    --st-primary: rgb(var(--v-theme-primary));
     font-family: 'Inter', sans-serif;
     color: var(--st-fg);
 }
@@ -511,7 +511,7 @@ function formatDueDate(date: Date | string | undefined): string {
 
 .subtasks__icon-btn--active {
     color: var(--st-primary);
-    background: rgba(0, 90, 194, 0.1);
+    background: rgba(var(--v-theme-primary), 0.1);
 }
 
 /* Add row */
@@ -527,7 +527,7 @@ function formatDueDate(date: Date | string | undefined): string {
 }
 
 .subtasks__add:focus-within {
-    box-shadow: 0 0 0 2px rgba(0, 90, 194, 0.18);
+    box-shadow: 0 0 0 2px rgba(var(--v-theme-primary), 0.18);
 }
 
 .subtasks__add-icon {

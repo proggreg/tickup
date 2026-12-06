@@ -82,12 +82,12 @@ function addStatus() {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-primary, #005ac2);
+    color: var(--color-primary, rgb(var(--v-theme-primary)));
     transition: background 0.12s;
     text-align: left;
 }
 
 .add-status-btn:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 </style>

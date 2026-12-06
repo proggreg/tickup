@@ -67,7 +67,7 @@ const allDone = computed(() => subtaskTotal.value > 0 && subtaskPct.value === 10
     min-width: 0;
     background: #fff;
     border-radius: 8px;
-    box-shadow: 0 8px 32px rgba(42, 52, 57, 0.06);
+    box-shadow: 0 8px 32px rgba(var(--v-theme-on-surface), 0.06);
     padding-bottom: 8px;
 }
 
@@ -190,7 +190,7 @@ const allDone = computed(() => subtaskTotal.value > 0 && subtaskPct.value === 10
 .sidebar-card {
     background: #fff;
     border-radius: 8px;
-    box-shadow: 0 8px 32px rgba(42, 52, 57, 0.06);
+    box-shadow: 0 8px 32px rgba(var(--v-theme-on-surface), 0.06);
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -235,7 +235,7 @@ const allDone = computed(() => subtaskTotal.value > 0 && subtaskPct.value === 10
 }
 
 .prop-row__value--overdue :deep(*) {
-    color: #ba1b24 !important;
+    color: rgb(var(--v-theme-error)) !important;
     font-weight: 500;
 }
 

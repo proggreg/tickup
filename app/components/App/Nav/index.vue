@@ -111,7 +111,7 @@ async function signOut() {
 
 /* ── Account footer ───────────────────────────────────────────────────────── */
 .nav-account-footer {
-    border-top: 1px solid rgba(113, 124, 130, 0.16);
+    border-top: 1px solid rgba(var(--v-border-color), 0.16);
     padding: 8px;
 }
 
@@ -130,19 +130,19 @@ async function signOut() {
 
 .nav-account-row:hover,
 .nav-account-row--open {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .nav-account-avatar {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #dce8ff;
+    background: rgb(var(--v-theme-primary-container));
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    color: #004eaa;
+    color: rgb(var(--v-theme-primary-darken-1));
 }
 
 .nav-account-email {
@@ -151,7 +151,7 @@ async function signOut() {
     font-family: Inter, sans-serif;
     font-size: 0.8125rem;
     font-weight: 500;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -160,7 +160,7 @@ async function signOut() {
 
 .nav-account-chevron {
     font-size: 16px;
-    color: rgba(42, 52, 57, 0.38);
+    color: rgba(var(--v-theme-on-surface), 0.38);
     flex-shrink: 0;
 }
 </style>
@@ -168,10 +168,10 @@ async function signOut() {
 <style>
 .nav-account-popover {
     background: #ffffff;
-    border: 1px solid rgba(113, 124, 130, 0.16);
+    border: 1px solid rgba(var(--v-border-color), 0.16);
     border-radius: 10px;
     padding: 6px;
-    box-shadow: 0 12px 32px rgba(42, 52, 57, 0.18);
+    box-shadow: 0 12px 32px rgba(var(--v-theme-on-surface), 0.18);
 }
 
 .nav-account-popover-item {
@@ -183,7 +183,7 @@ async function signOut() {
     border: none;
     border-radius: 7px;
     background: transparent;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     font-family: Inter, sans-serif;
     font-size: 0.875rem;
     font-weight: 600;
@@ -193,7 +193,7 @@ async function signOut() {
 }
 
 .nav-account-popover-item:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .nav-account-popover-item__icon {

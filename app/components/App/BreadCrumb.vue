@@ -171,7 +171,7 @@ const backTestId = computed(() => {
 
 /* Page surface */
 .todo-page-surface {
-    background: #f7f9fb;
+    background: rgb(var(--v-theme-background));
     min-height: calc(100vh - 120px);
     padding: 0 12px 40px;
 }
