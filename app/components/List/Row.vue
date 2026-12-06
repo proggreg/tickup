@@ -59,7 +59,8 @@ function relativeDue(dueDate: string, done: boolean): { text: string; overdue: b
         >
             {{ task.name }}
         </span>
-        <div>
+        <div class="d-flex align-center ga-1">
+            <TaskTypeIcon :type="task.type" style="margin-top: -2px" />
             <PriorityIcon :level="task.priorityLev" style="margin-top: -2px" />
         </div>
         <span
