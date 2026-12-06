@@ -1,0 +1,9 @@
+{
+  "name": "tickup-current-task",
+  "version": "0.1.0",
+  "description": "Shows the tickup task currently being worked on above the prompt and in the status line",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "proggreg"
+  }
+}
