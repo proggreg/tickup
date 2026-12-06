@@ -159,6 +159,9 @@ export default defineNuxtConfig({
     mcp: {
         name: 'Tickup',
         description: 'Tickup MCP server — tools and resources for the todo app.',
+        // MCP Apps (app/mcp/*.vue) are attached to a named "apps" handler by the toolkit.
+        // 'all' keeps them on /mcp so they share the auth middleware in server/mcp/index.ts.
+        defaultHandlerStrategy: 'all',
     } as McpToolkitOptions,
 
     pinia: {},

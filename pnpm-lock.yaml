@@ -83,6 +83,9 @@ importers:
       vite-plugin-eslint2:
         specifier: ^5.0.4
         version: 5.0.4(@types/eslint@9.6.1)(eslint@9.39.0(jiti@2.6.1))(rollup@4.52.5)(vite@7.1.12(@types/node@24.10.0)(jiti@2.6.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      vue:
+        specifier: 3.5.22
+        version: 3.5.22(typescript@5.9.3)
       vue-hotjar-next:
         specifier: ^2.1.0
         version: 2.1.0
