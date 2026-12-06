@@ -45,11 +45,10 @@ function toggle(name: string) {
 .board {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 10px;
     overflow-x: auto;
-    padding: 4px 4px 24px;
+    padding: 2px 0 16px;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 4px;
     -webkit-overflow-scrolling: touch;
 }
 </style>

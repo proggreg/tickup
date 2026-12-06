@@ -287,8 +287,8 @@ function onComposerKey(e: KeyboardEvent) {
     scroll-snap-align: start;
     display: flex;
     flex-direction: column;
-    padding: 8px;
-    border-radius: 18px;
+    padding: 6px;
+    border-radius: 16px;
     background: color-mix(in srgb, var(--lane-accent) 6%, rgb(var(--v-theme-surface-light)));
     border: 1px solid rgba(var(--v-border-color), 0.12);
 }
@@ -304,8 +304,8 @@ function onComposerKey(e: KeyboardEvent) {
 .lane__header {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 2px 2px 10px;
+    gap: 4px;
+    padding: 2px 2px 6px;
 }
 
 .lane__count {
@@ -319,8 +319,8 @@ function onComposerKey(e: KeyboardEvent) {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 2px;
+    gap: 6px;
+    padding: 0;
 }
 
 .status-pill {
@@ -353,9 +353,9 @@ function onComposerKey(e: KeyboardEvent) {
 .card {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 12px;
-    border-radius: 14px;
+    gap: 8px;
+    padding: 10px 12px 10px 10px;
+    border-radius: 12px;
     background: rgb(var(--v-theme-surface));
     border: 1px solid rgba(var(--v-border-color), 0.16);
     box-shadow: 0 1px 2px rgba(var(--v-theme-on-surface), 0.04);
