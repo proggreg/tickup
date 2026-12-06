@@ -287,7 +287,6 @@ function onComposerKey(e: KeyboardEvent) {
     scroll-snap-align: start;
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 200px);
     padding: 8px;
     border-radius: 18px;
     background: color-mix(in srgb, var(--lane-accent) 6%, rgb(var(--v-theme-surface-light)));
@@ -318,8 +317,6 @@ function onComposerKey(e: KeyboardEvent) {
 
 .lane__body {
     flex: 1;
-    min-height: 0;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 8px;
