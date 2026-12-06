@@ -25,7 +25,7 @@ async function linkBranch() {
 
     if (branch) {
         listStore.currentTodo.githubBranchName = branch.name;
-        listStore.currentTodo.githubRepo = selectedRepo.value.name;
+        listStore.currentTodo.githubRepo = selectedRepo.value.full_name;
         listStore.currentTodo.githubLink = branch._links.html;
         listStore.updateTodo();
         selectedBranch.value = null;

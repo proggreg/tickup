@@ -63,7 +63,7 @@ export default defineEventHandler(async (event) => {
         }
 
         if (githubEvent === 'push') {
-            await handlePush(supabase, subscribedUserIds, branchName);
+            await handlePush(supabase, subscribedUserIds, repoFullName, branchName);
 
             return {
                 status: 'success',
@@ -81,7 +81,7 @@ export default defineEventHandler(async (event) => {
         }
 
         if (githubEvent === 'delete') {
-            await handleDelete(supabase, subscribedUserIds, branchName);
+            await handleDelete(supabase, subscribedUserIds, repoFullName, branchName);
 
             return {
                 status: 'success',
