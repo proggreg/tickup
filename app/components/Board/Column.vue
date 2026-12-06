@@ -2,7 +2,18 @@
 const listsStore = useListsStore();
 const router = useRouter();
 
-const { status } = defineProps<{ status: Status }>();
+const { status, collapsed = false } = defineProps<{ status: Status; collapsed?: boolean }>();
+defineEmits<{ toggleCollapse: [] }>();
+
+const pillStyle = computed(() => ({
+    background: status.color,
+    color: readableTextOn(status.color ?? ''),
+}));
+const laneStyle = computed(() => ({ '--lane-accent': status.color }));
+
+function startComposing() {
+    isComposing.value = true;
+}
 
 const isComposing = ref(false);
 const newTodoName = ref('');
@@ -71,89 +82,116 @@ function onComposerKey(e: KeyboardEvent) {
 </script>
 
 <template>
-    <div class="d-flex flex-column">
+    <!-- Collapsed: a narrow strip with the status name running down it -->
+    <section
+        v-if="collapsed"
+        class="lane lane--collapsed"
+        :style="laneStyle"
+        :aria-label="`${status.name} (collapsed)`"
+        data-testid="board-column"
+        :data-status="status.name"
+    >
+        <v-btn
+            icon="mdi-chevron-double-right"
+            variant="text"
+            size="36"
+            :aria-label="`Expand ${status.name}`"
+            data-testid="board-column-toggle"
+            @click="$emit('toggleCollapse')"
+        />
+        <span
+            class="status-pill status-pill--vertical"
+            :style="pillStyle"
+        >
+            <v-icon size="15">{{ statusIcon(status.name) }}</v-icon>
+            {{ status.name }}
+        </span>
+        <span
+            class="lane__count"
+            data-testid="board-column-count"
+        >{{ todos.length }}</span>
+    </section>
+
+    <section
+        v-else
+        class="lane"
+        :style="laneStyle"
+        :aria-label="status.name"
+        data-testid="board-column"
+        :data-status="status.name"
+    >
         <!-- Column header -->
-        <v-row no-gutters align="center" class="pb-3 px-1">
-            <v-col class="d-flex align-center ga-2">
-                <span
-                    :style="{
-                        background: status.color,
-                        width: '9px',
-                        height: '9px',
-                        borderRadius: '50%',
-                        flexShrink: 0,
-                    }"
-                />
-                <span class="text-subtitle-2 font-weight-bold text-truncate">{{
-                    status.name
-                }}</span>
-                <v-chip density="compact" size="x-small" class="font-weight-medium">
-                    {{ todos.length }}
-                </v-chip>
-            </v-col>
-            <v-col />
-            <v-col cols="auto" class="d-flex align-center">
-                <v-btn
-                    icon
-                    density="compact"
-                    variant="text"
-                    size="small"
-                    title="Add card"
-                    @click="isComposing = true"
-                >
-                    <v-icon size="18"> mdi-plus </v-icon>
-                </v-btn>
-                <BoardOptions :status="status" />
-            </v-col>
-        </v-row>
+        <div class="lane__header">
+            <span
+                class="status-pill"
+                :style="pillStyle"
+            >
+                <v-icon size="15">{{ statusIcon(status.name) }}</v-icon>
+                {{ status.name }}
+            </span>
+            <span
+                class="lane__count"
+                data-testid="board-column-count"
+            >{{ todos.length }}</span>
+            <v-spacer />
+            <v-btn
+                icon="mdi-chevron-double-left"
+                variant="text"
+                size="34"
+                :aria-label="`Collapse ${status.name}`"
+                data-testid="board-column-toggle"
+                @click="$emit('toggleCollapse')"
+            />
+            <v-btn
+                icon="mdi-plus"
+                variant="text"
+                size="34"
+                :aria-label="`Add a task to ${status.name}`"
+                @click="startComposing"
+            />
+            <BoardOptions :status="status" />
+        </div>
 
         <!-- Column body -->
-        <div class="d-flex flex-column ga-2 pa-1">
+        <div class="lane__body">
             <!-- Composer -->
-            <v-card
+            <div
                 v-if="isComposing"
-                variant="flat"
-                :style="{
-                    border: '1px solid rgba(var(--v-border-color), 0.18)',
-                    borderLeft: `3px solid ${status.color}`,
-                }"
+                class="card card--composer"
             >
-                <v-card-item class="pa-3">
-                    <v-textarea
-                        v-model="newTodoName"
-                        placeholder="What needs doing?"
-                        :rows="2"
-                        auto-grow
-                        hide-details
-                        variant="plain"
-                        density="compact"
-                        autofocus
-                        @keydown="onComposerKey"
-                    />
-                    <div class="d-flex ga-2 mt-2">
-                        <v-btn
-                            size="small"
-                            color="primary"
-                            variant="flat"
-                            density="compact"
-                            @mousedown.prevent="submitCard"
-                        >
-                            Add card
-                        </v-btn>
-                        <v-btn
-                            size="small"
-                            variant="text"
-                            density="compact"
-                            @mousedown.prevent="
-                                isComposing = false;
-                                newTodoName = '';
-                            "
-                        >
-                            Cancel
-                        </v-btn>
-                    </div>
-                </v-card-item>
-            </v-card>
+                <v-textarea
+                    v-model="newTodoName"
+                    placeholder="What needs doing?"
+                    :rows="2"
+                    auto-grow
+                    hide-details
+                    variant="plain"
+                    density="compact"
+                    autofocus
+                    aria-label="New task name"
+                    @keydown="onComposerKey"
+                />
+                <div class="d-flex ga-2 mt-2">
+                    <v-btn
+                        size="small"
+                        color="primary"
+                        variant="flat"
+                        @mousedown.prevent="submitCard"
+                    >
+                        Add task
+                    </v-btn>
+                    <v-btn
+                        size="small"
+                        variant="text"
+                        @mousedown.prevent="
+                            isComposing = false;
+                            newTodoName = '';
+                        "
+                    >
+                        Cancel
+                    </v-btn>
+                </div>
+            </div>
 
             <!-- Draggable cards -->
             <draggable
@@ -165,177 +203,240 @@ function onComposerKey(e: KeyboardEvent) {
                 @change="handleDragChange"
             >
                 <template #item="{ element: todo }">
-                    <v-card
-                        class="todo-card"
-                        variant="flat"
-                        :style="{
-                            border: '1px solid rgba(var(--v-border-color), 0.18)',
-                            borderLeft: `4px solid ${status.color}`,
-                            cursor: 'pointer',
-                            opacity: todo.status === 'Closed' ? 0.7 : 1,
-                        }"
+                    <div
+                        class="card todo-card"
+                        :class="{ 'card--closed': todo.status === 'Closed' }"
+                        role="link"
+                        tabindex="0"
                         @click="router.push(`/todo/${todo.id}`)"
+                        @keydown.enter="router.push(`/todo/${todo.id}`)"
                     >
-                        <v-card-item class="pa-3">
-                            <v-row no-gutters align="start">
-                                <!-- Checkbox -->
-                                <v-col cols="auto" class="pt-1 pr-2">
-                                    <button
-                                        class="card-check"
-                                        :class="{ 'card-check--done': todo.status === 'Closed' }"
-                                        :style="
-                                            todo.status === 'Closed'
-                                                ? { background: status.color }
-                                                : {}
-                                        "
-                                        @click.stop="toggleStatus(todo)"
-                                    >
-                                        <v-icon
-                                            v-if="todo.status === 'Closed'"
-                                            size="11"
-                                            color="white"
-                                        >
-                                            mdi-check
-                                        </v-icon>
-                                    </button>
-                                </v-col>
+                        <button
+                            type="button"
+                            class="card__status"
+                            :aria-label="todo.status === 'Closed' ? `Reopen ${todo.name}` : `Close ${todo.name}`"
+                            @click.stop="toggleStatus(todo)"
+                        >
+                            <v-icon size="20">
+                                {{ statusIcon(todo.status) }}
+                            </v-icon>
+                        </button>
 
-                                <!-- Body -->
-                                <v-col class="overflow-hidden d-flex flex-column ga-2">
-                                    <div
-                                        class="font-weight-bold text-body-2"
-                                        :class="todo.status === 'Closed' ? 'text-disabled' : ''"
-                                        :style="{
-                                            display: '-webkit-box',
-                                            WebkitLineClamp: 2,
-                                            WebkitBoxOrient: 'vertical',
-                                            overflow: 'hidden',
-                                            lineHeight: '1.32',
-                                            textDecoration:
-                                                todo.status === 'Closed' ? 'line-through' : 'none',
-                                        }"
-                                    >
-                                        {{ todo.name }}
-                                    </div>
+                        <div class="card__body">
+                            <div class="card__title">
+                                {{ todo.name }}
+                            </div>
 
-                                    <!-- Meta row -->
-                                    <v-row
-                                        v-if="
-                                            findPriority(todo.priorityLev).key !== 'none' ||
-                                            todo.dueDate ||
-                                            todo.subtasks?.length
-                                        "
-                                        no-gutters
-                                        align="center"
-                                        class="flex-wrap ga-2"
-                                    >
-                                        <v-col
-                                            v-if="findPriority(todo.priorityLev).key !== 'none'"
-                                            cols="auto"
-                                        >
-                                            <PriorityIcon
-                                                :level="todo.priorityLev"
-                                                size="13"
-                                                style="margin-top: -2px"
-                                            />
-                                        </v-col>
-
-                                        <v-col
-                                            v-if="todo.dueDate"
-                                            cols="auto"
-                                            class="d-flex align-center ga-1 text-caption font-weight-medium"
-                                            :class="
-                                                isOverdue(todo)
-                                                    ? 'text-error'
-                                                    : 'text-medium-emphasis'
-                                            "
-                                        >
-                                            <v-icon size="13">
-                                                {{
-                                                    isOverdue(todo)
-                                                        ? 'mdi-calendar-alert'
-                                                        : 'mdi-calendar-blank-outline'
-                                                }}
-                                            </v-icon>
-                                            {{ formatDue(todo) }}
-                                        </v-col>
-
-                                        <v-col v-if="todo.subtasks?.length" cols="auto">
-                                            <span
-                                                class="d-inline-flex align-center ga-1 text-caption font-weight-medium"
-                                                :class="
-                                                    todo.subtasks.filter(
-                                                        (s) => s.status === 'Closed',
-                                                    ).length === todo.subtasks.length
-                                                        ? 'text-success'
-                                                        : 'text-medium-emphasis'
-                                                "
-                                            >
-                                                <v-icon size="13">
-                                                    {{
-                                                        todo.subtasks.filter(
-                                                            (s) => s.status === 'Closed',
-                                                        ).length === todo.subtasks.length
-                                                            ? 'mdi-checkbox-multiple-marked-outline'
-                                                            : 'mdi-checkbox-multiple-blank-outline'
-                                                    }}
-                                                </v-icon>
-                                                {{
-                                                    todo.subtasks.filter(
-                                                        (s) => s.status === 'Closed',
-                                                    ).length
-                                                }}/{{ todo.subtasks.length }}
-                                            </span>
-                                        </v-col>
-                                    </v-row>
-                                </v-col>
-                            </v-row>
-                        </v-card-item>
-                    </v-card>
+                            <!-- Meta row -->
+                            <div
+                                v-if="
+                                    findPriority(todo.priorityLev).key !== 'none'
+                                        || todo.dueDate
+                                        || todo.subtasks?.length
+                                "
+                                class="d-flex flex-wrap align-center ga-2"
+                            >
+                                <PriorityIcon
+                                    v-if="findPriority(todo.priorityLev).key !== 'none'"
+                                    :level="todo.priorityLev"
+                                    size="13"
+                                />
+                                <span
+                                    v-if="todo.dueDate"
+                                    class="d-inline-flex align-center ga-1 text-caption font-weight-medium"
+                                    :class="isOverdue(todo) ? 'text-error' : 'text-secondary'"
+                                >
+                                    <v-icon size="13">
+                                        {{ isOverdue(todo) ? 'mdi-calendar-alert' : 'mdi-calendar-blank-outline' }}
+                                    </v-icon>
+                                    {{ formatDue(todo) }}
+                                </span>
+                                <span
+                                    v-if="todo.subtasks?.length"
+                                    class="d-inline-flex align-center ga-1 text-caption font-weight-medium text-secondary"
+                                >
+                                    <v-icon size="13">mdi-checkbox-multiple-blank-outline</v-icon>
+                                    {{ todo.subtasks.filter((s) => s.status === 'Closed').length }}/{{ todo.subtasks.length }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </template>
             </draggable>
 
             <!-- Empty state -->
-            <v-btn
+            <button
                 v-if="todos.length === 0 && !isComposing"
-                variant="outlined"
-                block
-                class="text-medium-emphasis"
-                style="border-style: dashed"
-                @click="isComposing = true"
+                type="button"
+                class="create-task"
+                data-testid="board-create-task"
+                @click="startComposing"
             >
-                <v-icon>mdi-plus</v-icon>
-                Add a card
-            </v-btn>
+                <v-icon size="18">
+                    mdi-plus
+                </v-icon>
+                Create task
+            </button>
         </div>
-    </div>
+    </section>
 </template>
 
 <style scoped>
-.card-check {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    flex-shrink: 0;
-    margin-top: 2px;
-    padding: 0;
+.lane {
+    flex: 0 0 min(85vw, 320px);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 200px);
+    padding: 8px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--lane-accent) 6%, rgb(var(--v-theme-surface-light)));
+    border: 1px solid rgba(var(--v-border-color), 0.12);
+}
+
+.lane--collapsed {
+    flex: 0 0 52px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 14px;
+    cursor: default;
+}
+
+.lane__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 2px 10px;
+}
+
+.lane__count {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: rgb(var(--v-theme-secondary));
+}
+
+.lane__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    max-width: 180px;
+    padding: 0 12px 0 9px;
+    border-radius: 9px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.status-pill--vertical {
+    writing-mode: vertical-rl;
+    height: auto;
+    max-width: none;
+    max-height: 260px;
+    width: 30px;
+    padding: 10px 0;
+}
+
+.card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgb(var(--v-theme-surface));
+    border: 1px solid rgba(var(--v-border-color), 0.16);
+    box-shadow: 0 1px 2px rgba(var(--v-theme-on-surface), 0.04);
     cursor: pointer;
-    border: 1.5px solid rgba(var(--v-border-color), 0.38);
+    transition:
+        box-shadow 0.12s,
+        transform 0.12s;
+}
+
+.card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(var(--v-theme-on-surface), 0.08);
+}
+
+.card:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
+}
+
+.card--composer {
+    display: block;
+    cursor: default;
+    border-color: var(--lane-accent);
+}
+
+.card--closed .card__title {
+    color: rgb(var(--v-theme-secondary));
+    text-decoration: line-through;
+}
+
+.card__status {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin-top: -1px;
+    padding: 0;
+    border: 0;
     background: transparent;
+    border-radius: 50%;
+    color: var(--lane-accent);
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition:
-        background 0.12s,
-        border-color 0.12s;
 }
 
-.card-check--done {
-    border-width: 0;
+.card__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-.todo-card:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1) !important;
+.card__title {
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.35;
+    color: rgb(var(--v-theme-on-surface));
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.create-task {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1.5px solid color-mix(in srgb, var(--lane-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--lane-accent) 8%, rgb(var(--v-theme-surface)));
+    color: rgb(var(--v-theme-on-surface));
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
 }
 </style>
