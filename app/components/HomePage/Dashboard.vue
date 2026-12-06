@@ -61,7 +61,7 @@ onBeforeMount(() => {
                     </div>
                     <div>
                         <div class="stat-value">
-                            {{ listsStore.overdueTodos.length }}
+                            {{ listsStore.openOverdueTodos.length }}
                         </div>
                         <div class="stat-label">Overdue</div>
                     </div>
@@ -143,14 +143,14 @@ onBeforeMount(() => {
                         </div>
                         <span class="col-title">Overdue</span>
                         <span
-                            v-if="listsStore.overdueTodos.length"
+                            v-if="listsStore.openOverdueTodos.length"
                             class="count-pill"
                             style="
                                 color: #ba1b24;
                                 background: color-mix(in srgb, #ba1b24 9%, #ffffff);
                             "
                         >
-                            {{ listsStore.overdueTodos.length }}
+                            {{ listsStore.openOverdueTodos.length }}
                         </span>
                     </div>
                     <v-divider />

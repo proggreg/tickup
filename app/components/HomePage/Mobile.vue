@@ -34,7 +34,12 @@ const doneTodos = computed(() =>
 );
 
 const stats = computed(() => [
-    { key: 'overdue', label: 'Overdue', color: '#ba1b24', count: listsStore.overdueTodos.length },
+    {
+        key: 'overdue',
+        label: 'Overdue',
+        color: '#ba1b24',
+        count: listsStore.openOverdueTodos.length,
+    },
     { key: 'recent', label: 'Recent', color: '#506076', count: listsStore.recentTodos.length },
     { key: 'done', label: 'Done', color: '#2f8a5e', count: doneTodos.value.length },
 ]);
@@ -52,7 +57,7 @@ const sections = computed(() => [
         title: 'Overdue',
         icon: 'mdi-clock-alert-outline',
         color: '#ba1b24',
-        count: listsStore.overdueTodos.length,
+        count: listsStore.openOverdueTodos.length,
     },
     {
         key: 'recent',
