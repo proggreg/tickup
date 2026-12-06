@@ -98,21 +98,21 @@ const isToday_ = computed(() => sameDay(effectiveDate.value, new Date()));
 
 const chipStyle = computed(() => {
     if (!effectiveDate.value) {
-        return { color: 'rgba(42,52,57,0.38)', background: 'transparent' };
+        return { color: 'rgba(var(--v-theme-on-surface), 0.38)', background: 'transparent' };
     }
     if (isOverdue.value) {
-        return { color: '#ba1b24', background: 'rgba(186,27,36,0.08)' };
+        return { color: 'rgb(var(--v-theme-error))', background: 'rgba(var(--v-theme-error), 0.08)' };
     }
     if (isToday_.value) {
-        return { color: '#005ac2', background: '#dce8ff' };
+        return { color: 'rgb(var(--v-theme-primary))', background: 'rgb(var(--v-theme-primary-container))' };
     }
-    return { color: '#2a3439', background: '#f0f4f7' };
+    return { color: 'rgb(var(--v-theme-on-surface))', background: 'rgb(var(--v-theme-surface-light))' };
 });
 
 const rowStyle = computed(() => ({
-    color: isOverdue.value ? '#ba1b24' : effectiveDate.value ? '#2a3439' : 'rgba(42,52,57,0.38)',
+    color: isOverdue.value ? 'rgb(var(--v-theme-error))' : effectiveDate.value ? 'rgb(var(--v-theme-on-surface))' : 'rgba(var(--v-theme-on-surface), 0.38)',
     fontWeight: isOverdue.value ? 500 : 400,
-    color: isOverdue.value ? '#ba1b24' : effectiveDate.value ? '#2a3439' : 'rgba(42,52,57,0.38)',
+    color: isOverdue.value ? 'rgb(var(--v-theme-error))' : effectiveDate.value ? 'rgb(var(--v-theme-on-surface))' : 'rgba(var(--v-theme-on-surface), 0.38)',
     fontWeight: isOverdue.value ? 500 : 400,
 }));
 
@@ -156,21 +156,21 @@ const quicks = computed(() => {
         {
             icon: 'mdi-weather-sunset-up',
             label: 'Tomorrow',
-            accent: '#005ac2',
+            accent: 'rgb(var(--v-theme-primary))',
             hint: addDays(t, 1).toLocaleDateString('en-GB', { weekday: 'short' }),
             date: addDays(startOfDay(t), 1),
         },
         {
             icon: 'mdi-calendar-weekend',
             label: 'This weekend',
-            accent: '#506076',
+            accent: 'rgb(var(--v-theme-secondary))',
             hint: 'Sat',
             date: nextWeekday(6),
         },
         {
             icon: 'mdi-calendar-arrow-right',
             label: 'Next week',
-            accent: '#506076',
+            accent: 'rgb(var(--v-theme-secondary))',
             hint: 'Mon',
             date: nextWeekday(1),
         },
@@ -401,7 +401,7 @@ onUnmounted(() => {
 }
 
 .due-row:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 /* ── Popover panel ────────────────────────────────────────────────────────── */
@@ -410,11 +410,11 @@ onUnmounted(() => {
     z-index: 3000;
     width: 300px;
     background: #ffffff;
-    border: 1px solid rgba(113, 124, 130, 0.16);
+    border: 1px solid rgba(var(--v-border-color), 0.16);
     border-radius: 14px;
     box-shadow:
-        0 12px 40px rgba(42, 52, 57, 0.18),
-        0 2px 8px rgba(42, 52, 57, 0.06);
+        0 12px 40px rgba(var(--v-theme-on-surface), 0.18),
+        0 2px 8px rgba(var(--v-theme-on-surface), 0.06);
     overflow: hidden;
     transition:
         opacity 0.12s,
@@ -424,7 +424,7 @@ onUnmounted(() => {
 /* ── Quick options ────────────────────────────────────────────────────────── */
 .due-quicks {
     padding: 6px;
-    border-bottom: 1px solid rgba(113, 124, 130, 0.16);
+    border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
 }
 
 .due-quick {
@@ -437,7 +437,7 @@ onUnmounted(() => {
     border-radius: 7px;
     cursor: pointer;
     background: transparent;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     font-family: Inter, sans-serif;
     font-size: 0.875rem;
     font-weight: 500;
@@ -446,7 +446,7 @@ onUnmounted(() => {
 }
 
 .due-quick:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .due-quick__label {
@@ -455,7 +455,7 @@ onUnmounted(() => {
 
 .due-quick__hint {
     font-size: 0.75rem;
-    color: rgba(42, 52, 57, 0.38);
+    color: rgba(var(--v-theme-on-surface), 0.38);
 }
 
 /* ── Calendar ─────────────────────────────────────────────────────────────── */
@@ -474,7 +474,7 @@ onUnmounted(() => {
     font-family: Manrope, sans-serif;
     font-weight: 700;
     font-size: 0.875rem;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
 }
 
 .due-cal__nav {
@@ -487,12 +487,12 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(42, 52, 57, 0.55);
+    color: rgba(var(--v-theme-on-surface), 0.55);
     transition: background 0.08s;
 }
 
 .due-cal__nav:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .due-cal__weekdays {
@@ -507,7 +507,7 @@ onUnmounted(() => {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: rgba(42, 52, 57, 0.38);
+    color: rgba(var(--v-theme-on-surface), 0.38);
     padding: 4px 0;
 }
 
@@ -523,7 +523,7 @@ onUnmounted(() => {
     border: 1px solid transparent;
     border-radius: 8px;
     background: transparent;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     cursor: pointer;
     font-size: 0.8125rem;
     font-weight: 500;
@@ -535,17 +535,17 @@ onUnmounted(() => {
 }
 
 .due-day:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .due-day--today {
-    border-color: #005ac2;
-    color: #005ac2;
+    border-color: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-primary));
     font-weight: 700;
 }
 
 .due-day--selected {
-    background: #005ac2 !important;
+    background: rgb(var(--v-theme-primary)) !important;
     color: #ffffff;
     font-weight: 700;
     border-color: transparent;
@@ -557,8 +557,8 @@ onUnmounted(() => {
     align-items: center;
     justify-content: space-between;
     padding: 8px 10px;
-    border-top: 1px solid rgba(113, 124, 130, 0.16);
-    background: #f7f9fb;
+    border-top: 1px solid rgba(var(--v-border-color), 0.16);
+    background: rgb(var(--v-theme-background));
 }
 
 .due-clear {
@@ -570,7 +570,7 @@ onUnmounted(() => {
     background: transparent;
     border-radius: 6px;
     cursor: pointer;
-    color: #ba1b24;
+    color: rgb(var(--v-theme-error));
     font-size: 0.8125rem;
     font-weight: 500;
     font-family: Inter, sans-serif;
@@ -578,11 +578,11 @@ onUnmounted(() => {
 }
 
 .due-clear:hover {
-    background: rgba(186, 27, 36, 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
 }
 
 .due-footer__preview {
     font-size: 0.75rem;
-    color: rgba(42, 52, 57, 0.38);
+    color: rgba(var(--v-theme-on-surface), 0.38);
 }
 </style>

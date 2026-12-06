@@ -106,11 +106,11 @@ onUnmounted(() => {
     z-index: 2000;
     min-width: 180px;
     background: #ffffff;
-    border: 1px solid rgba(113, 124, 130, 0.16);
+    border: 1px solid rgba(var(--v-border-color), 0.16);
     border-radius: 10px;
     box-shadow:
-        0 8px 28px rgba(42, 52, 57, 0.16),
-        0 2px 6px rgba(42, 52, 57, 0.06);
+        0 8px 28px rgba(var(--v-theme-on-surface), 0.16),
+        0 2px 6px rgba(var(--v-theme-on-surface), 0.06);
     padding: 5px;
     transform-origin: top left;
     transition:
@@ -120,7 +120,7 @@ onUnmounted(() => {
 
 .ctx-divider {
     height: 1px;
-    background: rgba(113, 124, 130, 0.16);
+    background: rgba(var(--v-border-color), 0.16);
     margin: 5px 6px;
 }
 
@@ -134,7 +134,7 @@ onUnmounted(() => {
     border-radius: 6px;
     cursor: pointer;
     background: transparent;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     font-family: Inter, sans-serif;
     font-size: 0.875rem;
     font-weight: 500;
@@ -142,20 +142,20 @@ onUnmounted(() => {
     transition: background 0.08s;
 }
 .ctx-item:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 .ctx-item--danger {
-    color: #ba1b24;
+    color: rgb(var(--v-theme-error));
 }
 .ctx-item--danger:hover {
-    background: rgba(186, 27, 36, 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
 }
 .ctx-item__label {
     flex: 1;
 }
 .ctx-item__shortcut {
     font-size: 0.6875rem;
-    color: rgba(42, 52, 57, 0.38);
+    color: rgba(var(--v-theme-on-surface), 0.38);
     letter-spacing: 0.02em;
 }
 </style>

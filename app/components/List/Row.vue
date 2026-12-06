@@ -19,7 +19,7 @@ function toggleTodo(task: Task) {
 }
 
 function statusColor(status: string): string {
-    return settingsStore.statuses.find((s: Status) => s.name === status)?.color ?? '#005ac2';
+    return settingsStore.statuses.find((s: Status) => s.name === status)?.color ?? 'rgb(var(--v-theme-primary))';
 }
 
 const today = new Date();
@@ -90,7 +90,7 @@ function relativeDue(dueDate: string, done: boolean): { text: string; overdue: b
 }
 
 .task-row:hover {
-    background: rgba(80, 96, 118, 0.06);
+    background: rgba(var(--v-theme-secondary), 0.06);
 }
 
 .task-row:hover .task-chevron {
@@ -127,7 +127,7 @@ function relativeDue(dueDate: string, done: boolean): { text: string; overdue: b
 
 .task-name--done {
     text-decoration: line-through;
-    color: rgba(42, 52, 57, 0.6);
+    color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .task-chevron {

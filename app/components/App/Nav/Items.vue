@@ -183,7 +183,7 @@ onUnmounted(() => {
         <div v-if="confirmId && confirmList" class="nav-confirm-backdrop" @click="confirmId = null">
             <div class="nav-confirm-dialog" @click.stop>
                 <div class="nav-confirm-icon">
-                    <i class="mdi mdi-trash-can-outline" style="font-size: 22px; color: #ba1b24" />
+                    <i class="mdi mdi-trash-can-outline" style="font-size: 22px; color: rgb(var(--v-theme-error))" />
                 </div>
                 <div class="nav-confirm-title">Delete list</div>
                 <div class="nav-confirm-body">
@@ -220,7 +220,7 @@ onUnmounted(() => {
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: rgba(42, 52, 57, 0.38);
+    color: rgba(var(--v-theme-on-surface), 0.38);
 }
 
 .nav-add-btn {
@@ -233,7 +233,7 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(42, 52, 57, 0.55);
+    color: rgba(var(--v-theme-on-surface), 0.55);
     transition: background 0.08s;
 }
 .nav-add-btn:hover {
@@ -256,19 +256,19 @@ onUnmounted(() => {
     margin-bottom: 2px;
     min-height: 38px;
     background: transparent;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     position: relative;
     transition: background 0.1s;
 }
 .nav-row:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 .nav-row--active {
-    background: #dce8ff;
-    color: #004eaa;
+    background: rgb(var(--v-theme-primary-container));
+    color: rgb(var(--v-theme-primary-darken-1));
 }
 .nav-row--active:hover {
-    background: #dce8ff;
+    background: rgb(var(--v-theme-primary-container));
 }
 .nav-row--editing {
     cursor: default;
@@ -300,15 +300,15 @@ onUnmounted(() => {
     font-family: Inter, sans-serif;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #2a3439;
-    box-shadow: 0 0 0 2px #005ac2;
+    color: rgb(var(--v-theme-on-surface));
+    box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
 }
 
 /* Count badge — hidden on row hover to reveal dots */
 .nav-row__count {
     font-size: 0.6875rem;
     font-weight: 600;
-    color: rgba(42, 52, 57, 0.38);
+    color: rgba(var(--v-theme-on-surface), 0.38);
     opacity: 0.85;
     transition: opacity 0.1s;
     position: absolute;
@@ -319,7 +319,7 @@ onUnmounted(() => {
     opacity: 0;
 }
 .nav-row--active .nav-row__count {
-    color: #004eaa;
+    color: rgb(var(--v-theme-primary-darken-1));
 }
 
 /* Dots button — always in flow, invisible until hover */
@@ -334,7 +334,7 @@ onUnmounted(() => {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    color: rgba(42, 52, 57, 0.55);
+    color: rgba(var(--v-theme-on-surface), 0.55);
     opacity: 0;
     transition:
         opacity 0.1s,
@@ -344,7 +344,7 @@ onUnmounted(() => {
     opacity: 1;
 }
 .nav-row--active .nav-row__dots {
-    color: #004eaa;
+    color: rgb(var(--v-theme-primary-darken-1));
 }
 .nav-row__dots:hover {
     background: #e1e9ee;
@@ -375,7 +375,7 @@ onUnmounted(() => {
     width: 42px;
     height: 42px;
     border-radius: 10px;
-    background: rgba(186, 27, 36, 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -386,19 +386,19 @@ onUnmounted(() => {
     font-family: Manrope, sans-serif;
     font-size: 1.0625rem;
     font-weight: 700;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     margin-bottom: 6px;
 }
 
 .nav-confirm-body {
     font-size: 0.875rem;
-    color: rgba(42, 52, 57, 0.55);
+    color: rgba(var(--v-theme-on-surface), 0.55);
     line-height: 1.5;
     margin-bottom: 20px;
 }
 
 .nav-confirm-body strong {
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     font-weight: 600;
 }
 
@@ -410,24 +410,24 @@ onUnmounted(() => {
 
 .nav-confirm-cancel {
     padding: 8px 16px;
-    border: 1px solid rgba(113, 124, 130, 0.24);
+    border: 1px solid rgba(var(--v-border-color), 0.24);
     background: transparent;
     border-radius: 8px;
     font-size: 0.875rem;
     font-weight: 500;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     cursor: pointer;
     font-family: Inter, sans-serif;
     transition: background 0.08s;
 }
 .nav-confirm-cancel:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .nav-confirm-delete {
     padding: 8px 16px;
     border: none;
-    background: #ba1b24;
+    background: rgb(var(--v-theme-error));
     border-radius: 8px;
     font-size: 0.875rem;
     font-weight: 600;

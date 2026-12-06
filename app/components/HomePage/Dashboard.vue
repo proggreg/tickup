@@ -48,86 +48,31 @@ onBeforeMount(() => {
 
             <!-- Stat row -->
             <div class="stat-row">
-                <div class="stat-card">
-                    <div class="stat-bar" style="background: #ba1b24" />
-                    <div
-                        class="icon-tile"
-                        style="
-                            background: color-mix(in srgb, #ba1b24 9%, #ffffff);
-                            border: 1px solid color-mix(in srgb, #ba1b24 22%, #ffffff);
-                        "
-                    >
-                        <v-icon color="#ba1b24" :size="22"> mdi-clock-alert-outline </v-icon>
-                    </div>
-                    <div>
-                        <div class="stat-value">
-                            {{ listsStore.openOverdueTodos.length }}
-                        </div>
-                        <div class="stat-label">Overdue</div>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div
-                        class="stat-bar"
-                        style="background: color-mix(in srgb, #005ac2 78%, #1a2230)"
-                    />
-                    <div
-                        class="icon-tile"
-                        style="
-                            background: color-mix(in srgb, #005ac2 11%, #ffffff);
-                            border: 1px solid color-mix(in srgb, #005ac2 26%, #ffffff);
-                        "
-                    >
-                        <v-icon style="color: color-mix(in srgb, #005ac2 78%, #1a2230)" :size="22">
-                            mdi-calendar-today
-                        </v-icon>
-                    </div>
-                    <div>
-                        <div class="stat-value">
-                            {{ todayCount }}
-                        </div>
-                        <div class="stat-label">Due today</div>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-bar" style="background: #2f8a5e" />
-                    <div
-                        class="icon-tile"
-                        style="
-                            background: color-mix(in srgb, #2f8a5e 11%, #ffffff);
-                            border: 1px solid color-mix(in srgb, #2f8a5e 11%, #ffffff);
-                        "
-                    >
-                        <v-icon color="#2f8a5e" :size="22"> mdi-check-circle-outline </v-icon>
-                    </div>
-                    <div>
-                        <div class="stat-value">
-                            {{ doneCount }}
-                        </div>
-                        <div class="stat-label">Done today</div>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-bar" style="background: #506076" />
-                    <div
-                        class="icon-tile"
-                        style="
-                            background: color-mix(in srgb, #506076 10%, #ffffff);
-                            border: 1px solid color-mix(in srgb, #506076 10%, #ffffff);
-                        "
-                    >
-                        <v-icon color="#506076" :size="22"> mdi-format-list-bulleted </v-icon>
-                    </div>
-                    <div>
-                        <div class="stat-value">
-                            {{ listsStore.lists.length }}
-                        </div>
-                        <div class="stat-label">Lists</div>
-                    </div>
-                </div>
+                <AppStatCard
+                    :value="listsStore.openOverdueTodos.length"
+                    label="Overdue"
+                    icon="mdi-clock-alert-outline"
+                    color="error"
+                />
+                <AppStatCard
+                    :value="todayCount"
+                    label="Due today"
+                    icon="mdi-calendar-today"
+                    color="primary"
+                    deep
+                />
+                <AppStatCard
+                    :value="doneCount"
+                    label="Done today"
+                    icon="mdi-check-circle-outline"
+                    color="success"
+                />
+                <AppStatCard
+                    :value="listsStore.lists.length"
+                    label="Lists"
+                    icon="mdi-format-list-bulleted"
+                    color="secondary"
+                />
             </div>
 
             <!-- Board row -->
@@ -137,17 +82,17 @@ onBeforeMount(() => {
                     <div class="col-header">
                         <div
                             class="icon-tile-sm"
-                            style="background: color-mix(in srgb, #ba1b24 9%, #ffffff)"
+                            style="background: color-mix(in srgb, rgb(var(--v-theme-error)) 9%, #ffffff)"
                         >
-                            <v-icon color="#ba1b24" :size="16"> mdi-clock-alert-outline </v-icon>
+                            <v-icon color="error" :size="16"> mdi-clock-alert-outline </v-icon>
                         </div>
                         <span class="col-title">Overdue</span>
                         <span
                             v-if="listsStore.openOverdueTodos.length"
                             class="count-pill"
                             style="
-                                color: #ba1b24;
-                                background: color-mix(in srgb, #ba1b24 9%, #ffffff);
+                                color: rgb(var(--v-theme-error));
+                                background: color-mix(in srgb, rgb(var(--v-theme-error)) 9%, #ffffff);
                             "
                         >
                             {{ listsStore.openOverdueTodos.length }}
@@ -164,10 +109,10 @@ onBeforeMount(() => {
                     <div class="col-header">
                         <div
                             class="icon-tile-sm"
-                            style="background: color-mix(in srgb, #005ac2 11%, #ffffff)"
+                            style="background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #ffffff)"
                         >
                             <v-icon
-                                style="color: color-mix(in srgb, #005ac2 78%, #1a2230)"
+                                style="color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230)"
                                 :size="16"
                             >
                                 mdi-calendar-today
@@ -178,8 +123,8 @@ onBeforeMount(() => {
                             v-if="todayCount"
                             class="count-pill"
                             style="
-                                color: color-mix(in srgb, #005ac2 78%, #1a2230);
-                                background: color-mix(in srgb, #005ac2 11%, #ffffff);
+                                color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230);
+                                background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #ffffff);
                             "
                         >
                             {{ todayCount }}
@@ -205,17 +150,17 @@ onBeforeMount(() => {
                     <div class="col-header">
                         <div
                             class="icon-tile-sm"
-                            style="background: color-mix(in srgb, #2f8a5e 11%, #ffffff)"
+                            style="background: color-mix(in srgb, rgb(var(--v-theme-success)) 11%, #ffffff)"
                         >
-                            <v-icon color="#2f8a5e" :size="16"> mdi-check-circle-outline </v-icon>
+                            <v-icon color="success" :size="16"> mdi-check-circle-outline </v-icon>
                         </div>
                         <span class="col-title">Done Today</span>
                         <span
                             v-if="doneCount"
                             class="count-pill"
                             style="
-                                color: #2f8a5e;
-                                background: color-mix(in srgb, #2f8a5e 11%, #ffffff);
+                                color: rgb(var(--v-theme-success));
+                                background: color-mix(in srgb, rgb(var(--v-theme-success)) 11%, #ffffff);
                             "
                         >
                             {{ doneCount }}
@@ -225,7 +170,7 @@ onBeforeMount(() => {
                     <div class="col-body">
                         <div v-if="doneCount === 0" class="done-empty">
                             <div class="done-empty-icon">
-                                <v-icon color="#2f8a5e" :size="26"> mdi-check </v-icon>
+                                <v-icon color="success" :size="26"> mdi-check </v-icon>
                             </div>
                             <div class="done-empty-title">All caught up</div>
                             <div class="done-empty-body">
@@ -262,7 +207,7 @@ onBeforeMount(() => {
     font-family: 'Manrope', sans-serif;
     font-weight: 800;
     font-size: 26px;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     letter-spacing: -0.02em;
     margin: 0;
     line-height: 1.2;
@@ -270,7 +215,7 @@ onBeforeMount(() => {
 
 .dash-sub {
     font-size: 14px;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     margin: 5px 0 0;
 }
 
@@ -279,39 +224,8 @@ onBeforeMount(() => {
     gap: 16px;
 }
 
-.stat-card {
-    flex: 1;
-    background: #ffffff;
-    border: 1px solid rgba(80, 96, 118, 0.16);
-    border-radius: 16px;
-    box-shadow:
-        0 1px 2px rgba(42, 52, 57, 0.04),
-        0 8px 28px rgba(42, 52, 57, 0.06);
-    padding: 18px 20px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    position: relative;
-    overflow: hidden;
-}
 
-.stat-bar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-}
 
-.icon-tile {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
 
 .icon-tile-sm {
     width: 28px;
@@ -323,21 +237,7 @@ onBeforeMount(() => {
     flex-shrink: 0;
 }
 
-.stat-value {
-    font-family: 'Manrope', sans-serif;
-    font-weight: 800;
-    font-size: 32px;
-    line-height: 1;
-    color: #2a3439;
-    letter-spacing: -0.02em;
-}
 
-.stat-label {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: rgba(42, 52, 57, 0.62);
-    margin-top: 2px;
-}
 
 .board-row {
     display: flex;
@@ -349,11 +249,11 @@ onBeforeMount(() => {
     flex: 1;
     min-width: 0;
     background: #ffffff;
-    border: 1px solid rgba(80, 96, 118, 0.16);
+    border: 1px solid rgba(var(--v-theme-secondary), 0.16);
     border-radius: 18px;
     box-shadow:
-        0 1px 2px rgba(42, 52, 57, 0.04),
-        0 8px 28px rgba(42, 52, 57, 0.06);
+        0 1px 2px rgba(var(--v-theme-on-surface), 0.04),
+        0 8px 28px rgba(var(--v-theme-on-surface), 0.06);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -370,7 +270,7 @@ onBeforeMount(() => {
     font-family: 'Manrope', sans-serif;
     font-weight: 700;
     font-size: 15.5px;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
 }
 
 .count-pill {
@@ -406,7 +306,7 @@ onBeforeMount(() => {
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: color-mix(in srgb, #2f8a5e 11%, #ffffff);
+    background: color-mix(in srgb, rgb(var(--v-theme-success)) 11%, #ffffff);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -417,13 +317,13 @@ onBeforeMount(() => {
     font-family: 'Manrope', sans-serif;
     font-weight: 700;
     font-size: 16px;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     margin-bottom: 5px;
 }
 
 .done-empty-body {
     font-size: 13px;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     line-height: 1.5;
     max-width: 240px;
 }

@@ -69,7 +69,7 @@ onUnmounted(() => document.removeEventListener('keydown', handleEsc));
         <div v-if="confirmOpen" class="lm-backdrop" @click="confirmOpen = false">
             <div class="lm-dialog" @click.stop>
                 <div class="lm-dialog__icon">
-                    <i class="mdi mdi-trash-can-outline" style="font-size: 22px; color: #ba1b24" />
+                    <i class="mdi mdi-trash-can-outline" style="font-size: 22px; color: rgb(var(--v-theme-error))" />
                 </div>
                 <div class="lm-dialog__title">Delete list</div>
                 <div class="lm-dialog__body">
@@ -102,11 +102,11 @@ onUnmounted(() => document.removeEventListener('keydown', handleEsc));
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(42, 52, 57, 0.55);
+    color: rgba(var(--v-theme-on-surface), 0.55);
     transition: background 0.08s;
 }
 .lm-btn:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .lm-backdrop {
@@ -133,7 +133,7 @@ onUnmounted(() => document.removeEventListener('keydown', handleEsc));
     width: 42px;
     height: 42px;
     border-radius: 10px;
-    background: rgba(186, 27, 36, 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -144,19 +144,19 @@ onUnmounted(() => document.removeEventListener('keydown', handleEsc));
     font-family: Manrope, sans-serif;
     font-size: 1.0625rem;
     font-weight: 700;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     margin-bottom: 6px;
 }
 
 .lm-dialog__body {
     font-size: 0.875rem;
-    color: rgba(42, 52, 57, 0.55);
+    color: rgba(var(--v-theme-on-surface), 0.55);
     line-height: 1.5;
     margin-bottom: 20px;
 }
 
 .lm-dialog__body strong {
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     font-weight: 600;
 }
 
@@ -168,24 +168,24 @@ onUnmounted(() => document.removeEventListener('keydown', handleEsc));
 
 .lm-dialog__cancel {
     padding: 8px 16px;
-    border: 1px solid rgba(113, 124, 130, 0.24);
+    border: 1px solid rgba(var(--v-border-color), 0.24);
     background: transparent;
     border-radius: 8px;
     font-size: 0.875rem;
     font-weight: 500;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     cursor: pointer;
     font-family: Inter, sans-serif;
     transition: background 0.08s;
 }
 .lm-dialog__cancel:hover {
-    background: rgba(113, 124, 130, 0.1);
+    background: rgba(var(--v-border-color), 0.1);
 }
 
 .lm-dialog__delete {
     padding: 8px 16px;
     border: none;
-    background: #ba1b24;
+    background: rgb(var(--v-theme-error));
     border-radius: 8px;
     font-size: 0.875rem;
     font-weight: 600;

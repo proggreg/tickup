@@ -99,7 +99,7 @@ function isActive(to: string) {
     right: 0;
     height: 64px;
     background: #ffffff;
-    border-top: 1px solid rgba(113, 124, 130, 0.16);
+    border-top: 1px solid rgba(var(--v-border-color), 0.16);
     display: flex;
     align-items: stretch;
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -118,12 +118,12 @@ function isActive(to: string) {
     border: none;
     background: transparent;
     cursor: pointer;
-    color: rgba(42, 52, 57, 0.45);
+    color: rgba(var(--v-theme-on-surface), 0.45);
     padding: 8px 4px;
     transition: color 0.1s;
 }
 .mobile-nav__tab--active {
-    color: #005ac2;
+    color: rgb(var(--v-theme-primary));
 }
 
 .mobile-nav__icon {
@@ -151,7 +151,7 @@ function isActive(to: string) {
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: #005ac2;
+    background: rgb(var(--v-theme-primary));
     border: none;
     display: flex;
     align-items: center;
@@ -159,8 +159,8 @@ function isActive(to: string) {
     color: #ffffff;
     cursor: pointer;
     box-shadow:
-        0 4px 16px rgba(0, 90, 194, 0.36),
-        0 2px 6px rgba(0, 90, 194, 0.2);
+        0 4px 16px rgba(var(--v-theme-primary), 0.36),
+        0 2px 6px rgba(var(--v-theme-primary), 0.2);
     transition:
         opacity 0.1s,
         transform 0.1s;

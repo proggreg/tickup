@@ -131,11 +131,11 @@ const views: { key: View; icon: string; label: string }[] = [
     font-weight: 800;
     font-size: 24px;
     letter-spacing: -0.01em;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
 }
 
 .view-switcher {
-    background: #f0f4f7;
+    background: rgb(var(--v-theme-surface-light));
 }
 
 .view-btn {
@@ -147,7 +147,7 @@ const views: { key: View; icon: string; label: string }[] = [
     font-weight: 600;
     border-radius: 7px;
     background: transparent;
-    color: rgba(42, 52, 57, 0.6);
+    color: rgba(var(--v-theme-on-surface), 0.6);
     transition:
         background 0.1s,
         color 0.1s,
@@ -156,16 +156,16 @@ const views: { key: View; icon: string; label: string }[] = [
 
 .view-btn--active {
     background: white;
-    color: #005ac2;
-    box-shadow: 0 1px 2px rgba(42, 52, 57, 0.1);
+    color: rgb(var(--v-theme-primary));
+    box-shadow: 0 1px 2px rgba(var(--v-theme-on-surface), 0.1);
 }
 
 .add-task-bar {
     height: 44px;
     background: white;
-    border: 1.5px solid rgba(113, 124, 130, 0.18);
+    border: 1.5px solid rgba(var(--v-border-color), 0.18);
     border-radius: 11px;
-    box-shadow: 0 1px 2px rgba(42, 52, 57, 0.04);
+    box-shadow: 0 1px 2px rgba(var(--v-theme-on-surface), 0.04);
 }
 
 .add-task-input {
@@ -174,12 +174,12 @@ const views: { key: View; icon: string; label: string }[] = [
     background: transparent;
     font-family: Inter, sans-serif;
     font-size: 0.9375rem;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     min-width: 0;
 }
 
 .add-task-input::placeholder {
-    color: rgba(42, 52, 57, 0.4);
+    color: rgba(var(--v-theme-on-surface), 0.4);
 }
 
 .panel-enter-active,

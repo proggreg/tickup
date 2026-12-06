@@ -289,11 +289,11 @@ function toggleStatus(todo: Todo) {
 <style scoped>
 .recent-card {
     background: #ffffff;
-    border: 1px solid rgba(80, 96, 118, 0.16);
+    border: 1px solid rgba(var(--v-theme-secondary), 0.16);
     border-radius: 18px;
     box-shadow:
-        0 1px 2px rgba(42, 52, 57, 0.04),
-        0 8px 28px rgba(42, 52, 57, 0.06);
+        0 1px 2px rgba(var(--v-theme-on-surface), 0.04),
+        0 8px 28px rgba(var(--v-theme-on-surface), 0.06);
     overflow: hidden;
 }
 
@@ -326,23 +326,23 @@ function toggleStatus(todo: Todo) {
 }
 
 .accent-tile {
-    background: color-mix(in srgb, #005ac2 11%, #ffffff);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #ffffff);
 }
 
 .accent-deep-icon {
-    color: color-mix(in srgb, #005ac2 78%, #1a2230) !important;
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230) !important;
 }
 
 .recent-title {
     font-family: 'Manrope', sans-serif;
     font-weight: 700;
     font-size: 16px;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
 }
 
 .recent-count {
     font-size: 12.5px;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
 }
 
 .search-box {
@@ -354,22 +354,22 @@ function toggleStatus(todo: Todo) {
     height: 36px;
     border-radius: 10px;
     background: #ffffff;
-    border: 1.5px solid rgba(80, 96, 118, 0.16);
+    border: 1.5px solid rgba(var(--v-theme-secondary), 0.16);
     padding: 0 12px;
     transition: border-color 0.15s;
 }
 
 .search-box--focused {
-    border-color: #005ac2;
+    border-color: rgb(var(--v-theme-primary));
 }
 
 .search-icon {
-    color: rgba(42, 52, 57, 0.4) !important;
+    color: rgba(var(--v-theme-on-surface), 0.4) !important;
     flex-shrink: 0;
 }
 
 .search-icon--active {
-    color: #005ac2 !important;
+    color: rgb(var(--v-theme-primary)) !important;
     flex-shrink: 0;
 }
 
@@ -380,16 +380,16 @@ function toggleStatus(todo: Todo) {
     background: transparent;
     font-family: 'Inter', sans-serif;
     font-size: 13px;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     min-width: 0;
 }
 
 .search-input::placeholder {
-    color: rgba(42, 52, 57, 0.4);
+    color: rgba(var(--v-theme-on-surface), 0.4);
 }
 
 .search-clear {
-    color: rgba(42, 52, 57, 0.4) !important;
+    color: rgba(var(--v-theme-on-surface), 0.4) !important;
     cursor: pointer;
     flex-shrink: 0;
 }
@@ -404,20 +404,20 @@ function toggleStatus(todo: Todo) {
 }
 
 .no-results-icon {
-    color: rgba(42, 52, 57, 0.4) !important;
+    color: rgba(var(--v-theme-on-surface), 0.4) !important;
     margin-bottom: 10px;
 }
 
 .no-results-title {
     font-size: 14px;
     font-weight: 600;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     margin-bottom: 3px;
 }
 
 .no-results-body {
     font-size: 12.5px;
-    color: rgba(42, 52, 57, 0.4);
+    color: rgba(var(--v-theme-on-surface), 0.4);
 }
 
 .list-filter {
@@ -432,33 +432,33 @@ function toggleStatus(todo: Todo) {
     height: 36px;
     padding: 0 10px 0 12px;
     border-radius: 10px;
-    border: 1.5px solid rgba(80, 96, 118, 0.16);
+    border: 1.5px solid rgba(var(--v-theme-secondary), 0.16);
     background: #ffffff;
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 500;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     cursor: pointer;
     white-space: nowrap;
 }
 
 .lf-btn .lf-icon {
-    color: rgba(42, 52, 57, 0.4) !important;
+    color: rgba(var(--v-theme-on-surface), 0.4) !important;
 }
 
 .lf-btn--active {
-    background: color-mix(in srgb, #005ac2 11%, #fff);
-    border-color: color-mix(in srgb, #005ac2 26%, #fff);
-    color: color-mix(in srgb, #005ac2 78%, #1a2230);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #fff);
+    border-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 26%, #fff);
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230);
     font-weight: 600;
 }
 
 .lf-btn--active .lf-icon {
-    color: color-mix(in srgb, #005ac2 78%, #1a2230) !important;
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230) !important;
 }
 
 .lf-btn--open {
-    border-color: #005ac2;
+    border-color: rgb(var(--v-theme-primary));
 }
 
 .lf-label {
@@ -474,9 +474,9 @@ function toggleStatus(todo: Todo) {
     min-width: 200px;
     z-index: 30;
     background: #ffffff;
-    border: 1px solid rgba(80, 96, 118, 0.16);
+    border: 1px solid rgba(var(--v-theme-secondary), 0.16);
     border-radius: 12px;
-    box-shadow: 0 8px 28px rgba(42, 52, 57, 0.16);
+    box-shadow: 0 8px 28px rgba(var(--v-theme-on-surface), 0.16);
     padding: 6px;
     max-height: 280px;
     overflow-y: auto;
@@ -494,12 +494,12 @@ function toggleStatus(todo: Todo) {
 }
 
 .lf-option:not(.lf-option--selected):hover {
-    background: rgba(80, 96, 118, 0.06);
+    background: rgba(var(--v-theme-secondary), 0.06);
 }
 
 .lf-option--selected {
-    background: color-mix(in srgb, #005ac2 11%, #fff);
-    color: color-mix(in srgb, #005ac2 78%, #1a2230);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #fff);
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230);
     font-weight: 600;
 }
 
@@ -513,13 +513,13 @@ function toggleStatus(todo: Todo) {
 .lf-dot {
     width: 7px;
     height: 7px;
-    background: #506076;
+    background: rgb(var(--v-theme-secondary));
     border-radius: 2px;
     flex-shrink: 0;
 }
 
 .lf-check {
-    color: color-mix(in srgb, #005ac2 78%, #1a2230) !important;
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230) !important;
     flex-shrink: 0;
 }
 
@@ -528,7 +528,7 @@ function toggleStatus(todo: Todo) {
     grid-template-columns: 1.7fr 1fr 1.3fr 0.9fr;
     gap: 16px;
     padding: 10px 20px;
-    border-bottom: 1px solid rgba(80, 96, 118, 0.16);
+    border-bottom: 1px solid rgba(var(--v-theme-secondary), 0.16);
 }
 
 .table-head span {
@@ -536,7 +536,7 @@ function toggleStatus(todo: Todo) {
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: rgba(42, 52, 57, 0.4);
+    color: rgba(var(--v-theme-on-surface), 0.4);
 }
 
 .text-right {
@@ -549,14 +549,14 @@ function toggleStatus(todo: Todo) {
     gap: 16px;
     align-items: center;
     padding: 13px 20px;
-    border-bottom: 1px solid rgba(80, 96, 118, 0.16);
+    border-bottom: 1px solid rgba(var(--v-theme-secondary), 0.16);
     background: transparent;
     cursor: pointer;
     transition: background 0.1s;
 }
 
 .table-row:hover {
-    background: rgba(80, 96, 118, 0.06);
+    background: rgba(var(--v-theme-secondary), 0.06);
 }
 
 .table-row--last {
@@ -582,12 +582,12 @@ function toggleStatus(todo: Todo) {
 }
 
 .row-check--open {
-    border: 1.8px solid rgba(80, 96, 118, 0.45);
+    border: 1.8px solid rgba(var(--v-theme-secondary), 0.45);
     background: transparent;
 }
 
 .row-check--done {
-    background: #2f8a5e;
+    background: rgb(var(--v-theme-success));
     border: none;
 }
 
@@ -598,14 +598,14 @@ function toggleStatus(todo: Todo) {
 .todo-name {
     font-size: 14px;
     font-weight: 600;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .todo-name--done {
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     text-decoration: line-through;
 }
 
@@ -624,7 +624,7 @@ function toggleStatus(todo: Todo) {
 }
 
 .status-dot--open {
-    background: #005ac2;
+    background: rgb(var(--v-theme-primary));
 }
 
 .status-dot--in_progress {
@@ -632,7 +632,7 @@ function toggleStatus(todo: Todo) {
 }
 
 .status-dot--closed {
-    background: #2f8a5e;
+    background: rgb(var(--v-theme-success));
 }
 
 .status-label {
@@ -641,7 +641,7 @@ function toggleStatus(todo: Todo) {
 }
 
 .status-label--open {
-    color: #005ac2;
+    color: rgb(var(--v-theme-primary));
 }
 
 .status-label--in_progress {
@@ -649,7 +649,7 @@ function toggleStatus(todo: Todo) {
 }
 
 .status-label--closed {
-    color: #2f8a5e;
+    color: rgb(var(--v-theme-success));
 }
 
 .list-chip {
@@ -658,9 +658,9 @@ function toggleStatus(todo: Todo) {
     gap: 6px;
     font-size: 12.5px;
     font-weight: 500;
-    color: #2a3439;
-    background: #f0f4f7;
-    border: 1px solid rgba(80, 96, 118, 0.16);
+    color: rgb(var(--v-theme-on-surface));
+    background: rgb(var(--v-theme-surface-light));
+    border: 1px solid rgba(var(--v-theme-secondary), 0.16);
     padding: 2px 9px;
     border-radius: 8px;
 }
@@ -669,7 +669,7 @@ function toggleStatus(todo: Todo) {
     width: 6px;
     height: 6px;
     border-radius: 2px;
-    background: #506076;
+    background: rgb(var(--v-theme-secondary));
     flex-shrink: 0;
 }
 
@@ -679,8 +679,8 @@ function toggleStatus(todo: Todo) {
     gap: 6px;
     font-size: 12px;
     font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
-    color: #506076;
-    background: color-mix(in srgb, #506076 10%, #ffffff);
+    color: rgb(var(--v-theme-secondary));
+    background: color-mix(in srgb, rgb(var(--v-theme-secondary)) 10%, #ffffff);
     padding: 2px 8px;
     border-radius: 7px;
     max-width: 100%;
@@ -695,7 +695,7 @@ function toggleStatus(todo: Todo) {
 
 .fglow-text {
     font-size: 12.5px;
-    color: rgba(42, 52, 57, 0.4);
+    color: rgba(var(--v-theme-on-surface), 0.4);
 }
 
 .activity-cell {
@@ -706,12 +706,12 @@ function toggleStatus(todo: Todo) {
 .activity-label {
     font-size: 13px;
     font-weight: 500;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
 }
 
 .activity-kind {
     font-size: 11px;
-    color: rgba(42, 52, 57, 0.4);
+    color: rgba(var(--v-theme-on-surface), 0.4);
     margin-top: 1px;
 }
 </style>

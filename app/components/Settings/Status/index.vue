@@ -62,7 +62,7 @@ function discard() {
 }
 
 .status-row:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 
 .status-row__handle {
@@ -106,7 +106,7 @@ function discard() {
     grid-template-columns: repeat(6, 1fr);
     gap: 4px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-    border: 1px solid rgba(113, 124, 130, 0.16);
+    border: 1px solid rgba(var(--v-border-color), 0.16);
 }
 
 .color-picker-swatch {
@@ -131,14 +131,14 @@ function discard() {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
 }
 
 .status-row__input {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     border: none;
     background: transparent;
     outline: none;
@@ -160,8 +160,8 @@ function discard() {
 }
 
 .anchor-pill--end {
-    color: #ba1b24;
-    background: rgba(186, 27, 36, 0.08);
+    color: rgb(var(--v-theme-error));
+    background: rgba(var(--v-theme-error), 0.08);
 }
 
 .status-row__delete-slot {
@@ -191,7 +191,7 @@ function discard() {
 }
 
 .status-row__delete:hover {
-    background: rgba(186, 27, 36, 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
 }
 
 /* ── Shared ── */
@@ -199,8 +199,8 @@ function discard() {
     background: #ffffff;
     border-radius: 10px;
     box-shadow:
-        0 1px 2px rgba(42, 52, 57, 0.04),
-        0 0 0 1px rgba(113, 124, 130, 0.1);
+        0 1px 2px rgba(var(--v-theme-on-surface), 0.04),
+        0 0 0 1px rgba(var(--v-border-color), 0.1);
     padding: 4px;
     overflow: hidden;
 }
@@ -211,7 +211,7 @@ function discard() {
 
 .card-divider {
     height: 1px;
-    background: rgba(113, 124, 130, 0.16);
+    background: rgba(var(--v-border-color), 0.16);
     margin-left: 52px;
 }
 
@@ -223,7 +223,7 @@ function discard() {
     font-family: 'Manrope', sans-serif;
     font-size: 22px;
     font-weight: 700;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     margin: 0 0 4px;
 }
 
@@ -231,7 +231,7 @@ function discard() {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 400;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     max-width: 520px;
     line-height: 1.5;
     margin: 0;
@@ -240,21 +240,21 @@ function discard() {
 .coming-soon {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
 }
 
 /* ── Desktop ── */
 .settings-desktop {
     display: flex;
     min-height: 100%;
-    background: var(--color-background, #f7f9fb);
+    background: var(--color-background, rgb(var(--v-theme-background)));
 }
 
 .settings-desktop__main {
     flex: 1;
     overflow-y: auto;
     padding: 36px 44px;
-    background: var(--color-background, #f7f9fb);
+    background: var(--color-background, rgb(var(--v-theme-background)));
 }
 
 .save-row {
@@ -268,9 +268,9 @@ function discard() {
 .btn-discard {
     padding: 8px 16px;
     border-radius: 7px;
-    border: 1px solid rgba(113, 124, 130, 0.28);
+    border: 1px solid rgba(var(--v-border-color), 0.28);
     background: white;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 600;
@@ -279,14 +279,14 @@ function discard() {
 }
 
 .btn-discard:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 
 .btn-save {
     padding: 8px 20px;
     border-radius: 7px;
     border: none;
-    background: var(--color-primary, #005ac2);
+    background: var(--color-primary, rgb(var(--v-theme-primary)));
     color: white;
     font-family: 'Inter', sans-serif;
     font-size: 13px;
@@ -299,15 +299,15 @@ function discard() {
 
 .btn-save--clean,
 .btn-save:disabled {
-    background: var(--color-surface-low, #f0f4f7);
-    color: rgba(42, 52, 57, 0.42);
+    background: var(--color-surface-low, rgb(var(--v-theme-surface-light)));
+    color: rgba(var(--v-theme-on-surface), 0.42);
     cursor: default;
 }
 
 /* ── Mobile ── */
 .settings-mobile {
     padding: 24px 20px 80px;
-    background: var(--color-background, #f7f9fb);
+    background: var(--color-background, rgb(var(--v-theme-background)));
     min-height: 100%;
 }
 
@@ -315,7 +315,7 @@ function discard() {
     font-family: 'Manrope', sans-serif;
     font-size: 26px;
     font-weight: 800;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     letter-spacing: -0.01em;
     margin: 0 0 24px;
 }
@@ -330,7 +330,7 @@ function discard() {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     padding: 0 4px 8px;
 }
 
@@ -338,7 +338,7 @@ function discard() {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-top: 1px solid rgba(113, 124, 130, 0.16);
+    border-top: 1px solid rgba(var(--v-border-color), 0.16);
     padding: 8px 12px;
 }
 
@@ -351,7 +351,7 @@ function discard() {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-primary, #005ac2);
+    color: var(--color-primary, rgb(var(--v-theme-primary)));
     cursor: pointer;
     padding: 0;
 }
@@ -364,7 +364,7 @@ function discard() {
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: rgba(42, 52, 57, 0.42);
+    color: rgba(var(--v-theme-on-surface), 0.42);
     cursor: default;
     transition:
         background 0.12s,
@@ -372,7 +372,7 @@ function discard() {
 }
 
 .mobile-save-btn--dirty {
-    background: var(--color-primary, #005ac2);
+    background: var(--color-primary, rgb(var(--v-theme-primary)));
     color: white;
     cursor: pointer;
 }
