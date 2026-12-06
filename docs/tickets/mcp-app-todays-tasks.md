@@ -102,9 +102,9 @@ Following the project convention (each MCP tool has a paired test task and branc
 - invalid timezone → `isError`
 - `dayRangeInTimeZone` unit tests
 
-## Open questions
+## Decisions
 
-1. ~~Should subtasks due today be shown?~~ **Decided: no.** Only top-level todos (`parent_id is null`) are shown.
-2. ~~Should completed tasks stay visible?~~ **Decided: hide them.** Ticking a task removes its row.
-3. Should "Plan my day" stay a `sendPrompt`, or become a proper MCP prompt (`server/mcp/prompts/plan-my-day.ts`)?
-4. Later: a quick-add input in the widget that calls `create_todo` with today's due date?
+1. **Subtasks:** not shown. Only top-level todos (`parent_id is null`).
+2. **Completed tasks:** hidden. Ticking a task removes its row.
+3. **"Plan my day":** stays a `sendPrompt` button; it won't become a reusable MCP prompt.
+4. **Quick-add:** not in scope.
