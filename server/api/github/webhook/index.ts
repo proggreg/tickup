@@ -1,104 +1,17 @@
-import { defineEventHandler, readBody, getQuery } from 'h3';
+import { defineEventHandler, getHeader, getQuery, readRawBody } from 'h3';
 import { serverSupabaseServiceRole } from '#supabase/server';
 import type { Database } from '~~/types/database.types';
-import { getEventBranchName, handleDelete, handlePullRequest, handlePush } from './events';
-import type { EmitterWebhookEvent } from '@octokit/webhooks';
-
-type PullRequestEvent = EmitterWebhookEvent<'pull_request'>['payload'];
+import { processGithubWebhook } from './events';
 
 export default defineEventHandler(async (event) => {
-    const supabase = await serverSupabaseServiceRole<Database>(event);
-    const { userId } = await getQuery(event);
+    const { userId } = getQuery(event);
 
-    if (typeof userId !== 'string') {
-        return {
-            status: 'error',
-            message: 'Missing required query parameter: userId',
-        };
-    }
-
-    const body = await readBody<unknown>(event);
-
-    try {
-        const githubEvent = event.headers.get('X-GitHub-Event');
-        const branchName = githubEvent ? getEventBranchName(githubEvent, body) : undefined;
-        const repoFullName = (body as { repository?: { full_name?: string } })?.repository
-            ?.full_name;
-
-        if (!githubEvent || !branchName || !repoFullName) {
-            return {
-                status: 'ignored',
-                message: 'Missing required webhook metadata',
-            };
-        }
-
-        const { data: users, error: usersError } = await supabase
-            .from('Users')
-            .select('id, github_webhook_subscriptions')
-            .eq('id', userId);
-
-        if (usersError || !users?.length) {
-            return {
-                status: 'ignored',
-                message: 'No matching users for installation',
-            };
-        }
-
-        const subscribedUserIds = users
-            .filter((user) => {
-                const subscriptions = user.github_webhook_subscriptions;
-                if (!Array.isArray(subscriptions)) {
-                    return true;
-                }
-
-                return subscriptions.includes(repoFullName);
-            })
-            .map((user) => user.id);
-
-        if (!subscribedUserIds.length) {
-            return {
-                status: 'ignored',
-                message: 'No users subscribed to this repository',
-            };
-        }
-
-        if (githubEvent === 'push') {
-            await handlePush(supabase, subscribedUserIds, repoFullName, branchName);
-
-            return {
-                status: 'success',
-                message: 'Push webhook processed',
-            };
-        }
-
-        if (githubEvent === 'pull_request') {
-            await handlePullRequest(supabase, body as PullRequestEvent, subscribedUserIds);
-
-            return {
-                status: 'success',
-                message: 'Pull Request webhook processed',
-            };
-        }
-
-        if (githubEvent === 'delete') {
-            await handleDelete(supabase, subscribedUserIds, repoFullName, branchName);
-
-            return {
-                status: 'success',
-                message: 'Delete webhook processed',
-            };
-        }
-
-        return {
-            status: 'ignored',
-            message: `Unhandled GitHub event: ${githubEvent}`,
-        };
-    } catch (error) {
-        console.error('Webhook error:', error);
-
-        return {
-            status: 'error',
-            message: error instanceof Error ? error.message : 'Unknown error',
-        };
-    }
+    return await processGithubWebhook({
+        secret: useRuntimeConfig(event).private.github.webhookSecret,
+        rawBody: (await readRawBody(event, 'utf8')) ?? '',
+        signature: getHeader(event, 'x-hub-signature-256'),
+        githubEvent: getHeader(event, 'x-github-event'),
+        userId,
+        getSupabase: () => serverSupabaseServiceRole<Database>(event),
+    });
 });
