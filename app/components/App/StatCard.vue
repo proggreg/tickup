@@ -8,6 +8,8 @@ const props = withDefaults(
         color?: string;
         /** Darken the accent towards the text colour (used for the primary card). */
         deep?: boolean;
+        /** Makes the whole card a link, e.g. '/lists' or { hash: '#overdue' }. */
+        to?: string | { hash: string };
     }>(),
     { color: 'primary', deep: false },
 );
@@ -17,11 +19,16 @@ const accent = computed(() =>
         ? `color-mix(in srgb, rgb(var(--v-theme-${props.color})) 78%, rgb(var(--v-theme-on-surface)))`
         : `rgb(var(--v-theme-${props.color}))`,
 );
+
+const NuxtLink = resolveComponent('NuxtLink');
 </script>
 
 <template>
-    <div
+    <component
+        :is="to ? NuxtLink : 'div'"
+        :to="to"
         class="stat-card"
+        :class="{ 'stat-card--link': to }"
         data-testid="stat-card"
         :style="{ '--stat-accent': accent }"
     >
@@ -42,7 +49,7 @@ const accent = computed(() =>
                 {{ label }}
             </div>
         </div>
-    </div>
+    </component>
 </template>
 
 <style scoped>
@@ -60,6 +67,25 @@ const accent = computed(() =>
     gap: 14px;
     position: relative;
     overflow: hidden;
+}
+
+.stat-card--link {
+    text-decoration: none;
+    transition:
+        transform 0.12s,
+        box-shadow 0.12s;
+}
+
+.stat-card--link:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        0 1px 2px rgba(var(--v-theme-on-surface), 0.06),
+        0 12px 32px rgba(var(--v-theme-on-surface), 0.1);
+}
+
+.stat-card--link:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
 }
 
 .stat-bar {

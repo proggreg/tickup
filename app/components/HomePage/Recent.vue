@@ -288,7 +288,7 @@ function toggleStatus(todo: Todo) {
 
 <style scoped>
 .recent-card {
-    background: #ffffff;
+    background: rgb(var(--v-theme-surface));
     border: 1px solid rgba(var(--v-theme-secondary), 0.16);
     border-radius: 18px;
     box-shadow:
@@ -326,11 +326,11 @@ function toggleStatus(todo: Todo) {
 }
 
 .accent-tile {
-    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #ffffff);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, rgb(var(--v-theme-surface)));
 }
 
 .accent-deep-icon {
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230) !important;
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface))) !important;
 }
 
 .recent-title {
@@ -342,7 +342,7 @@ function toggleStatus(todo: Todo) {
 
 .recent-count {
     font-size: 12.5px;
-    color: rgba(var(--v-theme-on-surface), 0.62);
+    color: rgb(var(--v-theme-secondary));
 }
 
 .search-box {
@@ -353,7 +353,7 @@ function toggleStatus(todo: Todo) {
     max-width: 100%;
     height: 36px;
     border-radius: 10px;
-    background: #ffffff;
+    background: rgb(var(--v-theme-surface));
     border: 1.5px solid rgba(var(--v-theme-secondary), 0.16);
     padding: 0 12px;
     transition: border-color 0.15s;
@@ -411,7 +411,7 @@ function toggleStatus(todo: Todo) {
 .no-results-title {
     font-size: 14px;
     font-weight: 600;
-    color: rgba(var(--v-theme-on-surface), 0.62);
+    color: rgb(var(--v-theme-secondary));
     margin-bottom: 3px;
 }
 
@@ -433,7 +433,7 @@ function toggleStatus(todo: Todo) {
     padding: 0 10px 0 12px;
     border-radius: 10px;
     border: 1.5px solid rgba(var(--v-theme-secondary), 0.16);
-    background: #ffffff;
+    background: rgb(var(--v-theme-surface));
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 500;
@@ -447,14 +447,14 @@ function toggleStatus(todo: Todo) {
 }
 
 .lf-btn--active {
-    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #fff);
-    border-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 26%, #fff);
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, rgb(var(--v-theme-surface)));
+    border-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 26%, rgb(var(--v-theme-surface)));
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface)));
     font-weight: 600;
 }
 
 .lf-btn--active .lf-icon {
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230) !important;
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface))) !important;
 }
 
 .lf-btn--open {
@@ -473,7 +473,7 @@ function toggleStatus(todo: Todo) {
     right: 0;
     min-width: 200px;
     z-index: 30;
-    background: #ffffff;
+    background: rgb(var(--v-theme-surface));
     border: 1px solid rgba(var(--v-theme-secondary), 0.16);
     border-radius: 12px;
     box-shadow: 0 8px 28px rgba(var(--v-theme-on-surface), 0.16);
@@ -498,8 +498,8 @@ function toggleStatus(todo: Todo) {
 }
 
 .lf-option--selected {
-    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, #fff);
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 11%, rgb(var(--v-theme-surface)));
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface)));
     font-weight: 600;
 }
 
@@ -519,7 +519,7 @@ function toggleStatus(todo: Todo) {
 }
 
 .lf-check {
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, #1a2230) !important;
+    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface))) !important;
     flex-shrink: 0;
 }
 
@@ -605,7 +605,7 @@ function toggleStatus(todo: Todo) {
 }
 
 .todo-name--done {
-    color: rgba(var(--v-theme-on-surface), 0.62);
+    color: rgb(var(--v-theme-secondary));
     text-decoration: line-through;
 }
 
@@ -680,7 +680,7 @@ function toggleStatus(todo: Todo) {
     font-size: 12px;
     font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
     color: rgb(var(--v-theme-secondary));
-    background: color-mix(in srgb, rgb(var(--v-theme-secondary)) 10%, #ffffff);
+    background: color-mix(in srgb, rgb(var(--v-theme-secondary)) 10%, rgb(var(--v-theme-surface)));
     padding: 2px 8px;
     border-radius: 7px;
     max-width: 100%;
@@ -706,7 +706,7 @@ function toggleStatus(todo: Todo) {
 .activity-label {
     font-size: 13px;
     font-weight: 500;
-    color: rgba(var(--v-theme-on-surface), 0.62);
+    color: rgb(var(--v-theme-secondary));
 }
 
 .activity-kind {
