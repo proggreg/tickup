@@ -30,4 +30,14 @@ describe('AppStatCard', () => {
         expect(bar).toContain('color-mix');
         expect(bar).toContain('var(--v-theme-on-surface)');
     });
+
+    it('is a plain card by default and a link when given `to`', async () => {
+        const plain = await mount({});
+        expect(plain.get('[data-testid="stat-card"]').element.tagName).toBe('DIV');
+
+        const linked = await mount({ to: '/lists' });
+        const card = linked.get('[data-testid="stat-card"]');
+        expect(card.element.tagName).toBe('A');
+        expect(card.attributes('href')).toBe('/lists');
+    });
 });
