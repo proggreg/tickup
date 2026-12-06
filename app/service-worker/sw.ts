@@ -1,26 +1,17 @@
-import { precacheAndRoute } from 'workbox-precaching';
+import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { StaleWhileRevalidate, CacheFirst, NetworkFirst } from 'workbox-strategies';
+import { PAGES_CACHE, createPageStrategy, isAppPage } from './pages';
 
 declare const self: ServiceWorkerGlobalScope & {
     __WB_MANIFEST: string[];
 };
 
-// Precache build assets
+// Precache build assets, and drop precaches left by older builds.
+cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
-registerRoute(
-    ({ url }) =>
-        url.pathname == '/' || url.pathname.startsWith('/list') || url.pathname.startsWith('/todo'),
-    new StaleWhileRevalidate({
-        cacheName: 'pages',
-        plugins: [
-            {
-                handlerDidError: async () => caches.match('/offline.html'),
-            },
-        ],
-    }),
-);
+registerRoute(({ url }) => isAppPage(url), createPageStrategy());
 
 // Dynamic todo/list APIs: network first so new/updated todos appear without refresh.
 // Cache is only used when offline. Must be registered before the generic /api/ route.
@@ -84,6 +75,18 @@ self.addEventListener('install', (event) => {
             // as part of the installation process.
             await requestPersistentStorage();
             self.skipWaiting();
+        })(),
+    );
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        (async () => {
+            // Drop page HTML cached by an older build (earlier workers served it stale-first):
+            // it references /_nuxt assets that no longer exist after a deploy.
+            await caches.delete(PAGES_CACHE);
+            // Take over open tabs now, so they stop using the previous worker.
+            await self.clients.claim();
         })(),
     );
 });
