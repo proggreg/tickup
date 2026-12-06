@@ -144,8 +144,8 @@ async function confirmDelete() {
 }
 
 .icon-btn--danger:hover {
-    background: rgba(var(--v-theme-tertiary), 0.08);
-    color: rgb(var(--v-theme-tertiary));
+    background: rgba(var(--v-theme-error), 0.08);
+    color: rgb(var(--v-theme-error));
 }
 
 .icon-btn .mdi {
@@ -201,10 +201,10 @@ async function confirmDelete() {
 }
 
 .btn--danger {
-    color: rgb(var(--v-theme-tertiary));
+    color: rgb(var(--v-theme-error));
 }
 
 .btn--danger:hover {
-    background: rgba(var(--v-theme-tertiary), 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
 }
 </style>

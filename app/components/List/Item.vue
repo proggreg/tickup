@@ -187,7 +187,7 @@ const isSelected = (todo: Task) => listsStore.currentTodo?.id === todo.id && lis
 }
 
 .todo-item__due--overdue {
-    color: rgb(var(--v-theme-tertiary));
+    color: rgb(var(--v-theme-error));
     font-weight: 500;
 }
 
