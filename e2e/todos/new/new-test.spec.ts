@@ -38,7 +38,7 @@ test.describe('Create Todo', () => {
 
         const listItemTitlesEls = await page.getByTestId('todo-title').all();
         const listItemTitles = await Promise.all(
-            listItemTitlesEls.map((navItem) => navItem.textContent()),
+            listItemTitlesEls.map(navItem => navItem.textContent()),
         );
 
         expect(listItemTitles.includes(todoName)).toBeTruthy();
@@ -53,7 +53,7 @@ test.describe('Create Todo', () => {
         await newTodoInput.press('Enter');
         await page.waitForLoadState('networkidle');
         await page.getByRole('button', { name: 'Table' }).click();
-        await page.getByRole('button', { name: 'Add Todo' }).click();
+        await page.getByRole('button', { name: 'Add task to Open' }).click();
 
         const todoName = `Todo ${uuidv4()}`;
 
@@ -64,7 +64,7 @@ test.describe('Create Todo', () => {
 
         let listItemTitlesEls = await page.getByTestId('todo-title').all();
         let listItemTitles = await Promise.all(
-            listItemTitlesEls.map((navItem) => navItem.textContent()),
+            listItemTitlesEls.map(navItem => navItem.textContent()),
         );
         console.log(listItemTitles, todoName);
 
@@ -75,7 +75,7 @@ test.describe('Create Todo', () => {
 
         listItemTitlesEls = await page.getByTestId('todo-title').all();
         listItemTitles = await Promise.all(
-            listItemTitlesEls.map((navItem) => navItem.textContent()),
+            listItemTitlesEls.map(navItem => navItem.textContent()),
         );
 
         expect(listItemTitles.includes(todoName)).toBeTruthy();
