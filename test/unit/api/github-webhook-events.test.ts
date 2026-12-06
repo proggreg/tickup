@@ -7,20 +7,24 @@ import {
 } from '../../../server/api/github/webhook/events';
 
 type Call = { method: string; args: unknown[] };
-type Candidate = {
+type TodoRow = {
     id: number;
     github_repo: string | null;
+    parent_id?: number | null;
     list?: { github_repo: string | null } | null;
-    parent?: { list?: { github_repo: string | null } | null } | null;
+    /** Defaults to the branch every webhook in these tests is for; ancestors set it to null. */
+    github_branch_name?: string | null;
 };
 
 const REPO = 'proggreg/tickup';
+const BRANCH = 'feature/close-on-merge';
 
 /**
- * Records every Supabase query chain. Queries that read (`select`) resolve to `candidates`,
- * the todos linked to the branch; queries that write resolve with no error.
+ * A fake Supabase client over an in-memory Todos table. Reads filter by `github_branch_name`
+ * (`eq`) or by `id` (`in`); writes resolve with no error. Every query chain is recorded.
  */
-function mockSupabase(candidates: Candidate[] = [{ id: 1, github_repo: REPO }]) {
+function mockSupabase(rows: TodoRow[] = [{ id: 1, github_repo: REPO }]) {
+    const table = rows.map((row) => ({ github_branch_name: BRANCH, ...row }));
     const queries: Call[][] = [];
     const client = {
         from(...args: unknown[]) {
@@ -34,8 +38,16 @@ function mockSupabase(candidates: Candidate[] = [{ id: 1, github_repo: REPO }]) 
                 };
             }
             builder.then = (resolve: (value: unknown) => void) => {
-                const isWrite = calls.some((c) => c.method === 'update');
-                resolve(isWrite ? { error: null } : { data: candidates, error: null });
+                if (calls.some((c) => c.method === 'update')) return resolve({ error: null });
+
+                let data = table;
+                for (const [column, value] of argsOf(calls, 'eq') as [string, unknown][]) {
+                    data = data.filter((row) => row[column as keyof typeof row] === value);
+                }
+                for (const [column, values] of argsOf(calls, 'in') as [string, unknown[]][]) {
+                    if (column === 'id') data = data.filter((row) => values.includes(row.id));
+                }
+                resolve({ data, error: null });
             };
             return builder;
         },
@@ -49,7 +61,7 @@ const argsOf = (calls: Call[], method: string) =>
 
 const userIds = ['user-1'];
 
-function pullRequestPayload(action: string, merged: boolean, headRef = 'feature/close-on-merge') {
+function pullRequestPayload(action: string, merged: boolean, headRef = BRANCH) {
     return {
         action,
         // pull_request payloads have no top-level `ref`
@@ -136,13 +148,10 @@ describe('handlePullRequest', () => {
 });
 
 describe('repository matching', () => {
-    const merge = (candidates: Candidate[]) => {
-        const mock = mockSupabase(candidates);
-        return handlePullRequest(
-            mock.client,
-            pullRequestPayload('closed', true) as never,
-            userIds,
-        ).then(() => mock.writes().flatMap((q) => argsOf(q, 'in')));
+    const merge = async (rows: TodoRow[]) => {
+        const mock = mockSupabase(rows);
+        await handlePullRequest(mock.client, pullRequestPayload('closed', true) as never, userIds);
+        return mock.writes().flatMap((q) => argsOf(q, 'in'));
     };
 
     it('only updates todos whose repo is the webhook repo', async () => {
@@ -175,10 +184,44 @@ describe('repository matching', () => {
 
     it("falls back to the parent's list repo for a subtask with no list", async () => {
         const updated = await merge([
-            { id: 1, github_repo: null, list: null, parent: { list: { github_repo: REPO } } },
+            { id: 1, github_repo: null, parent_id: 10 },
+            { id: 10, github_repo: null, list: { github_repo: REPO }, github_branch_name: null },
         ]);
 
         expect(updated).toEqual([['id', [1]]]);
+    });
+
+    it('walks up nested subtasks to the nearest ancestor with a repo', async () => {
+        const updated = await merge([
+            { id: 1, github_repo: null, parent_id: 10 },
+            { id: 2, github_repo: null, parent_id: 11 },
+            { id: 10, github_repo: null, parent_id: 20, github_branch_name: null },
+            { id: 11, github_repo: null, parent_id: 21, github_branch_name: null },
+            {
+                id: 20,
+                github_repo: null,
+                list: { github_repo: 'tickup' },
+                github_branch_name: null,
+            },
+            {
+                id: 21,
+                github_repo: null,
+                list: { github_repo: 'proggreg/other-repo' },
+                github_branch_name: null,
+            },
+        ]);
+
+        expect(updated).toEqual([['id', [1]]]);
+    });
+
+    it("uses an ancestor's own repo before a further ancestor's list", async () => {
+        const updated = await merge([
+            { id: 1, github_repo: null, parent_id: 10 },
+            { id: 10, github_repo: 'proggreg/other-repo', parent_id: 20, github_branch_name: null },
+            { id: 20, github_repo: null, list: { github_repo: REPO }, github_branch_name: null },
+        ]);
+
+        expect(updated).toEqual([]);
     });
 
     it("prefers the todo's own repo over its list's", async () => {
@@ -189,8 +232,20 @@ describe('repository matching', () => {
         expect(updated).toEqual([]);
     });
 
-    it('does not update todos with no repo anywhere', async () => {
-        const updated = await merge([{ id: 1, github_repo: null, list: null, parent: null }]);
+    it('does not update todos with no repo anywhere in their chain', async () => {
+        const updated = await merge([
+            { id: 1, github_repo: null, parent_id: 10 },
+            { id: 10, github_repo: null, parent_id: null, github_branch_name: null },
+        ]);
+
+        expect(updated).toEqual([]);
+    });
+
+    it('stops on a cycle in the parent chain', async () => {
+        const updated = await merge([
+            { id: 1, github_repo: null, parent_id: 10 },
+            { id: 10, github_repo: null, parent_id: 1, github_branch_name: null },
+        ]);
 
         expect(updated).toEqual([]);
     });
@@ -200,18 +255,18 @@ describe('handlePush and handleDelete', () => {
     it('sets the todo to In Progress on push', async () => {
         const { client, queries, writes } = mockSupabase();
 
-        await handlePush(client, userIds, REPO, 'feature/x');
+        await handlePush(client, userIds, REPO, BRANCH);
 
-        expect(argsOf(queries[0]!, 'eq')).toEqual([['github_branch_name', 'feature/x']]);
+        expect(argsOf(queries[0]!, 'eq')).toEqual([['github_branch_name', BRANCH]]);
         expect(argsOf(writes()[0]!, 'update')).toEqual([[{ status: 'In Progress' }]]);
     });
 
     it('closes the todo when its branch is deleted', async () => {
         const { client, queries, writes } = mockSupabase();
 
-        await handleDelete(client, userIds, REPO, 'feature/x');
+        await handleDelete(client, userIds, REPO, BRANCH);
 
-        expect(argsOf(queries[0]!, 'eq')).toEqual([['github_branch_name', 'feature/x']]);
+        expect(argsOf(queries[0]!, 'eq')).toEqual([['github_branch_name', BRANCH]]);
         expect(argsOf(writes()[0]!, 'update')).toEqual([[{ status: 'Closed' }]]);
     });
 });

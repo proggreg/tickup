@@ -34,24 +34,80 @@ export function getEventBranchName(githubEvent: string, body: unknown): string |
 }
 
 /** Todo columns needed to work out which repo a todo's branch belongs to. */
-const CANDIDATE_COLUMNS =
-    'id, github_repo, list:Lists!Todos_list_id_fkey(github_repo), ' +
-    'parent:Todos!todos_parent_id_fkey(list:Lists!Todos_list_id_fkey(github_repo))';
+const REPO_COLUMNS = 'id, github_repo, parent_id, list:Lists!Todos_list_id_fkey(github_repo)';
 
-type RepoRef = { github_repo: string | null } | null | undefined;
-type CandidateTodo = {
+/** Guards against very deep or cyclic parent chains. */
+const MAX_ANCESTOR_DEPTH = 20;
+
+type RepoTodo = {
     id: number;
     github_repo: string | null;
-    list?: RepoRef;
-    parent?: { list?: RepoRef } | null;
+    parent_id?: number | null;
+    list?: { github_repo: string | null } | null;
 };
 
+/** The repo saved on the todo itself, else its list's default repo. */
+function ownRepo(todo: RepoTodo): string | null {
+    return todo.github_repo || todo.list?.github_repo || null;
+}
+
 /**
- * The repo a todo's branch is in: the todo's own repo, else its list's default repo, else (for
- * subtasks, which usually have no list) the parent's list repo.
+ * Works out the repo each todo's branch is in: the todo's own repo, else its list's default repo,
+ * else the same for the nearest ancestor that has one. Subtasks usually have no list of their
+ * own, so nested subtasks rely on this. Ancestors are fetched one level at a time, in batches.
  */
-export function getTodoRepo(todo: CandidateTodo): string | null {
-    return todo.github_repo || todo.list?.github_repo || todo.parent?.list?.github_repo || null;
+export async function resolveTodoRepos(
+    supabase: SupabaseClient,
+    subscribedUserIds: string[],
+    todos: RepoTodo[],
+): Promise<Map<number, string | null>> {
+    const known = new Map<number, RepoTodo>(todos.map((todo) => [todo.id, todo]));
+    const repos = new Map<number, string | null>();
+    // For each unresolved todo: the ancestor being looked at, and the ancestors already seen.
+    let pending = todos.map((todo) => ({ id: todo.id, node: todo, seen: new Set([todo.id]) }));
+
+    for (let depth = 0; pending.length && depth <= MAX_ANCESTOR_DEPTH; depth++) {
+        const missing = new Set<number>();
+        const next: typeof pending = [];
+
+        for (const item of pending) {
+            const repo = ownRepo(item.node);
+            const parentId = item.node.parent_id;
+            if (repo || !parentId || item.seen.has(parentId)) {
+                repos.set(item.id, repo);
+                continue;
+            }
+            if (!known.has(parentId)) missing.add(parentId);
+            next.push(item);
+        }
+
+        if (missing.size) {
+            const { data, error } = await supabase
+                .from('Todos')
+                .select(REPO_COLUMNS)
+                .in('user_id', subscribedUserIds)
+                .in('id', [...missing]);
+            if (error) {
+                console.error('Error looking up parent todos:', error);
+                break;
+            }
+            for (const todo of (data ?? []) as RepoTodo[]) known.set(todo.id, todo);
+        }
+
+        pending = [];
+        for (const item of next) {
+            const parent = known.get(item.node.parent_id!);
+            if (!parent) {
+                repos.set(item.id, null);
+                continue;
+            }
+            item.seen.add(parent.id);
+            pending.push({ ...item, node: parent });
+        }
+    }
+
+    for (const item of pending) repos.set(item.id, null);
+    return repos;
 }
 
 /**
@@ -75,7 +131,7 @@ async function updateTodosForBranch(
 ) {
     const { data: candidates, error: lookupError } = await supabase
         .from('Todos')
-        .select(CANDIDATE_COLUMNS)
+        .select(REPO_COLUMNS)
         .in('user_id', subscribedUserIds)
         .eq('github_branch_name', branchName);
 
@@ -84,9 +140,14 @@ async function updateTodosForBranch(
         return;
     }
 
-    const todoIds = ((candidates ?? []) as CandidateTodo[])
-        .filter((todo) => isSameRepo(getTodoRepo(todo), repoFullName))
-        .map((todo) => todo.id);
+    const repos = await resolveTodoRepos(
+        supabase,
+        subscribedUserIds,
+        (candidates ?? []) as RepoTodo[],
+    );
+    const todoIds = [...repos]
+        .filter(([, repo]) => isSameRepo(repo, repoFullName))
+        .map(([id]) => id);
 
     if (!todoIds.length) return;
 
