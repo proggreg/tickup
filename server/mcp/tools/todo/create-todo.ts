@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { mcpSupabaseClient, mcpUserId } from '../../utils/auth';
 import { TaskService } from '~~/server/utils/tasks';
+import { canonicalTaskType } from '~~/app/utils/taskTypes';
 
 export default defineMcpTool({
     name: 'create_todo',
@@ -16,6 +17,12 @@ export default defineMcpTool({
         notification_date_time: z.string().optional().describe('Reminder date/time (ISO 8601)'),
         order: z.number().optional(),
         github_branch_name: z.string().optional(),
+        type: z
+            .string()
+            .optional()
+            .describe(
+                'Task type: bug, feature, task, chore, or a custom type name (see get_task_types)',
+            ),
     },
     handler: async (args) => {
         const event = useEvent();
@@ -24,10 +31,12 @@ export default defineMcpTool({
         const tasks = new TaskService(supabase);
 
         // Remap description to desc (database column name)
-        const { description, ...otherArgs } = args;
+        const { description, type, ...otherArgs } = args;
         const createData = {
             ...otherArgs,
             ...(description && { desc: description }),
+            // Built-in types are stored lowercase (e.g. "Bug" -> "bug"), as the app does.
+            ...(type !== undefined && { type: canonicalTaskType(type) }),
         };
 
         const { data, error } = await tasks.create(createData as unknown as Task);

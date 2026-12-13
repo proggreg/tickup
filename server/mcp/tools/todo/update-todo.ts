@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { mcpSupabaseClient, mcpUserId } from '../../utils/auth';
 import { TaskService } from '../../../utils/tasks';
+import { canonicalTaskType } from '~~/app/utils/taskTypes';
 
 export default defineMcpTool({
     name: 'update_todo',
@@ -22,12 +23,19 @@ export default defineMcpTool({
         notification_sent: z.boolean().optional(),
         order: z.number().optional(),
         github_branch_name: z.string().nullable().optional(),
+        type: z
+            .string()
+            .nullable()
+            .optional()
+            .describe(
+                'Task type: bug, feature, task, chore, or a custom type name (see get_task_types). Pass null or an empty string to clear it.',
+            ),
     },
     handler: async (args) => {
         const event = useEvent();
         await mcpUserId(event);
 
-        const { id, description, ...rest } = args;
+        const { id, description, type, ...rest } = args;
 
         // Coerce parent_id to number if it's a string
         if (rest.parent_id !== undefined) {
@@ -39,6 +47,10 @@ export default defineMcpTool({
         const updates: Partial<Task> = rest as unknown as Partial<Task>;
         if (description !== undefined) {
             (updates as Record<string, unknown>).desc = description;
+        }
+        if (type !== undefined) {
+            // Built-in types are stored lowercase (e.g. "Bug" -> "bug"), as the app does.
+            updates.type = canonicalTaskType(type);
         }
 
         const supabase = await mcpSupabaseClient(event);

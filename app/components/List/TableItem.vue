@@ -44,6 +44,7 @@ function formatDate(date: Date) {
                         >
                             {{ item.columns[column.key] }}
                         </v-text>
+                        <TaskTypeIcon :type="item.raw.type" />
                         <PriorityIcon :level="item.raw.priorityLev" />
                     </div>
                 </td>
