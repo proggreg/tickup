@@ -31,6 +31,32 @@ async function addTodo() {
     newTodoName.value = '';
 }
 
+// Inline rename, same rules as renaming from the side nav.
+const renaming = ref(false);
+const draftName = ref('');
+
+function startRename() {
+    draftName.value = listsStore.currentList?.name ?? '';
+    renaming.value = true;
+}
+
+function cancelRename() {
+    renaming.value = false;
+}
+
+async function commitRename() {
+    if (!renaming.value) return;
+    renaming.value = false;
+    const list = listsStore.currentList;
+    const name = draftName.value.trim();
+    if (!list || !name || name === list.name) return;
+    list.name = name;
+    const navEntry = listsStore.lists.find((l: List) => l.id === list.id);
+    if (navEntry) navEntry.name = name;
+    useHead({ title: `TickUp:${name}` });
+    await listsStore.updateList(list);
+}
+
 const views: { key: View; icon: string; label: string }[] = [
     { key: 'list', icon: 'mdi-format-list-bulleted', label: 'List' },
     { key: 'table', icon: 'mdi-table', label: 'Table' },
@@ -40,62 +66,102 @@ const views: { key: View; icon: string; label: string }[] = [
 
 <template>
     <div class="overflow-y-auto fill-height flex-grow-1">
-        <div class="mx-auto px-0 pt-0 pb-8 px-md-6 pt-md-6 pb-md-12" style="width: 100%">
+        <div
+            class="mx-auto px-0 pt-0 pb-8 px-md-6 pt-md-6 pb-md-12"
+            style="width: 100%"
+        >
             <div>
-                <!-- Header -->
-                <v-row no-gutters align="center" class="mb-3 flex-nowrap ga-3">
-                    <v-col cols="auto">
+                <!-- Header: wraps so the view switcher drops below the title on phones -->
+                <div class="list-header d-flex flex-wrap align-center mb-3">
+                    <div class="list-header__title d-flex align-center ga-3">
                         <v-avatar
                             rounded="lg"
                             size="40"
                             color="primary-container"
+                            class="flex-shrink-0"
                             data-testid="list-icon-tile"
                         >
-                            <v-icon color="on-primary-container" size="22">
+                            <v-icon
+                                color="on-primary-container"
+                                size="22"
+                            >
                                 {{ listsStore.currentList?.icon || 'mdi-format-list-bulleted' }}
                             </v-icon>
                         </v-avatar>
-                    </v-col>
-                    <v-col class="overflow-hidden">
-                        <h1 class="list-title text-truncate ma-0">
-                            {{ listsStore.currentList?.name }}
-                        </h1>
-                    </v-col>
-                    <v-col cols="auto" class="d-flex align-center ga-3 flex-shrink-0">
-                        <span
-                            class="text-medium-emphasis text-body-2 font-weight-medium text-no-wrap"
+                        <div
+                            class="flex-grow-1"
+                            style="min-width: 0"
                         >
-                            {{ openCount }} open
-                        </span>
-                        <div class="view-switcher pa-1 rounded-lg d-flex">
+                            <v-text-field
+                                v-if="renaming"
+                                v-model="draftName"
+                                autofocus
+                                hide-details
+                                density="compact"
+                                variant="outlined"
+                                class="list-title-input"
+                                aria-label="List name"
+                                data-testid="list-title-input"
+                                @keydown.enter="($event.target as HTMLInputElement).blur()"
+                                @keydown.esc="cancelRename"
+                                @blur="commitRename"
+                            />
                             <button
-                                v-for="v in views"
-                                :key="v.key"
-                                class="view-btn d-flex align-center ga-1 px-3"
-                                :class="{ 'view-btn--active': currentView === v.key }"
-                                @click="currentView = v.key"
+                                v-else
+                                type="button"
+                                class="list-title-btn d-flex align-center ga-2"
+                                :aria-label="`Rename list ${listsStore.currentList?.name ?? ''}`"
+                                data-testid="list-title"
+                                @click="startRename"
                             >
-                                <v-icon size="15">
-                                    {{ v.icon }}
+                                <h1 class="list-title ma-0">
+                                    {{ listsStore.currentList?.name }}
+                                </h1>
+                                <v-icon
+                                    size="16"
+                                    class="list-title-pencil flex-shrink-0"
+                                >
+                                    mdi-pencil-outline
                                 </v-icon>
-                                {{ v.label }}
                             </button>
+                            <span class="text-secondary text-body-2 font-weight-medium text-no-wrap">
+                                {{ openCount }} open
+                            </span>
                         </div>
-                    </v-col>
-                </v-row>
+                    </div>
+                    <div class="view-switcher pa-1 rounded-lg d-flex">
+                        <button
+                            v-for="v in views"
+                            :key="v.key"
+                            class="view-btn d-flex align-center justify-center ga-1 px-3"
+                            :class="{ 'view-btn--active': currentView === v.key }"
+                            @click="currentView = v.key"
+                        >
+                            <v-icon size="15">
+                                {{ v.icon }}
+                            </v-icon>
+                            {{ v.label }}
+                        </button>
+                    </div>
+                </div>
 
                 <!-- Add task bar -->
                 <div
                     class="add-task-bar d-flex align-center px-4 mb-5 ga-3"
                     data-testid="new-todo-input"
                 >
-                    <v-icon color="primary" size="18"> mdi-plus </v-icon>
+                    <v-icon
+                        color="primary"
+                        size="18"
+                    >
+                        mdi-plus
+                    </v-icon>
                     <input
                         v-model="newTodoName"
                         placeholder="Add a task…"
                         class="add-task-input flex-grow-1"
                         @keydown.enter="addTodo"
-                    />
+                    >
                 </div>
             </div>
 
@@ -103,7 +169,10 @@ const views: { key: View; icon: string; label: string }[] = [
             <template v-if="currentView === 'list'">
                 <div class="d-flex ga-4">
                     <div class="flex-grow-1 overflow-hidden">
-                        <div class="mb-3" style="max-width: 320px">
+                        <div
+                            class="mb-3"
+                            style="max-width: 320px"
+                        >
                             <ListSort />
                         </div>
                         <ListSimple />
@@ -126,6 +195,46 @@ const views: { key: View; icon: string; label: string }[] = [
 </template>
 
 <style scoped>
+.list-header {
+    gap: 12px 16px;
+}
+
+.list-header__title {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.list-title-btn {
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: text;
+    text-align: left;
+    color: inherit;
+}
+
+.list-title-btn .list-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.list-title-pencil {
+    opacity: 0.45;
+}
+
+.list-title-btn:hover .list-title-pencil,
+.list-title-btn:focus-visible .list-title-pencil {
+    opacity: 1;
+}
+
+.list-title-input :deep(input) {
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+}
+
 .list-title {
     font-family: Manrope, sans-serif;
     font-weight: 800;
