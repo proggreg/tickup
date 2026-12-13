@@ -106,24 +106,26 @@ const views: { key: View; icon: string; label: string }[] = [
                                 @keydown.esc="cancelRename"
                                 @blur="commitRename"
                             />
-                            <button
+                            <h1
                                 v-else
-                                type="button"
-                                class="list-title-btn d-flex align-center ga-2"
-                                :aria-label="`Rename list ${listsStore.currentList?.name ?? ''}`"
-                                data-testid="list-title"
-                                @click="startRename"
+                                class="list-title ma-0"
                             >
-                                <h1 class="list-title ma-0">
-                                    {{ listsStore.currentList?.name }}
-                                </h1>
-                                <v-icon
-                                    size="16"
-                                    class="list-title-pencil flex-shrink-0"
+                                <button
+                                    type="button"
+                                    class="list-title-btn d-flex align-center ga-2"
+                                    title="Rename list"
+                                    data-testid="list-title"
+                                    @click="startRename"
                                 >
-                                    mdi-pencil-outline
-                                </v-icon>
-                            </button>
+                                    <span class="list-title-text">{{ listsStore.currentList?.name }}</span>
+                                    <v-icon
+                                        size="16"
+                                        class="list-title-pencil flex-shrink-0"
+                                    >
+                                        mdi-pencil-outline
+                                    </v-icon>
+                                </button>
+                            </h1>
                             <span class="text-secondary text-body-2 font-weight-medium text-no-wrap">
                                 {{ openCount }} open
                             </span>
@@ -212,9 +214,10 @@ const views: { key: View; icon: string; label: string }[] = [
     cursor: text;
     text-align: left;
     color: inherit;
+    font: inherit;
 }
 
-.list-title-btn .list-title {
+.list-title-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
