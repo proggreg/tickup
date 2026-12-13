@@ -14,6 +14,14 @@ describe('Todo API endpoints', () => {
         expect(todo.desc).toBe('Test Description');
     });
 
+    apiTest('should default a new todo status to Open', async ({ createTodo }) => {
+        const todo = await createTodo({
+            name: 'Default Status Todo',
+        });
+
+        expect(todo.status).toBe('Open');
+    });
+
     apiTest('should get a todo via API', async ({ createTodo, getTodo }) => {
         const created = await createTodo({
             name: 'Get Test Todo',

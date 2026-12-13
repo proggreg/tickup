@@ -7,7 +7,12 @@ export class TaskService {
     }
 
     async create(task: Task) {
-        return await this.supabase.from('Todos').insert([task]).select();
+        // New todos default to "Open" when no status is given, so they aren't hidden by status filters
+        const status = typeof task.status === 'string' && task.status.trim() ? task.status : 'Open';
+        return await this.supabase
+            .from('Todos')
+            .insert([{ ...task, status }])
+            .select();
     }
 
     async update(id: string | number, updates: Partial<Task>) {
