@@ -131,19 +131,22 @@ const views: { key: View; icon: string; label: string }[] = [
                             </span>
                         </div>
                     </div>
-                    <div class="view-switcher pa-1 rounded-lg d-flex">
-                        <button
-                            v-for="v in views"
-                            :key="v.key"
-                            class="view-btn d-flex align-center justify-center ga-1 px-3"
-                            :class="{ 'view-btn--active': currentView === v.key }"
-                            @click="currentView = v.key"
-                        >
-                            <v-icon size="15">
-                                {{ v.icon }}
-                            </v-icon>
-                            {{ v.label }}
-                        </button>
+                    <div class="d-flex flex-wrap align-center ga-2">
+                        <ListSort v-if="currentView === 'list'" />
+                        <div class="view-switcher pa-1 rounded-lg d-flex">
+                            <button
+                                v-for="v in views"
+                                :key="v.key"
+                                class="view-btn d-flex align-center justify-center ga-1 px-3"
+                                :class="{ 'view-btn--active': currentView === v.key }"
+                                @click="currentView = v.key"
+                            >
+                                <v-icon size="15">
+                                    {{ v.icon }}
+                                </v-icon>
+                                {{ v.label }}
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -171,12 +174,6 @@ const views: { key: View; icon: string; label: string }[] = [
             <template v-if="currentView === 'list'">
                 <div class="d-flex ga-4">
                     <div class="flex-grow-1 overflow-hidden">
-                        <div
-                            class="mb-3"
-                            style="max-width: 320px"
-                        >
-                            <ListSort />
-                        </div>
                         <ListSimple />
                     </div>
                     <Transition name="panel">
