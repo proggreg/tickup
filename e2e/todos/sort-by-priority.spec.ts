@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { deleteLists } from '../helpers/teardown';
 
 test.describe('Sort list by priority', () => {
-    test.beforeEach(async ({ page }) => {
+    test.beforeEach(async () => {
         await deleteLists();
     });
 
@@ -44,16 +44,16 @@ test.describe('Sort list by priority', () => {
         await page.goto(`/list/${list.id}`);
         await page.waitForLoadState('networkidle');
 
-        await page.getByTestId('list-sort-select').click();
-        await page.getByRole('option', { name: 'Priority' }).click();
+        await page.getByTestId('list-sort-chip').click();
+        await page.getByTestId('list-sort-option-priority').click();
 
         const titles = page.getByTestId('todo-title');
         await expect(titles.first()).toHaveText(highName);
     });
 
     // Regression: "Default" after "Priority" left the list in priority order,
-    // and the direction arrow pointed down while the sort was ascending.
-    test('Default restores the original order and the arrow matches the direction', async ({
+    // and the direction did not match what the list showed.
+    test('Default restores the original order and the order labels match the list', async ({
         listAPI,
         page,
     }) => {
@@ -86,32 +86,28 @@ test.describe('Sort list by priority', () => {
         await page.waitForLoadState('networkidle');
 
         const titles = page.getByTestId('todo-title');
+        const chip = page.getByTestId('list-sort-chip');
         await expect(titles.first()).toHaveText(lowName);
+        await expect(chip).toHaveAccessibleName('Sort');
 
-        const direction = page.getByTestId('list-sort-direction');
-        await expect(direction).toHaveAttribute('aria-label', 'Sort ascending');
-        await expect(direction.locator('.mdi-arrow-up')).toHaveCount(1);
-        await direction.click();
-        await expect(direction).toHaveAttribute('aria-label', 'Sort descending');
-        await expect(direction.locator('.mdi-arrow-down')).toHaveCount(1);
-        await direction.click();
+        // Priority starts High → Low.
+        await chip.click();
+        await page.getByTestId('list-sort-option-priority').click();
+        await expect(titles.first()).toHaveText(highName);
+        await expect(chip).toHaveAccessibleName('Sorted by Priority, High → Low');
 
-        await page.getByTestId('list-sort-select').click();
-        await page.getByRole('option', { name: 'Priority' }).click();
+        await chip.click();
+        await page.getByTestId('list-sort-direction-ascending').click();
+        await expect(titles.first()).toHaveText(lowName);
+        await expect(chip).toHaveAccessibleName('Sorted by Priority, Low → High');
+
+        await chip.click();
+        await page.getByTestId('list-sort-direction-descending').click();
         await expect(titles.first()).toHaveText(highName);
 
-        // Regression: the up arrow sorted high to low. Priority starts descending
-        // (down arrow, high first); up must mean low first.
-        await expect(direction).toHaveAttribute('aria-label', 'Sort descending');
-        await expect(direction.locator('.mdi-arrow-down')).toHaveCount(1);
-        await direction.click();
-        await expect(direction.locator('.mdi-arrow-up')).toHaveCount(1);
+        await chip.click();
+        await page.getByTestId('list-sort-reset').click();
         await expect(titles.first()).toHaveText(lowName);
-        await direction.click();
-        await expect(titles.first()).toHaveText(highName);
-
-        await page.getByTestId('list-sort-select').click();
-        await page.getByRole('option', { name: 'Default' }).click();
-        await expect(titles.first()).toHaveText(lowName);
+        await expect(chip).toHaveAccessibleName('Sort');
     });
 });
