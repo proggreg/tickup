@@ -15,7 +15,7 @@ test.describe('List page title', () => {
         const heading = page.getByRole('heading', { level: 1, name });
         await expect(heading).toBeVisible();
         // Not squeezed into an ellipsis by the List/Table/Board switcher.
-        const clipped = await heading.evaluate(el => el.scrollWidth > el.clientWidth);
+        const clipped = await heading.locator('.list-title-text').evaluate(el => el.scrollWidth > el.clientWidth);
         expect(clipped).toBe(false);
     });
 

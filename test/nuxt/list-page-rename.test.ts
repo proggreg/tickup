@@ -23,11 +23,12 @@ async function mountPage() {
 describe('list page title', () => {
     beforeEach(() => vi.restoreAllMocks());
 
-    it('shows the list name as a rename button', async () => {
+    it('shows the list name as a heading that is also a rename button', async () => {
         const { wrapper } = await mountPage();
         const title = wrapper.get('[data-testid="list-title"]');
         expect(title.text()).toContain('Groceries');
-        expect(title.attributes('aria-label')).toBe('Rename list Groceries');
+        expect(title.element.tagName).toBe('BUTTON');
+        expect(title.element.closest('h1')).not.toBeNull();
     });
 
     it('renames the list on Enter/blur and updates the nav entry', async () => {
