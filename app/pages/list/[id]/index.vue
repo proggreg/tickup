@@ -131,9 +131,17 @@ const views: { key: View; icon: string; label: string }[] = [
                             </span>
                         </div>
                     </div>
-                    <div class="d-flex flex-wrap align-center ga-2">
+                    <!-- Pinned to the right edge with the switcher last, so the sort chip
+                         (List view only, label width varies) never shifts the switcher. -->
+                    <div
+                        class="list-header__controls d-flex flex-nowrap align-center justify-end ga-2 ms-auto"
+                        data-testid="list-header-controls"
+                    >
                         <ListSort v-if="currentView === 'list'" />
-                        <div class="view-switcher pa-1 rounded-lg d-flex">
+                        <div
+                            class="view-switcher pa-1 rounded-lg d-flex flex-shrink-0"
+                            data-testid="view-switcher"
+                        >
                             <button
                                 v-for="v in views"
                                 :key="v.key"
@@ -201,6 +209,14 @@ const views: { key: View; icon: string; label: string }[] = [
 .list-header__title {
     flex: 1 1 220px;
     min-width: 0;
+}
+
+/* Below md the controls always take their own line, so whether the sort chip
+   is shown can't decide if they wrap (which made the switcher jump rows). */
+@media (max-width: 959.98px) {
+    .list-header__title {
+        flex-basis: 100%;
+    }
 }
 
 .list-title-btn {
