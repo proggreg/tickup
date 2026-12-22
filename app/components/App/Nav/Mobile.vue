@@ -5,25 +5,17 @@ const isKeyboardOpen = ref(false);
 
 if (import.meta.client) {
     const onViewportResize = () => {
-        isKeyboardOpen.value =
-            (window.visualViewport?.height ?? window.innerHeight) < window.innerHeight * 0.75;
+        isKeyboardOpen.value
+            = (window.visualViewport?.height ?? window.innerHeight) < window.innerHeight * 0.75;
     };
     window.visualViewport?.addEventListener('resize', onViewportResize);
     onUnmounted(() => window.visualViewport?.removeEventListener('resize', onViewportResize));
 }
 
+// Two tabs either side of the + button; each side gets half the bar so the
+// button stays centred even though the sides hold different numbers of tabs.
 const leftItems = [
     { key: 'home', label: 'Home', icon: 'mdi-home-outline', iconActive: 'mdi-home', to: '/' },
-    {
-        key: 'lists',
-        label: 'Lists',
-        icon: 'mdi-format-list-bulleted',
-        iconActive: 'mdi-format-list-checks',
-        to: '/lists',
-    },
-];
-
-const rightItems = [
     {
         key: 'search',
         label: 'Search',
@@ -31,6 +23,9 @@ const rightItems = [
         iconActive: 'mdi-magnify',
         to: '/search',
     },
+];
+
+const rightItems = [
     {
         key: 'account',
         label: 'Account',
@@ -46,20 +41,25 @@ function isActive(to: string) {
 </script>
 
 <template>
-    <nav v-if="!isKeyboardOpen" class="mobile-nav">
-        <button
-            v-for="item in leftItems"
-            :key="item.key"
-            class="mobile-nav__tab"
-            :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
-            @click="navigateTo(item.to)"
-        >
-            <i
-                class="mdi mobile-nav__icon"
-                :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
-            />
-            <span class="mobile-nav__label">{{ item.label }}</span>
-        </button>
+    <nav
+        v-if="!isKeyboardOpen"
+        class="mobile-nav"
+    >
+        <div class="mobile-nav__side">
+            <button
+                v-for="item in leftItems"
+                :key="item.key"
+                class="mobile-nav__tab"
+                :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
+                @click="navigateTo(item.to)"
+            >
+                <i
+                    class="mdi mobile-nav__icon"
+                    :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
+                />
+                <span class="mobile-nav__label">{{ item.label }}</span>
+            </button>
+        </div>
 
         <!-- Raised FAB -->
         <div class="mobile-nav__fab-wrap">
@@ -71,23 +71,28 @@ function isActive(to: string) {
                     dialog.open = true;
                 "
             >
-                <i class="mdi mdi-plus" style="font-size: 26px" />
+                <i
+                    class="mdi mdi-plus"
+                    style="font-size: 26px"
+                />
             </button>
         </div>
 
-        <button
-            v-for="item in rightItems"
-            :key="item.key"
-            class="mobile-nav__tab"
-            :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
-            @click="navigateTo(item.to)"
-        >
-            <i
-                class="mdi mobile-nav__icon"
-                :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
-            />
-            <span class="mobile-nav__label">{{ item.label }}</span>
-        </button>
+        <div class="mobile-nav__side">
+            <button
+                v-for="item in rightItems"
+                :key="item.key"
+                class="mobile-nav__tab"
+                :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
+                @click="navigateTo(item.to)"
+            >
+                <i
+                    class="mdi mobile-nav__icon"
+                    :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
+                />
+                <span class="mobile-nav__label">{{ item.label }}</span>
+            </button>
+        </div>
     </nav>
 </template>
 
@@ -106,6 +111,11 @@ function isActive(to: string) {
     z-index: 100;
     /* allow FAB to overflow above */
     overflow: visible;
+}
+
+.mobile-nav__side {
+    flex: 1 1 0;
+    display: flex;
 }
 
 .mobile-nav__tab {
@@ -138,7 +148,7 @@ function isActive(to: string) {
 
 /* FAB slot */
 .mobile-nav__fab-wrap {
-    flex: 1;
+    flex: 0 0 72px;
     position: relative;
     display: flex;
     align-items: center;

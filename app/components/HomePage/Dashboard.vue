@@ -77,7 +77,6 @@ onBeforeMount(() => {
                     label="Lists"
                     icon="mdi-format-list-bulleted"
                     color="secondary"
-                    to="/lists"
                 />
             </div>
 
