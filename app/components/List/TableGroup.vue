@@ -219,6 +219,7 @@ async function createTodo() {
                                 class="row__name"
                                 data-testid="todo-title"
                             >{{ todo.name }}</span>
+                            <TaskTypeIcon :type="todo.type" />
                             <PriorityIcon :level="todo.priorityLev" />
                         </div>
                     </td>

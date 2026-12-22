@@ -17,6 +17,8 @@ declare global {
         selected?: boolean;
         color?: string;
         priorityLev?: string;
+        /** Task type: a built-in value from DEFAULT_TASK_TYPES or a custom name. */
+        type?: string | null;
         order?: number | null;
         githubBranchName?: string;
         githubRepo?: string;

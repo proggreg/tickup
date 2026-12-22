@@ -85,4 +85,14 @@ describe('ListTable', () => {
         await add.trigger('click');
         expect(group(wrapper, 'In Progress').find('[data-testid="table-new-todo-input"]').exists()).toBe(true);
     });
+
+    it('shows the task type icon next to typed task names', async () => {
+        const wrapper = await mountTable([
+            { id: '1', name: 'Crash', status: 'Open', type: 'bug' },
+            { id: '2', name: 'Plain', status: 'Open' },
+        ]);
+        const icons = wrapper.findAll('[data-testid="todo-type-icon"]');
+        expect(icons).toHaveLength(1);
+        expect(icons[0]!.attributes('data-type')).toBe('bug');
+    });
 });

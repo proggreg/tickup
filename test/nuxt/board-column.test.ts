@@ -11,7 +11,7 @@ async function mount(props: { collapsed?: boolean; status?: Status } = {}) {
         name: 'Personal',
         listType: 'simple',
         todos: [
-            { id: 'a', name: 'Write tests', status: 'Open' },
+            { id: 'a', name: 'Write tests', status: 'Open', type: 'bug' },
             { id: 'b', name: 'Ship it', status: 'Open' },
             { id: 'c', name: 'Started', status: 'In Progress' },
         ],
@@ -54,5 +54,12 @@ describe('BoardColumn', () => {
         expect(toggle.attributes('aria-label')).toBe('Expand Open');
         await toggle.trigger('click');
         expect(wrapper.emitted('toggleCollapse')).toHaveLength(1);
+    });
+
+    it('shows the task type icon on cards that have a type', async () => {
+        const wrapper = await mount();
+        const icons = wrapper.findAll('[data-testid="todo-type-icon"]');
+        expect(icons).toHaveLength(1);
+        expect(icons[0]!.attributes('data-type')).toBe('bug');
     });
 });

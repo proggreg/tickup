@@ -231,11 +231,16 @@ function onComposerKey(e: KeyboardEvent) {
                             <div
                                 v-if="
                                     findPriority(todo.priorityLev).key !== 'none'
+                                        || findTaskType(todo.type)
                                         || todo.dueDate
                                         || todo.subtasks?.length
                                 "
                                 class="d-flex flex-wrap align-center ga-2"
                             >
+                                <TaskTypeIcon
+                                    :type="todo.type"
+                                    size="13"
+                                />
                                 <PriorityIcon
                                     v-if="findPriority(todo.priorityLev).key !== 'none'"
                                     :level="todo.priorityLev"
