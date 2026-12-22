@@ -35,9 +35,9 @@ describe('AppStatCard', () => {
         const plain = await mount({});
         expect(plain.get('[data-testid="stat-card"]').element.tagName).toBe('DIV');
 
-        const linked = await mount({ to: '/lists' });
+        const linked = await mount({ to: '/search' });
         const card = linked.get('[data-testid="stat-card"]');
         expect(card.element.tagName).toBe('A');
-        expect(card.attributes('href')).toBe('/lists');
+        expect(card.attributes('href')).toBe('/search');
     });
 });

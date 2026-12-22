@@ -8,7 +8,7 @@ const props = withDefaults(
         color?: string;
         /** Darken the accent towards the text colour (used for the primary card). */
         deep?: boolean;
-        /** Makes the whole card a link, e.g. '/lists' or { hash: '#overdue' }. */
+        /** Makes the whole card a link, e.g. '/search' or { hash: '#overdue' }. */
         to?: string | { hash: string };
     }>(),
     { color: 'primary', deep: false },
