@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const listsStore = useListsStore();
 const { statuses } = useSettingsStore();
-const router = useRouter();
 const hasGithub = await useHasGithub();
 const hasVercel = await useHasVercel();
 const { mainWidth } = defineProps<{ mainWidth?: string }>();
@@ -72,7 +71,7 @@ function updateName() {
 }
 
 const currentStatus = computed(
-    () => statuses.find((s) => s.name === listsStore.currentTodo.status) ?? statuses[0],
+    () => statuses.find(s => s.name === listsStore.currentTodo.status) ?? statuses[0],
 );
 
 function setStatus(status: Status) {
@@ -90,45 +89,131 @@ const isOverdue = computed(() => {
     return d < today && listsStore.currentTodo.status !== 'Closed';
 });
 
+const statusTextColor = computed(() => readableTextOn(currentStatus.value?.color ?? ''));
+
 function updateDueDate(newDate: Date) {
     listsStore.currentTodo.dueDate = newDate;
     listsStore.updateTodo(listsStore.currentTodo);
 }
-
-async function deleteTodo() {
-    if (!listsStore.currentTodo?.id) return;
-    const listId = listsStore.currentTodo.listId;
-    await listsStore.deleteTodo(listsStore.currentTodo.id);
-    if (listId) {
-        router.push(`/list/${listId}`);
-    } else {
-        router.push('/');
-    }
-}
 </script>
 
 <template>
-    <v-row no-gutters>
-        <v-col cols="12" :md="mainWidth ? mainWidth : 8" class="todo-main flex-grow-1">
-            <!-- Title -->
-            <v-col>
-                <v-textarea
-                    :key="titleFontsReadyKey"
-                    v-model="listsStore.currentTodo.name"
-                    class="title-input"
-                    data-testid="todo-detail-title"
-                    variant="plain"
-                    density="compact"
-                    :rows="1"
-                    auto-grow
-                    hide-details
-                    @blur="updateName"
-                />
-            </v-col>
+    <div
+        class="todo-detail d-flex flex-column ga-3"
+        :class="{ 'todo-detail--panel': mainWidth }"
+    >
+        <!-- Header card: title, properties, description -->
+        <section class="detail-card">
+            <v-textarea
+                :key="titleFontsReadyKey"
+                v-model="listsStore.currentTodo.name"
+                class="title-input"
+                data-testid="todo-detail-title"
+                variant="plain"
+                density="compact"
+                :rows="1"
+                auto-grow
+                hide-details
+                @blur="updateName"
+            />
+
+            <!-- Properties as a row of chips -->
+            <div
+                class="prop-chips d-flex flex-wrap align-center ga-2 mt-2"
+                data-testid="todo-properties"
+            >
+                <v-menu>
+                    <template #activator="{ props }">
+                        <button
+                            v-bind="props"
+                            type="button"
+                            class="status-chip"
+                            :style="{ background: currentStatus?.color, color: statusTextColor }"
+                            :aria-label="`Status: ${listsStore.currentTodo.status}`"
+                            data-testid="todo-status-chip"
+                        >
+                            <v-icon size="16">
+                                {{ statusIcon(listsStore.currentTodo.status) }}
+                            </v-icon>
+                            {{ listsStore.currentTodo.status }}
+                            <v-icon
+                                size="16"
+                                class="status-chip__chevron"
+                            >
+                                mdi-chevron-down
+                            </v-icon>
+                        </button>
+                    </template>
+                    <v-list
+                        density="compact"
+                        min-width="180"
+                    >
+                        <v-list-item
+                            v-for="s in statuses"
+                            :key="s.name"
+                            :title="s.name"
+                            :active="s.name === listsStore.currentTodo.status"
+                            @click="setStatus(s)"
+                        >
+                            <template #prepend>
+                                <v-icon
+                                    :color="s.color"
+                                    size="18"
+                                    class="me-n2"
+                                >
+                                    {{ statusIcon(s.name) }}
+                                </v-icon>
+                            </template>
+                        </v-list-item>
+                    </v-list>
+                </v-menu>
+
+                <div
+                    class="prop-chip"
+                    data-testid="todo-priority-chip"
+                >
+                    <TodoPriority show-label />
+                </div>
+
+                <div
+                    class="prop-chip"
+                    data-testid="todo-type-chip"
+                >
+                    <TodoType />
+                </div>
+
+                <div
+                    class="prop-chip prop-chip--date"
+                    :class="{ 'prop-chip--overdue': isOverdue }"
+                    data-testid="todo-due-chip"
+                >
+                    <v-icon size="15">
+                        {{ isOverdue ? 'mdi-calendar-alert' : 'mdi-calendar-blank-outline' }}
+                    </v-icon>
+                    <AppDueDate
+                        :todo="listsStore.currentTodo"
+                        :todo-due-date="listsStore.currentTodo.dueDate"
+                        :show-detail="true"
+                        @set-date="updateDueDate"
+                    />
+                </div>
+
+                <div
+                    v-if="hasGithub"
+                    class="prop-chip prop-chip--icon"
+                >
+                    <GithubButton :todo="listsStore.currentTodo" />
+                </div>
+                <div
+                    v-if="hasVercel"
+                    class="prop-chip prop-chip--icon"
+                >
+                    <VercelButton :todo="listsStore.currentTodo" />
+                </div>
+            </div>
 
             <!-- Description -->
-            <v-col>
-                <div class="section-label">Description</div>
+            <div class="desc mt-4">
                 <v-textarea
                     ref="descField"
                     v-model="listsStore.currentTodo.desc"
@@ -136,7 +221,7 @@ async function deleteTodo() {
                     placeholder="Add a description…"
                     variant="plain"
                     density="compact"
-                    :rows="3"
+                    :rows="2"
                     :max-rows="descExpanded ? undefined : DESC_COLLAPSED_ROWS"
                     :style="descIsLong && !descExpanded ? DESC_FADE_STYLE : undefined"
                     auto-grow
@@ -145,216 +230,69 @@ async function deleteTodo() {
                     @input="listsStore.debounceUpdateTodo(listsStore.currentTodo)"
                     @blur="listsStore.updateTodo(listsStore.currentTodo)"
                 />
-                <v-btn
+                <!-- Collapsed: an "Expand" pill sits over the faded last lines. -->
+                <div
                     v-if="descIsLong"
-                    data-testid="todo-description-toggle"
-                    variant="tonal"
-                    size="small"
-                    rounded="pill"
-                    class="text-none text-body-2 mt-2"
-                    :append-icon="descExpanded ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-                    @click="descExpanded = !descExpanded"
+                    class="d-flex justify-center"
+                    :class="{ 'desc__toggle--over': !descExpanded }"
                 >
-                    {{ descExpanded ? 'Show less' : 'Show more' }}
-                </v-btn>
-            </v-col>
-
-            <v-divider />
-
-            <v-col>
-                <SubtaskItems />
-            </v-col>
-
-            <v-divider />
-
-            <!-- Links -->
-            <v-col>
-                <TodoLinks />
-            </v-col>
-        </v-col>
-
-        <v-col cols="auto" class="todo-sidebar flex-grow-1">
-            <v-card width=" 100%" min-width="350" class="sidebar-card pa-4">
-                <div class="prop-row">
-                    <div class="prop-row__label">
-                        <i class="mdi mdi-circle-slice-4 prop-row__icon" />
-                        <span>Status</span>
-                    </div>
-                    <div class="prop-row__value">
-                        <v-menu>
-                            <template #activator="{ props }">
-                                <button
-                                    v-bind="props"
-                                    class="status-pill"
-                                    :style="{
-                                        background: `${currentStatus.color}18`,
-                                        color: currentStatus.color,
-                                        borderColor: `${currentStatus.color}33`,
-                                    }"
-                                >
-                                    <span
-                                        class="status-pill__dot"
-                                        :style="{ background: currentStatus.color }"
-                                    />
-                                    {{ listsStore.currentTodo.status }}
-                                    <i class="mdi mdi-chevron-down status-pill__chevron" />
-                                </button>
-                            </template>
-                            <ul class="pop-menu">
-                                <li
-                                    v-for="s in statuses"
-                                    :key="s.name"
-                                    class="pop-menu__item"
-                                    @click="setStatus(s)"
-                                >
-                                    <span class="pop-menu__dot" :style="{ background: s.color }" />
-                                    {{ s.name }}
-                                </li>
-                            </ul>
-                        </v-menu>
-                    </div>
+                    <button
+                        type="button"
+                        class="desc__toggle"
+                        data-testid="todo-description-toggle"
+                        :aria-expanded="descExpanded"
+                        @click="descExpanded = !descExpanded"
+                    >
+                        {{ descExpanded ? 'Collapse' : 'Expand' }}
+                    </button>
                 </div>
+            </div>
+        </section>
 
-                <div class="prop-row">
-                    <div class="prop-row__label">
-                        <i class="mdi mdi-flag prop-row__icon" />
-                        <span>Priority</span>
-                    </div>
-                    <div class="prop-row__value">
-                        <TodoPriority />
-                    </div>
-                </div>
+        <section class="detail-card">
+            <SubtaskItems />
+        </section>
 
-                <div class="prop-row">
-                    <div class="prop-row__label">
-                        <i class="mdi mdi-tag-outline prop-row__icon" />
-                        <span>Type</span>
-                    </div>
-                    <div class="prop-row__value">
-                        <TodoType />
-                    </div>
-                </div>
-
-                <div class="prop-row">
-                    <div class="prop-row__label">
-                        <i class="mdi mdi-calendar prop-row__icon" />
-                        <span>Due date</span>
-                    </div>
-                    <div class="prop-row__value" :class="{ 'prop-row__value--overdue': isOverdue }">
-                        <AppDueDate
-                            :todo="listsStore.currentTodo"
-                            :todo-due-date="listsStore.currentTodo.dueDate"
-                            :show-detail="true"
-                            @set-date="updateDueDate"
-                        />
-                    </div>
-                </div>
-                <div class="prop-row">
-                    <div class="prop-row__label">
-                        <i class="mdi mdi-format-list-bulleted prop-row__icon" />
-                        <span>List</span>
-                    </div>
-                    <div class="prop-row__value prop-row__value--plain">
-                        {{ listsStore.currentList?.name }}
-                    </div>
-                </div>
-
-                <div v-if="hasGithub" class="prop-row">
-                    <div class="prop-row__label">
-                        <i class="mdi mdi-github prop-row__icon" />
-                        <span>GitHub</span>
-                    </div>
-                    <div class="prop-row__value">
-                        <GithubButton :todo="listsStore.currentTodo" />
-                    </div>
-                </div>
-
-                <div v-if="hasVercel" class="prop-row">
-                    <div class="prop-row__label">
-                        <i class="mdi mdi-triangle prop-row__icon" />
-                        <span>Vercel</span>
-                    </div>
-                    <div class="prop-row__value">
-                        <VercelButton :todo="listsStore.currentTodo" />
-                    </div>
-                </div>
-
-                <div class="sidebar-divider" />
-
-                <div class="sidebar-delete">
-                    <v-dialog width="260px">
-                        <template #activator="{ props: activatorProps }">
-                            <v-btn
-                                v-bind="activatorProps"
-                                color="error"
-                                variant="text"
-                                prepend-icon="mdi-trash-can-outline"
-                                size="small"
-                                class="delete-btn"
-                            />
-                        </template>
-                        <template #default="{ isActive }">
-                            <v-card rounded="lg">
-                                <v-card-text>
-                                    Are you sure you want to delete this todo?
-                                </v-card-text>
-                                <v-card-actions>
-                                    <v-spacer />
-                                    <v-btn color="error" @click="deleteTodo"> Delete </v-btn>
-                                    <v-btn @click="isActive.value = false"> Cancel </v-btn>
-                                </v-card-actions>
-                            </v-card>
-                        </template>
-                    </v-dialog>
-                </div>
-            </v-card>
-        </v-col>
-    </v-row>
+        <section class="detail-card">
+            <TodoLinks />
+        </section>
+    </div>
 </template>
 
 <style scoped>
 .todo-detail {
     width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
     padding-bottom: 40px;
 }
 
-/* Two-column grid: left fluid, right fixed 248px */
-.todo-layout {
-    display: grid;
-    grid-template-columns: 1fr 248px;
-    gap: 20px;
-    align-items: start;
+.todo-detail--panel {
+    max-width: none;
+    padding: 12px;
 }
 
-/* Stack vertically on mobile */
-@media (max-width: 959px) {
-    .todo-layout {
-        grid-template-columns: 1fr;
+.detail-card {
+    background: rgb(var(--v-theme-surface));
+    border-radius: 16px;
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    padding: 16px 20px;
+}
+
+@media (max-width: 599.98px) {
+    .detail-card {
+        padding: 14px 16px;
     }
-
-    .todo-sidebar {
-        order: -1;
-    }
 }
 
-/* LEFT column */
-.todo-main {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 8px 32px rgba(var(--v-theme-on-surface), 0.06);
-    padding-bottom: 8px;
-}
-
-/* Title input */
+/* Title */
 .title-input :deep(textarea) {
     font-family: 'Manrope', sans-serif;
-    font-size: 1.3125rem;
-    font-weight: 700;
+    font-size: 1.625rem;
+    font-weight: 800;
     color: rgb(var(--v-theme-on-surface));
-    line-height: 1.3;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
 }
 
 .title-input :deep(.v-field__input) {
@@ -367,205 +305,107 @@ async function deleteTodo() {
     border-radius: 4px;
 }
 
-/* Section label */
-.section-label {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(var(--v-theme-on-surface), 0.45);
-    margin-bottom: 8px;
-}
-
-/* Subtasks header */
-.subtasks-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-}
-
-.subtasks-header__left {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.subtasks-badge {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    background: rgb(var(--v-theme-primary-container));
-    color: rgb(var(--v-theme-on-primary-container));
-    padding: 1px 7px;
-    border-radius: 8px;
-    transition:
-        background 0.2s,
-        color 0.2s;
-}
-
-.subtasks-badge--done {
-    background: rgba(26, 122, 74, 0.12);
-    color: #1a7a4a;
-}
-
-.subtasks-progress {
-    width: 64px;
-    height: 3px;
-    border-radius: 2px;
-    background: rgba(var(--v-border-color), 0.2);
-    overflow: hidden;
-}
-
-.subtasks-progress__bar {
-    height: 100%;
-    border-radius: 2px;
-    background: rgb(var(--v-theme-primary));
-    transition:
-        width 0.3s ease,
-        background 0.3s;
-}
-
-.subtasks-progress__bar--done {
-    background: #1a7a4a;
-}
-
-/* RIGHT sidebar */
-.todo-sidebar {
-    position: sticky;
-    top: 16px;
-}
-
-.sidebar-card {
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 8px 32px rgba(var(--v-theme-on-surface), 0.06);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-/* Property rows */
-.prop-row {
-    display: flex;
-    align-items: center;
-    min-height: 32px;
-}
-
-.prop-row__label {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    width: 80px;
-    flex-shrink: 0;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: rgba(var(--v-theme-on-surface), 0.5);
-    user-select: none;
-}
-
-.prop-row__icon {
-    font-size: 14px;
-    width: 16px;
-    text-align: center;
-    opacity: 0.6;
-}
-
-.prop-row__value {
-    flex: 1;
-    font-size: 0.875rem;
-    min-width: 0;
-}
-
-.prop-row__value--plain {
-    color: rgb(var(--v-theme-on-surface));
-    font-size: 0.875rem;
-}
-
-.prop-row__value--overdue :deep(*) {
-    color: rgb(var(--v-theme-error)) !important;
-    font-weight: 500;
-}
-
-/* Status pill */
-.status-pill {
+/* Property chips */
+.status-chip,
+.prop-chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 10px 3px 7px;
-    border-radius: 20px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    font-family: inherit;
-    transition: opacity 0.15s;
+    gap: 6px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
     white-space: nowrap;
 }
 
-.status-pill:hover {
+.status-chip {
+    padding: 0 8px 0 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-size: 0.8125rem;
+    transition: filter 0.15s;
+}
+
+.status-chip:hover {
+    filter: brightness(0.95);
+}
+
+.status-chip:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
+}
+
+.status-chip__chevron {
     opacity: 0.8;
 }
 
-.status-pill__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
+.prop-chip {
+    padding: 0 4px;
+    background: rgb(var(--v-theme-surface-light));
+    color: rgb(var(--v-theme-secondary));
 }
 
-.status-pill__chevron {
-    font-size: 12px;
-    opacity: 0.7;
+.prop-chip--date {
+    padding: 0 10px;
 }
 
-.pop-menu {
-    list-style: none;
-    margin: 0;
-    padding: 4px;
-    min-width: 140px;
+.prop-chip--icon {
+    padding: 0;
+}
+
+.prop-chip :deep(.v-btn) {
+    height: 32px !important;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: normal;
+}
+
+.prop-chip :deep(.due-row) {
+    font: inherit;
+    color: inherit;
+    padding: 0;
+}
+
+.prop-chip--overdue {
+    background: color-mix(in srgb, rgb(var(--v-theme-error)) 12%, transparent);
+    color: rgb(var(--v-theme-error));
+}
+
+.prop-chip--overdue :deep(.due-row) {
+    color: rgb(var(--v-theme-error)) !important;
+}
+
+/* Description */
+.desc :deep(textarea) {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgb(var(--v-theme-on-surface));
+}
+
+.desc__toggle--over {
+    margin-top: -40px;
+    position: relative;
+}
+
+.desc__toggle {
+    padding: 6px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(var(--v-border-color), 0.24);
     background: rgb(var(--v-theme-surface));
-    border: 1px solid rgba(var(--v-border-color), 0.12);
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-}
-
-.pop-menu__item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(var(--v-theme-on-surface), 0.08);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: rgb(var(--v-theme-on-surface));
     cursor: pointer;
-    font-size: 0.875rem;
-    transition: background 0.1s;
 }
 
-.pop-menu__item:hover {
-    background: rgba(var(--v-border-color), 0.08);
+.desc__toggle:hover {
+    background: rgb(var(--v-theme-surface-light));
 }
 
-.pop-menu__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-/* Sidebar divider and delete */
-.sidebar-divider {
-    height: 1px;
-    background: rgba(var(--v-border-color), 0.14);
-    margin: 8px 0;
-}
-
-.sidebar-delete {
-    display: flex;
-    justify-content: flex-start;
-}
-
-.delete-btn {
-    padding-left: 0 !important;
-    font-size: 0.8125rem;
+.desc__toggle:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
 }
 </style>

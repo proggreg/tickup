@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { showLabel = false } = defineProps<{ showLabel?: boolean }>();
 const listsStore = useListsStore();
 
 function select(value: string) {
@@ -11,6 +12,7 @@ function select(value: string) {
     <PriorityMenu
         :model-value="listsStore.currentTodo.priorityLev"
         testid="todo-priority-button"
+        :show-label="showLabel"
         :item-testid="(level) => `todo-priority-${level}`"
         @update:model-value="select"
     />

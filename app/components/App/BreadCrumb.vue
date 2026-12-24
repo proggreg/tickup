@@ -22,7 +22,8 @@ async function loadTodo(id: string | string[]) {
             if (needsNewParent) {
                 parentTodo.value = await $fetch<Todo>(`/api/todo/${todo.parentId}`);
             }
-        } else {
+        }
+        else {
             // No parent for this todo
             parentTodo.value = null;
         }
@@ -35,7 +36,8 @@ async function loadTodo(id: string | string[]) {
         // Only bump the transition key once everything for this todo is loaded,
         // so the fade happens between fully-rendered states.
         transitionKey.value++;
-    } finally {
+    }
+    finally {
         isLoading.value = false;
     }
 }
@@ -48,18 +50,6 @@ watch(
     { immediate: true },
 );
 
-const backTo = computed(() => {
-    if (parentTodo.value) return `/todo/${parentTodo.value.id}`;
-    if (listsStore.currentTodo?.listId) return `/list/${listsStore.currentTodo.listId}`;
-    return '/';
-});
-
-const backLabel = computed(() => {
-    if (parentTodo.value) return parentTodo.value.name;
-    if (listsStore.currentList?.name) return listsStore.currentList.name;
-    return 'Home';
-});
-
 const backTestId = computed(() => {
     if (parentTodo.value) return 'nav-back-parent';
     if (listsStore.currentTodo?.listId && listsStore.currentList?.id) return 'nav-back-list';
@@ -68,111 +58,137 @@ const backTestId = computed(() => {
 </script>
 
 <template>
-    <div class="breadcrumb-bar">
-        <NuxtLink
-            v-if="!isLoading"
-            :data-testid="backTestId"
-            class="breadcrumb-back"
-            @click="router.back"
-        >
-            <i class="mdi mdi-arrow-left breadcrumb-back__icon" />
-        </NuxtLink>
-        <div v-if="!isLoading" class="breadcrumb-trail">
-            <NuxtLink :to="backTo" class="breadcrumb-segment breadcrumb-segment--parent">
-                {{ backLabel }}
+    <div class="breadcrumb">
+        <!-- Top bar: back on the left, page actions (share, more) on the right -->
+        <div class="breadcrumb-bar">
+            <NuxtLink
+                v-if="!isLoading"
+                :data-testid="backTestId"
+                class="breadcrumb-back"
+                aria-label="Back"
+                @click="router.back"
+            >
+                <i class="mdi mdi-chevron-left breadcrumb-back__icon" />
             </NuxtLink>
-            <i class="mdi mdi-chevron-right breadcrumb-chevron" />
-            <span class="breadcrumb-segment breadcrumb-segment--current">
-                {{ listsStore.currentTodo?.name }}
-            </span>
+            <div class="flex-grow-1" />
+            <slot name="actions" />
         </div>
+
+        <!-- Where the task lives: list, then the parent task for subtasks -->
+        <nav
+            v-if="!isLoading"
+            class="breadcrumb-trail"
+            aria-label="Breadcrumb"
+            data-testid="todo-breadcrumb"
+        >
+            <NuxtLink
+                v-if="listsStore.currentList?.id"
+                :to="`/list/${listsStore.currentList.id}`"
+                class="breadcrumb-segment"
+            >
+                <span class="breadcrumb-list-icon">
+                    <i
+                        class="mdi"
+                        :class="listsStore.currentList.icon || 'mdi-format-list-bulleted'"
+                    />
+                </span>
+                {{ listsStore.currentList.name }}
+            </NuxtLink>
+            <template v-if="parentTodo">
+                <span class="breadcrumb-sep">/</span>
+                <NuxtLink
+                    :to="`/todo/${parentTodo.id}`"
+                    class="breadcrumb-segment"
+                >
+                    <i class="mdi mdi-checkbox-marked-circle-outline breadcrumb-segment__icon" />
+                    {{ parentTodo.name }}
+                </NuxtLink>
+            </template>
+        </nav>
     </div>
 </template>
 
 <style scoped>
-.todo-fade-enter-active {
-    transition: opacity 0.18s ease;
+.breadcrumb {
+    max-width: 820px;
+    margin: 0 auto 12px;
 }
 
-.todo-fade-enter-from {
-    opacity: 0;
-}
-
-/* Breadcrumb bar */
 .breadcrumb-bar {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: 44px;
 }
 
 .breadcrumb-back {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    color: rgba(var(--v-theme-on-surface), 0.6);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: rgb(var(--v-theme-on-surface));
     text-decoration: none;
-    transition:
-        background 0.15s,
-        color 0.15s;
+    cursor: pointer;
+    transition: background 0.15s;
     flex-shrink: 0;
 }
 
 .breadcrumb-back:hover {
     background: rgba(var(--v-border-color), 0.1);
-    color: rgb(var(--v-theme-on-surface));
 }
 
 .breadcrumb-back__icon {
-    font-size: 18px;
+    font-size: 28px;
 }
 
 .breadcrumb-trail {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     min-width: 0;
+    padding: 4px 4px 0;
 }
 
 .breadcrumb-segment {
-    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: rgb(var(--v-theme-secondary));
+    text-decoration: none;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.breadcrumb-segment--parent {
-    color: rgba(var(--v-theme-on-surface), 0.55);
-    text-decoration: none;
     transition: color 0.15s;
 }
 
-.breadcrumb-segment--parent:hover {
+.breadcrumb-segment:hover {
     color: rgb(var(--v-theme-primary));
 }
 
-.breadcrumb-segment--current {
-    color: rgb(var(--v-theme-on-surface));
-    font-weight: 500;
-    flex-shrink: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.breadcrumb-chevron {
-    font-size: 14px;
-    color: rgba(var(--v-theme-on-surface), 0.35);
+.breadcrumb-list-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
     flex-shrink: 0;
+    font-size: 14px;
+    background: rgb(var(--v-theme-primary-container));
+    color: rgb(var(--v-theme-on-primary-container));
 }
 
-/* Page surface */
-.todo-page-surface {
-    background: rgb(var(--v-theme-background));
-    min-height: calc(100vh - 120px);
-    padding: 0 12px 40px;
+.breadcrumb-segment__icon {
+    font-size: 16px;
+}
+
+.breadcrumb-sep {
+    color: rgba(var(--v-theme-on-surface), 0.3);
+    flex-shrink: 0;
 }
 </style>

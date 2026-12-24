@@ -9,7 +9,11 @@
         </template>
 
         <div class="overflow-y-auto fill-height w-100">
-            <AppBreadCrumb />
+            <AppBreadCrumb>
+                <template #actions>
+                    <TodoActions />
+                </template>
+            </AppBreadCrumb>
             <Suspense>
                 <TodoDetail />
             </Suspense>
