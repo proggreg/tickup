@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { describe, expect } from 'vitest';
-import { mcpTest } from '../fixtures/mcp';
+import { bearerTest, createListViaTool, mcpTest, parseToolResult } from '../fixtures/mcp';
 import type { callTool } from '@modelcontextprotocol/sdk/type';
 
 type SupabaseListResponse = {
@@ -116,5 +116,20 @@ describe('update_list MCP tool', () => {
         expect(updated.default_view).toBe('list');
 
         await deleteList(client, id);
+    });
+});
+
+// Regression: OAuth connectors send no session cookie, so this ran as an anonymous user and
+// row-level security silently matched no rows.
+describe('update_list MCP tool with bearer token only', () => {
+    bearerTest('updates the list without a session cookie', async ({ client }) => {
+        const id = await createListViaTool(client);
+        const name = `Renamed ${randomUUID()}`;
+
+        const result = await client.callTool({ name: 'update_list', arguments: { id, name } });
+
+        const { data } = parseToolResult<SupabaseListResponse>(result);
+        expect(data).toHaveLength(1);
+        expect(data[0].name).toBe(name);
     });
 });

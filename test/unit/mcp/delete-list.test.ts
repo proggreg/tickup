@@ -1,5 +1,5 @@
 import { describe, expect } from 'vitest';
-import { mcpTest } from '../fixtures/mcp';
+import { bearerTest, createListViaTool, mcpTest, parseToolResult } from '../fixtures/mcp';
 
 describe('delete_list MCP tool', () => {
     mcpTest('should list tools and find delete_list', async ({ client }) => {
@@ -90,5 +90,20 @@ describe('delete_list MCP tool', () => {
         // Tool should handle gracefully without crashing
         expect(textContent.type).toBe('text');
         expect(result.isError).not.toBe(true);
+    });
+});
+
+// Regression: OAuth connectors send no session cookie, so this ran as an anonymous user and
+// row-level security silently matched no rows.
+describe('delete_list MCP tool with bearer token only', () => {
+    bearerTest('deletes the list without a session cookie', async ({ client }) => {
+        const id = await createListViaTool(client);
+
+        parseToolResult(await client.callTool({ name: 'delete_list', arguments: { id } }));
+
+        const lists = parseToolResult<{ id: number }[]>(
+            await client.callTool({ name: 'get_lists', arguments: {} }),
+        );
+        expect(lists.map(({ id: listId }) => String(listId))).not.toContain(id);
     });
 });

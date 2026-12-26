@@ -1,10 +1,10 @@
-import { serverSupabaseClient } from '#supabase/server';
+import { mcpSupabaseClient } from '../../mcp/utils/auth';
 import { objectToSnake } from 'ts-case-convert';
 
 export default defineEventHandler(async (event) => {
     try {
         const body = await readBody<List>(event);
-        const client = await serverSupabaseClient(event);
+        const client = await mcpSupabaseClient(event);
 
         if (!body.id) {
             throw createError({

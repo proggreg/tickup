@@ -1,4 +1,4 @@
-import { serverSupabaseClient } from '#supabase/server';
+import { mcpSupabaseClient } from '../../mcp/utils/auth';
 
 export default defineEventHandler(async (event) => {
     try {
@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
             });
         }
 
-        const client = await serverSupabaseClient(event);
+        const client = await mcpSupabaseClient(event);
 
         const listDeleted = await client.from('Lists').delete().eq('id', id);
 

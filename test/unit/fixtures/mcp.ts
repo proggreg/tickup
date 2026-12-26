@@ -5,6 +5,8 @@ import { createClient } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
 
 interface MCPTestContext {
+    /** Whether to send the Supabase session cookie alongside the bearer token. */
+    sendSessionCookie: boolean;
     client: Client;
     userId: string;
     createTodo: (data: Record<string, unknown>) => Promise<Record<string, unknown>>;
@@ -25,7 +27,9 @@ function buildSupabaseCookieHeader(supabaseUrl: string, session: Session): strin
 }
 
 export const mcpTest = test.extend<MCPTestContext>({
-    async client({}, use) {
+    sendSessionCookie: true,
+
+    async client({ sendSessionCookie }, use) {
         // Load config from environment
         const supabaseUrl = process.env.SUPABASE_URL;
         const supabaseKey = process.env.SUPABASE_KEY;
@@ -76,14 +80,14 @@ export const mcpTest = test.extend<MCPTestContext>({
 
         // Override globalThis.fetch to add Authorization header and Supabase session cookie.
         // The cookie is needed because callApi() forwards cookies to internal Nuxt API routes,
-        // which use serverSupabaseClient() (cookie-based auth).
+        // some of which still use serverSupabaseClient() (cookie-based auth).
         // Must restore in finally — if client.connect throws, the override would leak into
         // subsequent tests and corrupt their admin API calls with a user-scoped token.
         const originalFetch = globalThis.fetch;
         globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
             const headers = new Headers(init?.headers || {});
             headers.set('Authorization', `Bearer ${authToken}`);
-            headers.set('Cookie', sessionCookie);
+            if (sendSessionCookie) headers.set('Cookie', sessionCookie);
             return originalFetch(input, { ...init, headers });
         }) as typeof globalThis.fetch;
 
@@ -180,3 +184,28 @@ export const mcpTest = test.extend<MCPTestContext>({
         await use(deleteTodo);
     },
 });
+
+/** Authenticates like OAuth connectors do: bearer token only, no session cookie. */
+export const bearerTest = mcpTest.extend({ sendSessionCookie: false });
+
+/** Asserts that a tool call succeeded and returns its parsed JSON content. */
+export function parseToolResult<T>(result: unknown): T {
+    const { isError, content } = result as { isError?: boolean; content: { text: string }[] };
+    if (isError) throw new Error(`Tool call failed: ${content[0]?.text}`);
+    return JSON.parse(content[0].text) as T;
+}
+
+export async function createListViaTool(client: Client): Promise<string> {
+    const name = `Bearer List ${crypto.randomUUID()}`;
+    const result = await client.callTool({ name: 'create_list', arguments: { name } });
+    return String(parseToolResult<{ id: number }>(result).id);
+}
+
+export async function createTodoViaTool(client: Client, listId: string): Promise<string> {
+    const name = `Bearer Todo ${crypto.randomUUID()}`;
+    const result = await client.callTool({
+        name: 'create_todo',
+        arguments: { name, list_id: listId },
+    });
+    return String(parseToolResult<{ id: number }[]>(result)[0].id);
+}

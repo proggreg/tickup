@@ -1,5 +1,11 @@
 import { describe, expect } from 'vitest';
-import { mcpTest } from '../fixtures/mcp';
+import {
+    bearerTest,
+    createListViaTool,
+    createTodoViaTool,
+    mcpTest,
+    parseToolResult,
+} from '../fixtures/mcp';
 
 describe('reorder_list_todos MCP tool', () => {
     mcpTest('should list tools and find reorder_list_todos', async ({ client }) => {
@@ -126,5 +132,31 @@ describe('reorder_list_todos MCP tool', () => {
 
         const textContent = content[0] as Record<string, unknown>;
         expect(textContent.type).toBe('text');
+    });
+});
+
+// Regression: OAuth connectors send no session cookie, so this ran as an anonymous user and
+// row-level security silently matched no rows.
+describe('reorder_list_todos MCP tool with bearer token only', () => {
+    bearerTest('saves the new order without a session cookie', async ({ client }) => {
+        const listId = await createListViaTool(client);
+        const first = await createTodoViaTool(client, listId);
+        const second = await createTodoViaTool(client, listId);
+
+        const result = await client.callTool({
+            name: 'reorder_list_todos',
+            arguments: {
+                orderedItems: [
+                    { _id: first, order: 2 },
+                    { _id: second, order: 1 },
+                ],
+            },
+        });
+
+        const { results } = parseToolResult<{ results: { id: number; order: number }[][] }>(result);
+        expect(results.flat().map(({ id, order }) => [String(id), order])).toEqual([
+            [first, 2],
+            [second, 1],
+        ]);
     });
 });

@@ -1,5 +1,5 @@
 import { describe, expect } from 'vitest';
-import { mcpTest } from '../fixtures/mcp';
+import { bearerTest, mcpTest } from '../fixtures/mcp';
 
 const BASE_URL = 'http://localhost:3001';
 
@@ -83,5 +83,21 @@ describe('create_list MCP tool', () => {
         expect(id).toBeTruthy();
 
         await deleteListViaApi(id);
+    });
+});
+
+// Regression (task 12125): OAuth connectors send no session cookie, so the insert ran as an
+// anonymous user and was rejected by row-level security.
+describe('create_list MCP tool with bearer token only', () => {
+    bearerTest('creates a list without a session cookie', async ({ client }) => {
+        const name = `Bearer List ${crypto.randomUUID()}`;
+        const result = await client.callTool({ name: 'create_list', arguments: { name } });
+
+        expect((result as { isError?: boolean }).isError).toBeFalsy();
+        expect(parseListContent(result)).toMatchObject({
+            id: expect.anything(),
+            name,
+            userId: expect.any(String),
+        });
     });
 });

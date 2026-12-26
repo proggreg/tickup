@@ -1,10 +1,10 @@
-import { serverSupabaseClient } from '#supabase/server';
+import { mcpSupabaseClient } from '../../mcp/utils/auth';
 
 export default defineEventHandler(async (event) => {
     try {
         const { listId } = getQuery(event);
         if (listId) {
-            const supabase = await serverSupabaseClient(event);
+            const supabase = await mcpSupabaseClient(event);
             const { data, error } = await supabase
                 .from('Todos')
                 .select('*')

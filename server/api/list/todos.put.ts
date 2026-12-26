@@ -1,9 +1,9 @@
-import { serverSupabaseClient } from '#supabase/server';
+import { mcpSupabaseClient } from '../../mcp/utils/auth';
 
 export default defineEventHandler(async (event) => {
     try {
         const body = await readBody(event);
-        const supabase = await serverSupabaseClient(event);
+        const supabase = await mcpSupabaseClient(event);
 
         // Process each update individually since Supabase doesn't have bulkWrite like MongoDB
         const updatePromises = body.orderedItems.map(async (item) => {
