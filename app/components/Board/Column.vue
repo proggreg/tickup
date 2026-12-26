@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const listsStore = useListsStore();
-const router = useRouter();
+const { selectTodo } = useTodoActions();
 
 const { status, collapsed = false } = defineProps<{ status: Status; collapsed?: boolean }>();
 defineEmits<{ toggleCollapse: [] }>();
@@ -99,17 +99,11 @@ function onComposerKey(e: KeyboardEvent) {
             data-testid="board-column-toggle"
             @click="$emit('toggleCollapse')"
         />
-        <span
-            class="status-pill status-pill--vertical"
-            :style="pillStyle"
-        >
+        <span class="status-pill status-pill--vertical" :style="pillStyle">
             <v-icon size="15">{{ statusIcon(status.name) }}</v-icon>
             {{ status.name }}
         </span>
-        <span
-            class="lane__count"
-            data-testid="board-column-count"
-        >{{ todos.length }}</span>
+        <span class="lane__count" data-testid="board-column-count">{{ todos.length }}</span>
     </section>
 
     <section
@@ -122,17 +116,11 @@ function onComposerKey(e: KeyboardEvent) {
     >
         <!-- Column header -->
         <div class="lane__header">
-            <span
-                class="status-pill"
-                :style="pillStyle"
-            >
+            <span class="status-pill" :style="pillStyle">
                 <v-icon size="15">{{ statusIcon(status.name) }}</v-icon>
                 {{ status.name }}
             </span>
-            <span
-                class="lane__count"
-                data-testid="board-column-count"
-            >{{ todos.length }}</span>
+            <span class="lane__count" data-testid="board-column-count">{{ todos.length }}</span>
             <v-spacer />
             <v-btn
                 icon="mdi-chevron-double-left"
@@ -155,10 +143,7 @@ function onComposerKey(e: KeyboardEvent) {
         <!-- Column body -->
         <div class="lane__body">
             <!-- Composer -->
-            <div
-                v-if="isComposing"
-                class="card card--composer"
-            >
+            <div v-if="isComposing" class="card card--composer">
                 <v-textarea
                     v-model="newTodoName"
                     placeholder="What needs doing?"
@@ -208,13 +193,17 @@ function onComposerKey(e: KeyboardEvent) {
                         :class="{ 'card--closed': todo.status === 'Closed' }"
                         role="link"
                         tabindex="0"
-                        @click="router.push(`/todo/${todo.id}`)"
-                        @keydown.enter="router.push(`/todo/${todo.id}`)"
+                        @click="selectTodo(todo)"
+                        @keydown.enter="selectTodo(todo)"
                     >
                         <button
                             type="button"
                             class="card__status"
-                            :aria-label="todo.status === 'Closed' ? `Reopen ${todo.name}` : `Close ${todo.name}`"
+                            :aria-label="
+                                todo.status === 'Closed'
+                                    ? `Reopen ${todo.name}`
+                                    : `Close ${todo.name}`
+                            "
                             @click.stop="toggleStatus(todo)"
                         >
                             <v-icon size="20">
@@ -230,17 +219,14 @@ function onComposerKey(e: KeyboardEvent) {
                             <!-- Meta row -->
                             <div
                                 v-if="
-                                    findPriority(todo.priorityLev).key !== 'none'
-                                        || findTaskType(todo.type)
-                                        || todo.dueDate
-                                        || todo.subtasks?.length
+                                    findPriority(todo.priorityLev).key !== 'none' ||
+                                    findTaskType(todo.type) ||
+                                    todo.dueDate ||
+                                    todo.subtasks?.length
                                 "
                                 class="d-flex flex-wrap align-center ga-2"
                             >
-                                <TaskTypeIcon
-                                    :type="todo.type"
-                                    size="13"
-                                />
+                                <TaskTypeIcon :type="todo.type" size="13" />
                                 <PriorityIcon
                                     v-if="findPriority(todo.priorityLev).key !== 'none'"
                                     :level="todo.priorityLev"
@@ -252,7 +238,11 @@ function onComposerKey(e: KeyboardEvent) {
                                     :class="isOverdue(todo) ? 'text-error' : 'text-secondary'"
                                 >
                                     <v-icon size="13">
-                                        {{ isOverdue(todo) ? 'mdi-calendar-alert' : 'mdi-calendar-blank-outline' }}
+                                        {{
+                                            isOverdue(todo)
+                                                ? 'mdi-calendar-alert'
+                                                : 'mdi-calendar-blank-outline'
+                                        }}
                                     </v-icon>
                                     {{ formatDue(todo) }}
                                 </span>
@@ -261,7 +251,9 @@ function onComposerKey(e: KeyboardEvent) {
                                     class="d-inline-flex align-center ga-1 text-caption font-weight-medium text-secondary"
                                 >
                                     <v-icon size="13">mdi-checkbox-multiple-blank-outline</v-icon>
-                                    {{ todo.subtasks.filter((s) => s.status === 'Closed').length }}/{{ todo.subtasks.length }}
+                                    {{
+                                        todo.subtasks.filter((s) => s.status === 'Closed').length
+                                    }}/{{ todo.subtasks.length }}
                                 </span>
                             </div>
                         </div>
@@ -277,9 +269,7 @@ function onComposerKey(e: KeyboardEvent) {
                 data-testid="board-create-task"
                 @click="startComposing"
             >
-                <v-icon size="18">
-                    mdi-plus
-                </v-icon>
+                <v-icon size="18"> mdi-plus </v-icon>
                 Create task
             </button>
         </div>

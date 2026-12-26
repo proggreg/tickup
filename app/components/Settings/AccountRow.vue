@@ -18,7 +18,11 @@ const emit = defineEmits<{ click: [] }>();
             <v-icon
                 :icon="icon"
                 :size="16"
-                :style="{ color: danger ? 'rgb(var(--v-theme-error))' : 'rgba(var(--v-theme-on-surface), 0.62)' }"
+                :style="{
+                    color: danger
+                        ? 'rgb(var(--v-theme-error))'
+                        : 'rgba(var(--v-theme-on-surface), 0.62)',
+                }"
             />
         </div>
 
@@ -37,7 +41,11 @@ const emit = defineEmits<{ click: [] }>();
                 v-if="actionIcon"
                 :icon="actionIcon"
                 :size="16"
-                :style="{ color: danger ? 'rgb(var(--v-theme-error))' : 'rgba(var(--v-theme-on-surface), 0.42)' }"
+                :style="{
+                    color: danger
+                        ? 'rgb(var(--v-theme-error))'
+                        : 'rgba(var(--v-theme-on-surface), 0.42)',
+                }"
             />
         </div>
     </div>

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-const { modelValue, testid, itemTestid, showLabel = false } = defineProps<{
+const {
+    modelValue,
+    testid,
+    itemTestid,
+    showLabel = false,
+} = defineProps<{
     modelValue: string | null | undefined;
     testid: string;
     itemTestid: (key: PriorityOption['key']) => string;

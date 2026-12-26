@@ -9,8 +9,7 @@ const collapsed = ref<string[]>([]);
 function load() {
     try {
         collapsed.value = JSON.parse(localStorage.getItem(storageKey.value) ?? '[]');
-    }
-    catch {
+    } catch {
         collapsed.value = [];
     }
 }
@@ -20,17 +19,14 @@ watch(storageKey, load);
 
 function toggle(name: string) {
     collapsed.value = collapsed.value.includes(name)
-        ? collapsed.value.filter(n => n !== name)
+        ? collapsed.value.filter((n) => n !== name)
         : [...collapsed.value, name];
     localStorage.setItem(storageKey.value, JSON.stringify(collapsed.value));
 }
 </script>
 
 <template>
-    <div
-        class="board"
-        data-testid="board"
-    >
+    <div class="board" data-testid="board">
         <BoardColumn
             v-for="status in statusStore.statuses"
             :key="status.name"

@@ -71,7 +71,7 @@ function updateName() {
 }
 
 const currentStatus = computed(
-    () => statuses.find(s => s.name === listsStore.currentTodo.status) ?? statuses[0],
+    () => statuses.find((s) => s.name === listsStore.currentTodo.status) ?? statuses[0],
 );
 
 function setStatus(status: Status) {
@@ -98,10 +98,7 @@ function updateDueDate(newDate: Date) {
 </script>
 
 <template>
-    <div
-        class="todo-detail d-flex flex-column ga-3"
-        :class="{ 'todo-detail--panel': mainWidth }"
-    >
+    <div class="todo-detail d-flex flex-column ga-3" :class="{ 'todo-detail--panel': mainWidth }">
         <!-- Header card: title, properties, description -->
         <section class="detail-card">
             <v-textarea
@@ -136,18 +133,12 @@ function updateDueDate(newDate: Date) {
                                 {{ statusIcon(listsStore.currentTodo.status) }}
                             </v-icon>
                             {{ listsStore.currentTodo.status }}
-                            <v-icon
-                                size="16"
-                                class="status-chip__chevron"
-                            >
+                            <v-icon size="16" class="status-chip__chevron">
                                 mdi-chevron-down
                             </v-icon>
                         </button>
                     </template>
-                    <v-list
-                        density="compact"
-                        min-width="180"
-                    >
+                    <v-list density="compact" min-width="180">
                         <v-list-item
                             v-for="s in statuses"
                             :key="s.name"
@@ -156,11 +147,7 @@ function updateDueDate(newDate: Date) {
                             @click="setStatus(s)"
                         >
                             <template #prepend>
-                                <v-icon
-                                    :color="s.color"
-                                    size="18"
-                                    class="me-n2"
-                                >
+                                <v-icon :color="s.color" size="18" class="me-n2">
                                     {{ statusIcon(s.name) }}
                                 </v-icon>
                             </template>
@@ -168,17 +155,11 @@ function updateDueDate(newDate: Date) {
                     </v-list>
                 </v-menu>
 
-                <div
-                    class="prop-chip"
-                    data-testid="todo-priority-chip"
-                >
+                <div class="prop-chip" data-testid="todo-priority-chip">
                     <TodoPriority show-label />
                 </div>
 
-                <div
-                    class="prop-chip"
-                    data-testid="todo-type-chip"
-                >
+                <div class="prop-chip" data-testid="todo-type-chip">
                     <TodoType />
                 </div>
 
@@ -198,16 +179,10 @@ function updateDueDate(newDate: Date) {
                     />
                 </div>
 
-                <div
-                    v-if="hasGithub"
-                    class="prop-chip prop-chip--icon"
-                >
+                <div v-if="hasGithub" class="prop-chip prop-chip--icon">
                     <GithubButton :todo="listsStore.currentTodo" />
                 </div>
-                <div
-                    v-if="hasVercel"
-                    class="prop-chip prop-chip--icon"
-                >
+                <div v-if="hasVercel" class="prop-chip prop-chip--icon">
                     <VercelButton :todo="listsStore.currentTodo" />
                 </div>
             </div>

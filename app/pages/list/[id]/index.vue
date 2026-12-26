@@ -3,11 +3,15 @@ const listsStore = useListsStore();
 const currentView = ref<View>('list');
 const newTodoName = ref('');
 
+// Until this list has loaded, currentList is empty or still the previous list.
+const listReady = ref(false);
+
 onBeforeMount(async () => {
     await listsStore.getCurrentList();
+    listReady.value = true;
     const defaultView = listsStore.currentList?.defaultView;
-    if (defaultView && (['list', 'table', 'board'] as string[]).includes(defaultView)) {
-        currentView.value = defaultView as View;
+    if (defaultView && views.some((v) => v.key === defaultView)) {
+        currentView.value = defaultView;
     }
 });
 
@@ -61,15 +65,13 @@ const views: { key: View; icon: string; label: string }[] = [
     { key: 'list', icon: 'mdi-format-list-bulleted', label: 'List' },
     { key: 'table', icon: 'mdi-table', label: 'Table' },
     { key: 'board', icon: 'mdi-view-column-outline', label: 'Board' },
+    { key: 'calendar', icon: 'mdi-calendar-month-outline', label: 'Calendar' },
 ];
 </script>
 
 <template>
     <div class="overflow-y-auto fill-height flex-grow-1">
-        <div
-            class="mx-auto px-0 pt-0 pb-8 px-md-6 pt-md-6 pb-md-12"
-            style="width: 100%"
-        >
+        <div class="mx-auto px-0 pt-0 pb-8 px-md-6 pt-md-6 pb-md-12" style="width: 100%">
             <div>
                 <!-- Header: wraps so the view switcher drops below the title on phones -->
                 <div class="list-header d-flex flex-wrap align-center mb-3">
@@ -81,17 +83,11 @@ const views: { key: View; icon: string; label: string }[] = [
                             class="flex-shrink-0"
                             data-testid="list-icon-tile"
                         >
-                            <v-icon
-                                color="on-primary-container"
-                                size="22"
-                            >
+                            <v-icon color="on-primary-container" size="22">
                                 {{ listsStore.currentList?.icon || 'mdi-format-list-bulleted' }}
                             </v-icon>
                         </v-avatar>
-                        <div
-                            class="flex-grow-1"
-                            style="min-width: 0"
-                        >
+                        <div class="flex-grow-1" style="min-width: 0">
                             <v-text-field
                                 v-if="renaming"
                                 v-model="draftName"
@@ -106,27 +102,26 @@ const views: { key: View; icon: string; label: string }[] = [
                                 @keydown.esc="cancelRename"
                                 @blur="commitRename"
                             />
-                            <h1
-                                v-else
-                                class="list-title ma-0"
-                            >
+                            <h1 v-else class="list-title ma-0">
                                 <button
                                     type="button"
                                     class="list-title-btn d-flex align-center ga-2"
                                     title="Rename list"
                                     data-testid="list-title"
+                                    :disabled="!listReady"
                                     @click="startRename"
                                 >
-                                    <span class="list-title-text">{{ listsStore.currentList?.name }}</span>
-                                    <v-icon
-                                        size="16"
-                                        class="list-title-pencil flex-shrink-0"
-                                    >
+                                    <span class="list-title-text">{{
+                                        listsStore.currentList?.name
+                                    }}</span>
+                                    <v-icon size="16" class="list-title-pencil flex-shrink-0">
                                         mdi-pencil-outline
                                     </v-icon>
                                 </button>
                             </h1>
-                            <span class="text-secondary text-body-2 font-weight-medium text-no-wrap">
+                            <span
+                                class="text-secondary text-body-2 font-weight-medium text-no-wrap"
+                            >
                                 {{ openCount }} open
                             </span>
                         </div>
@@ -147,12 +142,15 @@ const views: { key: View; icon: string; label: string }[] = [
                                 :key="v.key"
                                 class="view-btn d-flex align-center justify-center ga-1 px-3"
                                 :class="{ 'view-btn--active': currentView === v.key }"
+                                :aria-label="v.label"
+                                :title="v.label"
                                 @click="currentView = v.key"
                             >
                                 <v-icon size="15">
                                     {{ v.icon }}
                                 </v-icon>
-                                {{ v.label }}
+                                <!-- Four labels don't fit on a phone -->
+                                <span class="d-none d-sm-inline">{{ v.label }}</span>
                             </button>
                         </div>
                     </div>
@@ -163,26 +161,22 @@ const views: { key: View; icon: string; label: string }[] = [
                     class="add-task-bar d-flex align-center px-4 mb-5 ga-3"
                     data-testid="new-todo-input"
                 >
-                    <v-icon
-                        color="primary"
-                        size="18"
-                    >
-                        mdi-plus
-                    </v-icon>
+                    <v-icon color="primary" size="18"> mdi-plus </v-icon>
                     <input
                         v-model="newTodoName"
                         placeholder="Add a task…"
                         class="add-task-input flex-grow-1"
                         @keydown.enter="addTodo"
-                    >
+                    />
                 </div>
             </div>
 
-            <!-- List view with optional side panel -->
-            <template v-if="currentView === 'list'">
+            <!-- List and calendar views with optional side panel -->
+            <template v-if="currentView === 'list' || currentView === 'calendar'">
                 <div class="d-flex ga-4">
                     <div class="flex-grow-1 overflow-hidden">
-                        <ListSimple />
+                        <ListSimple v-if="currentView === 'list'" />
+                        <Calendar v-else :tasks="listsStore.currentList.todos ?? []" />
                     </div>
                     <Transition name="panel">
                         <TodoPanel

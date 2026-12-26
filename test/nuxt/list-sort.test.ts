@@ -12,17 +12,30 @@ const vuetify = createVuetify();
 if (!('visualViewport' in window)) {
     Object.assign(window, {
         visualViewport: Object.assign(new EventTarget(), {
-            width: window.innerWidth, height: window.innerHeight, scale: 1, offsetLeft: 0, offsetTop: 0,
+            width: window.innerWidth,
+            height: window.innerHeight,
+            scale: 1,
+            offsetLeft: 0,
+            offsetTop: 0,
         }),
     });
 }
 
 async function mountSort(defaultSort?: SortValue, plugin = vuetify) {
     const store = useListsStore();
-    store.currentList = { id: 'srt', name: 'S', listType: 'simple', todos: [], defaultSort } as unknown as List;
+    store.currentList = {
+        id: 'srt',
+        name: 'S',
+        listType: 'simple',
+        todos: [],
+        defaultSort,
+    } as unknown as List;
     const byPriority = vi.spyOn(store, 'sortByPriority');
     const byOrder = vi.spyOn(store, 'sortByOrder');
-    const wrapper = await mountSuspended(ListSort, { global: { plugins: [plugin] }, attachTo: document.body });
+    const wrapper = await mountSuspended(ListSort, {
+        global: { plugins: [plugin] },
+        attachTo: document.body,
+    });
     return { wrapper, byPriority, byOrder };
 }
 
@@ -70,8 +83,9 @@ describe('ListSort chip', () => {
         q('list-sort-direction-ascending')!.click();
         await flushPromises();
         expect(byPriority).toHaveBeenLastCalledWith('ascending');
-        expect(wrapper.get('[data-testid="list-sort-chip"]').attributes('aria-label'))
-            .toBe('Sorted by Priority, Low → High');
+        expect(wrapper.get('[data-testid="list-sort-chip"]').attributes('aria-label')).toBe(
+            'Sorted by Priority, Low → High',
+        );
 
         await openMenu(wrapper);
         q('list-sort-reset')!.click();
@@ -95,8 +109,9 @@ describe('ListSort chip', () => {
         const phone = createVuetify();
         try {
             const { wrapper, byPriority } = await mountSort('dueDate', phone);
-            expect(wrapper.get('[data-testid="list-sort-chip"]').attributes('aria-label'))
-                .toBe('Sorted by Due Date, Soonest first');
+            expect(wrapper.get('[data-testid="list-sort-chip"]').attributes('aria-label')).toBe(
+                'Sorted by Due Date, Soonest first',
+            );
             const menus = () => document.querySelectorAll('[data-testid="list-sort-menu"]').length;
             const menusBefore = menus();
             await openMenu(wrapper);
@@ -110,8 +125,7 @@ describe('ListSort chip', () => {
             expect(q('list-sort-direction-ascending')!.getAttribute('role')).toBe('radio');
             expect(q('list-sort-direction-descending')!.getAttribute('aria-checked')).toBe('true');
             wrapper.unmount();
-        }
-        finally {
+        } finally {
             window.innerWidth = width;
         }
     });

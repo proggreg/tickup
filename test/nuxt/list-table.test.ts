@@ -29,7 +29,10 @@ describe('ListTable', () => {
         const open = group(wrapper, 'Open');
         expect(open.get('.status-pill').text()).toContain('Open');
         expect(open.get('[data-testid="table-group-count"]').text()).toBe('2');
-        expect(open.findAll('[data-testid="todo-title"]').map(t => t.text())).toEqual(['Alpha', 'Beta']);
+        expect(open.findAll('[data-testid="todo-title"]').map((t) => t.text())).toEqual([
+            'Alpha',
+            'Beta',
+        ]);
         expect(group(wrapper, 'In Progress').findAll('[data-testid="todo-title"]')).toHaveLength(1);
     });
 
@@ -47,7 +50,11 @@ describe('ListTable', () => {
             (group(wrapper, status).get('table').element as HTMLElement).style.display === 'none';
         expect(hidden('Closed')).toBe(true);
         expect(hidden('Open')).toBe(false);
-        expect(group(wrapper, 'Closed').get('[data-testid="table-group-toggle"]').attributes('aria-expanded')).toBe('false');
+        expect(
+            group(wrapper, 'Closed')
+                .get('[data-testid="table-group-toggle"]')
+                .attributes('aria-expanded'),
+        ).toBe('false');
 
         await group(wrapper, 'Closed').get('[data-testid="table-group-toggle"]').trigger('click');
         expect(hidden('Closed')).toBe(false);
@@ -63,7 +70,10 @@ describe('ListTable', () => {
             { id: '2', name: 'apple', status: 'Open' },
             { id: '3', name: 'cherry', status: 'Open' },
         ]);
-        const names = () => group(wrapper, 'Open').findAll('[data-testid="todo-title"]').map(t => t.text());
+        const names = () =>
+            group(wrapper, 'Open')
+                .findAll('[data-testid="todo-title"]')
+                .map((t) => t.text());
         const nameHeader = () => group(wrapper, 'Open').findAll('th')[1]!;
 
         await nameHeader().get('button').trigger('click');
@@ -83,7 +93,9 @@ describe('ListTable', () => {
         const add = group(wrapper, 'In Progress').get('[data-testid="table-add-task"]');
         expect(add.attributes('aria-label')).toBe('Add task to In Progress');
         await add.trigger('click');
-        expect(group(wrapper, 'In Progress').find('[data-testid="table-new-todo-input"]').exists()).toBe(true);
+        expect(
+            group(wrapper, 'In Progress').find('[data-testid="table-new-todo-input"]').exists(),
+        ).toBe(true);
     });
 
     it('shows the task type icon next to typed task names', async () => {

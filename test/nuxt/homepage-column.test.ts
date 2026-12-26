@@ -20,7 +20,9 @@ describe('HomePageColumn', () => {
     });
 
     it('shows the count pill only when there is something to count', async () => {
-        expect((await mount({ count: 0 })).find('[data-testid="column-count"]').exists()).toBe(false);
+        expect((await mount({ count: 0 })).find('[data-testid="column-count"]').exists()).toBe(
+            false,
+        );
         expect((await mount({ count: 4 })).get('[data-testid="column-count"]').text()).toBe('4');
     });
 

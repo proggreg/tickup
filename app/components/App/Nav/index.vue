@@ -30,6 +30,11 @@ async function signOut() {
         <v-list nav class="flex-shrink-0">
             <v-list-item prepend-icon="mdi-view-dashboard-outline" title="My Work" to="/" />
             <v-list-item
+                prepend-icon="mdi-calendar-month-outline"
+                title="Calendar"
+                to="/calendar"
+            />
+            <v-list-item
                 prepend-icon="mdi-magnify"
                 title="Search"
                 @click="searchRef && (searchRef.open = true)"

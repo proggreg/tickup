@@ -10,6 +10,7 @@ const props = defineProps<{
 const emit = defineEmits<{ toggle: []; sort: [key: SortKey] }>();
 
 const listsStore = useListsStore();
+const { selectTodo } = useTodoActions();
 const settingsStore = useSettingsStore();
 const { mdAndUp } = useDisplay();
 const { isTodoClosed } = useTodoStatus();
@@ -56,11 +57,6 @@ function setStatus(todo: Task, status: string) {
     listsStore.updateTodo(todo);
 }
 
-function open(todo: Task) {
-    listsStore.setCurrentTodo(todo);
-    navigateTo(`/todo/${todo.id}`);
-}
-
 // Inline "Add Task"
 const composing = ref(false);
 const newName = ref('');
@@ -105,60 +101,32 @@ async function createTodo() {
                 </v-icon>
                 {{ status.name }}
             </button>
-            <span
-                class="group__count"
-                data-testid="table-group-count"
-            >{{ todos.length }}</span>
+            <span class="group__count" data-testid="table-group-count">{{ todos.length }}</span>
         </div>
 
-        <table
-            v-show="!collapsed"
-            :id="`${groupId}-table`"
-            class="group__table"
-        >
+        <table v-show="!collapsed" :id="`${groupId}-table`" class="group__table">
             <thead>
                 <tr>
                     <th class="col-status">
                         <span class="sr-only">Status</span>
                     </th>
                     <th :aria-sort="ariaSort('name')">
-                        <button
-                            type="button"
-                            class="th-sort"
-                            @click="emit('sort', 'name')"
-                        >
+                        <button type="button" class="th-sort" @click="emit('sort', 'name')">
                             Name
-                            <v-icon
-                                v-if="sortIcon('name')"
-                                size="14"
-                            >
+                            <v-icon v-if="sortIcon('name')" size="14">
                                 {{ sortIcon('name') }}
                             </v-icon>
                         </button>
                     </th>
-                    <th
-                        v-if="mdAndUp"
-                        class="col-due"
-                        :aria-sort="ariaSort('dueDate')"
-                    >
-                        <button
-                            type="button"
-                            class="th-sort"
-                            @click="emit('sort', 'dueDate')"
-                        >
+                    <th v-if="mdAndUp" class="col-due" :aria-sort="ariaSort('dueDate')">
+                        <button type="button" class="th-sort" @click="emit('sort', 'dueDate')">
                             Due
-                            <v-icon
-                                v-if="sortIcon('dueDate')"
-                                size="14"
-                            >
+                            <v-icon v-if="sortIcon('dueDate')" size="14">
                                 {{ sortIcon('dueDate') }}
                             </v-icon>
                         </button>
                     </th>
-                    <th
-                        v-if="mdAndUp"
-                        class="col-actions"
-                    >
+                    <th v-if="mdAndUp" class="col-actions">
                         <span class="sr-only">Actions</span>
                     </th>
                 </tr>
@@ -169,8 +137,8 @@ async function createTodo() {
                     :key="todo.id"
                     class="row"
                     tabindex="0"
-                    @click="open(todo)"
-                    @keydown.enter.self="open(todo)"
+                    @click="selectTodo(todo)"
+                    @keydown.enter.self="selectTodo(todo)"
                 >
                     <td class="col-status">
                         <v-menu>
@@ -189,10 +157,7 @@ async function createTodo() {
                                     </v-icon>
                                 </button>
                             </template>
-                            <v-list
-                                min-width="200"
-                                density="compact"
-                            >
+                            <v-list min-width="200" density="compact">
                                 <v-list-item
                                     v-for="s in settingsStore.statuses"
                                     :key="s.name"
@@ -200,11 +165,7 @@ async function createTodo() {
                                     @click="setStatus(todo, s.name)"
                                 >
                                     <template #prepend>
-                                        <v-icon
-                                            size="18"
-                                            :style="{ color: s.color }"
-                                            class="mr-2"
-                                        >
+                                        <v-icon size="18" :style="{ color: s.color }" class="mr-2">
                                             {{ statusIcon(s.name) }}
                                         </v-icon>
                                     </template>
@@ -215,10 +176,7 @@ async function createTodo() {
                     </td>
                     <td>
                         <div class="d-flex align-center ga-2 min-w-0">
-                            <span
-                                class="row__name"
-                                data-testid="todo-title"
-                            >{{ todo.name }}</span>
+                            <span class="row__name" data-testid="todo-title">{{ todo.name }}</span>
                             <TaskTypeIcon :type="todo.type" />
                             <PriorityIcon :level="todo.priorityLev" />
                         </div>
@@ -230,10 +188,7 @@ async function createTodo() {
                     >
                         {{ formatDue(todo) }}
                     </td>
-                    <td
-                        v-if="mdAndUp"
-                        class="col-actions"
-                    >
+                    <td v-if="mdAndUp" class="col-actions">
                         <div class="d-flex align-center justify-end">
                             <v-checkbox
                                 v-model="todo.selected"
@@ -242,10 +197,7 @@ async function createTodo() {
                                 :aria-label="`Select ${todo.name}`"
                                 @click.stop
                             />
-                            <AppDeleteButton
-                                :todo="todo"
-                                @click.stop
-                            />
+                            <AppDeleteButton :todo="todo" @click.stop />
                         </div>
                     </td>
                 </tr>
@@ -266,7 +218,10 @@ async function createTodo() {
                             data-testid="table-new-todo-input"
                             @blur="createTodo"
                             @keyup.enter="($event.target as HTMLInputElement).blur()"
-                            @keyup.esc="newName = ''; composing = false"
+                            @keyup.esc="
+                                newName = '';
+                                composing = false;
+                            "
                         />
                         <button
                             v-else
@@ -276,9 +231,7 @@ async function createTodo() {
                             data-testid="table-add-task"
                             @click="composing = true"
                         >
-                            <v-icon size="18">
-                                mdi-plus
-                            </v-icon>
+                            <v-icon size="18"> mdi-plus </v-icon>
                             Add Task
                         </button>
                     </td>

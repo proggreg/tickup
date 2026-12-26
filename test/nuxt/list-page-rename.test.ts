@@ -31,6 +31,27 @@ describe('list page title', () => {
         expect(title.element.closest('h1')).not.toBeNull();
     });
 
+    // Regression: renaming before the list had loaded saved to /api/list/undefined
+    // and replaced the page with an error.
+    it('cannot be renamed until the list has loaded', async () => {
+        const store = useListsStore();
+        let finishLoading = () => {};
+        vi.spyOn(store, 'getCurrentList').mockReturnValue(
+            new Promise<void>((resolve) => {
+                finishLoading = resolve;
+            }) as never,
+        );
+        const wrapper = await mountSuspended(ListPage, { global: { plugins: [vuetify] } });
+
+        await wrapper.get('[data-testid="list-title"]').trigger('click');
+        expect(wrapper.find('[data-testid="list-title-input"]').exists()).toBe(false);
+
+        finishLoading();
+        await flushPromises();
+        await wrapper.get('[data-testid="list-title"]').trigger('click');
+        expect(wrapper.find('[data-testid="list-title-input"]').exists()).toBe(true);
+    });
+
     it('renames the list on Enter/blur and updates the nav entry', async () => {
         const { wrapper, store, updateList } = await mountPage();
         await wrapper.get('[data-testid="list-title"]').trigger('click');

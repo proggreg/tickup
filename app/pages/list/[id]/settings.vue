@@ -19,6 +19,7 @@ const ICONS = [
 const VIEWS: { value: View; title: string; icon: string }[] = [
     { value: 'list', title: 'List', icon: 'mdi-format-list-bulleted' },
     { value: 'board', title: 'Board', icon: 'mdi-view-column-outline' },
+    { value: 'calendar', title: 'Calendar', icon: 'mdi-calendar-month-outline' },
 ];
 
 const route = useRoute();

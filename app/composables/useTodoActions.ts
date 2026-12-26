@@ -4,10 +4,33 @@
  */
 export const useTodoActions = () => {
     const listsStore = useListsStore();
+    const { mobile } = useDisplay();
+    const router = useRouter();
 
-    const selectTodo = (todo: Task) => {
+    /** Opens a task on its own page, once it has an id if it was only just added. */
+    const selectTodo = async (todo: Task) => {
         listsStore.setCurrentTodo(todo);
-        navigateTo(`/todo/${todo.id}`);
+        if (!todo.id) {
+            const from = router.currentRoute.value;
+            try {
+                await listsStore.waitForTodoId(todo);
+            } catch {
+                return; // It wasn't saved, so there is no page to open.
+            }
+            // Don't pull the user back if they went somewhere else meanwhile.
+            if (router.currentRoute.value !== from) return;
+        }
+        router.push(`/todo/${todo.id}`);
+    };
+
+    /** Opens a task beside the list: in the side panel, or on its own page on mobile. */
+    const openTodo = (todo: Task) => {
+        if (mobile.value) {
+            selectTodo(todo);
+        } else {
+            listsStore.setCurrentTodo(todo);
+            listsStore.panelOpen = true;
+        }
     };
 
     const setTodoStatus = async (todo: Task, status: 'Open' | 'Closed', delay = 0) => {
@@ -37,6 +60,7 @@ export const useTodoActions = () => {
 
     return {
         selectTodo,
+        openTodo,
         setClosed,
         setOpen,
         setTodoStatus,

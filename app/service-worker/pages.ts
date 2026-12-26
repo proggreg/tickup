@@ -3,10 +3,13 @@ import { NetworkFirst } from 'workbox-strategies';
 /** Cache for app page HTML: an offline fallback only. */
 export const PAGES_CACHE = 'pages';
 
-/** App pages served through the service worker: home, lists and todos. */
+/** App pages served through the service worker: home, lists, todos and the calendar. */
 export function isAppPage(url: URL): boolean {
     return (
-        url.pathname === '/' || url.pathname.startsWith('/list') || url.pathname.startsWith('/todo')
+        url.pathname === '/' ||
+        url.pathname.startsWith('/list') ||
+        url.pathname.startsWith('/todo') ||
+        url.pathname === '/calendar'
     );
 }
 

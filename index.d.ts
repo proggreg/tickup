@@ -1,7 +1,8 @@
 export { Task, Status, List };
 
 declare global {
-    type View = 'list' | 'table' | 'board';
+    type View = 'list' | 'table' | 'board' | 'calendar';
+    type CalendarRange = 'month' | 'week' | 'day';
     type ListType = 'simple' | 'table' | '';
 
     interface Task {
@@ -79,6 +80,9 @@ declare global {
         todaysTodos: Task[];
         overdueTodos: Task[];
         recentTodos: Task[];
+        /** Tasks due in calendarRange, from every list. */
+        calendarTodos: Task[];
+        calendarRange: { start: string; end: string } | null;
         view: View;
         newTodo: Task;
         panelOpen: boolean;

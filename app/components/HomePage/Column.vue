@@ -21,11 +21,7 @@ const accent = computed(() =>
 </script>
 
 <template>
-    <section
-        class="col-card"
-        :style="{ '--col-accent': accent }"
-        :aria-label="title"
-    >
+    <section class="col-card" :style="{ '--col-accent': accent }" :aria-label="title">
         <div class="col-header">
             <div class="icon-tile-sm">
                 <v-icon :size="16">
@@ -35,11 +31,7 @@ const accent = computed(() =>
             <h2 class="col-title">
                 {{ title }}
             </h2>
-            <span
-                v-if="count"
-                class="count-pill"
-                data-testid="column-count"
-            >
+            <span v-if="count" class="count-pill" data-testid="column-count">
                 {{ count }}
             </span>
         </div>

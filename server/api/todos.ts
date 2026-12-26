@@ -1,10 +1,27 @@
 import { serverSupabaseClient } from '#supabase/server';
 import { objectToCamel } from 'ts-case-convert';
-import { resolveDayRange } from '~~/server/utils/dayRange';
+import { parseRange, resolveDayRange } from '~~/server/utils/dayRange';
+import { getTodosDueBetween } from '~~/server/utils/todosByDueDate';
 
 export default defineEventHandler(async (event) => {
+    const query = getQuery(event);
+
+    // Outside the try below, which turns errors into an empty list: a calendar
+    // that failed to load must not look like one with no tasks.
+    if (query.range) {
+        const range = parseRange(query);
+        if (!range) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'start and end must be valid dates, with start before end',
+            });
+        }
+        const supabase = await serverSupabaseClient(event);
+        const todos = await getTodosDueBetween(supabase, range);
+        return todos.map((todo) => objectToCamel(todo));
+    }
+
     try {
-        const query = getQuery(event);
         const supabase = await serverSupabaseClient(event);
 
         if (query.today) {

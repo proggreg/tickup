@@ -7,12 +7,12 @@ const { isTodoClosed } = useTodoStatus();
 // has that isn't in the settings (so no todo is ever hidden).
 const groups = computed(() => {
     const todos = listsStore.currentList?.todos ?? [];
-    const names = settingsStore.statuses.map(s => s.name);
+    const names = settingsStore.statuses.map((s) => s.name);
     for (const todo of todos) {
         if (todo.status && !names.includes(todo.status)) names.push(todo.status);
     }
-    return names.map(name => ({
-        status: settingsStore.statuses.find(s => s.name === name) ?? { name, color: '#717c82' },
+    return names.map((name) => ({
+        status: settingsStore.statuses.find((s) => s.name === name) ?? { name, color: '#717c82' },
         todos: todos.filter((t: Task) => t.status === name),
     }));
 });
@@ -48,9 +48,8 @@ function load() {
         const stored = localStorage.getItem(storageKey.value);
         collapsed.value = stored
             ? JSON.parse(stored)
-            : settingsStore.statuses.filter(s => isTodoClosed(s.name)).map(s => s.name);
-    }
-    catch {
+            : settingsStore.statuses.filter((s) => isTodoClosed(s.name)).map((s) => s.name);
+    } catch {
         collapsed.value = [];
     }
 }
@@ -60,17 +59,14 @@ watch(storageKey, load);
 
 function toggleGroup(name: string) {
     collapsed.value = collapsed.value.includes(name)
-        ? collapsed.value.filter(n => n !== name)
+        ? collapsed.value.filter((n) => n !== name)
         : [...collapsed.value, name];
     localStorage.setItem(storageKey.value, JSON.stringify(collapsed.value));
 }
 </script>
 
 <template>
-    <div
-        class="status-table"
-        data-testid="status-table"
-    >
+    <div class="status-table" data-testid="status-table">
         <ListTableGroup
             v-for="group in groups"
             :key="group.status.name"

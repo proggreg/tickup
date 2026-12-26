@@ -183,7 +183,10 @@ onUnmounted(() => {
         <div v-if="confirmId && confirmList" class="nav-confirm-backdrop" @click="confirmId = null">
             <div class="nav-confirm-dialog" @click.stop>
                 <div class="nav-confirm-icon">
-                    <i class="mdi mdi-trash-can-outline" style="font-size: 22px; color: rgb(var(--v-theme-error))" />
+                    <i
+                        class="mdi mdi-trash-can-outline"
+                        style="font-size: 22px; color: rgb(var(--v-theme-error))"
+                    />
                 </div>
                 <div class="nav-confirm-title">Delete list</div>
                 <div class="nav-confirm-body">

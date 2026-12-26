@@ -69,7 +69,10 @@ onUnmounted(() => document.removeEventListener('keydown', handleEsc));
         <div v-if="confirmOpen" class="lm-backdrop" @click="confirmOpen = false">
             <div class="lm-dialog" @click.stop>
                 <div class="lm-dialog__icon">
-                    <i class="mdi mdi-trash-can-outline" style="font-size: 22px; color: rgb(var(--v-theme-error))" />
+                    <i
+                        class="mdi mdi-trash-can-outline"
+                        style="font-size: 22px; color: rgb(var(--v-theme-error))"
+                    />
                 </div>
                 <div class="lm-dialog__title">Delete list</div>
                 <div class="lm-dialog__body">
