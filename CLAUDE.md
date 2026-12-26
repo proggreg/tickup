@@ -75,6 +75,15 @@ To find in-progress MCP work: use `search_todos` via the tickup MCP (`mcp__ticku
 
 **Known field gotcha**: the `Todos` DB column for a todo's description is `desc`, not `description`. `objectToSnake` does not rename this. Any MCP tool that accepts a `description` input must manually remap it to `desc` before the Supabase call. The `update-todo` tool has this fix; watch for the same issue in future tools.
 
+### MCP access from Claude Code cloud sessions
+
+Cloud sessions can't complete the MCP OAuth sign-in, so `.mcp.json` has a second entry, `tickup-cloud`, that authenticates with a personal access token instead:
+
+1. Create a token in the app under **Settings → Access tokens** (it is shown once).
+2. In the Claude Code cloud environment, set the env var `TICKUP_MCP_TOKEN` to that token and allow `tickup.gregfield.dev` in network access.
+
+The server swaps the token for a short-lived Supabase session for its owner (`server/utils/mcpTokens.ts`), so tools and RLS behave exactly as with OAuth. Locally, `tickup-cloud` fails to connect unless `TICKUP_MCP_TOKEN` is set; use the `tickup` entry (OAuth) instead. Keep the two entries separate: a static `Authorization` header disables the OAuth flow.
+
 ### E2e test conventions
 
 - Tests import `test` and `expect` from `e2e/fixtures/index.ts` (not from `@playwright/test` directly) to get the `listAPI` fixture.

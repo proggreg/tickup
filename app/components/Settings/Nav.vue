@@ -9,6 +9,7 @@ const emit = defineEmits<{ navigate: [section: string] }>();
 const navItems = [
     { id: 'workflow', icon: 'mdi-circle-slice-4', label: 'Workflow' },
     { id: 'integrations', icon: 'mdi-puzzle-outline', label: 'Integrations' },
+    { id: 'tokens', icon: 'mdi-key-outline', label: 'Access tokens' },
     { id: 'account', icon: 'mdi-account-outline', label: 'Account' },
 ];
 </script>
