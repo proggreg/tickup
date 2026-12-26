@@ -86,6 +86,31 @@ describe('get_todos MCP tool', () => {
         },
     );
 
+    mcpTest(
+        'due_from and due_to return todos due in that range, end excluded',
+        async ({ client, createTodo }) => {
+            const id = crypto.randomUUID();
+            await createTodo({ name: `start-${id}`, dueDate: '2031-03-01T00:00:00.000Z' });
+            await createTodo({ name: `end-${id}`, dueDate: '2031-03-02T00:00:00.000Z' });
+
+            const result = await client.callTool({
+                name: 'get_todos',
+                arguments: { due_from: '2031-03-01', due_to: '2031-03-02' },
+            });
+
+            expect(parseTodos(result).map((t) => t.name)).toEqual([`start-${id}`]);
+        },
+    );
+
+    mcpTest('reports an error when only one end of the range is given', async ({ client }) => {
+        const result = await client.callTool({
+            name: 'get_todos',
+            arguments: { due_from: '2031-03-01' },
+        });
+
+        expect(result.isError).toBe(true);
+    });
+
     mcpTest('returns error content for invalid argument type', async ({ client }) => {
         const result = await client.callTool({
             name: 'get_todos',

@@ -1,17 +1,8 @@
 <script setup lang="ts">
 const listsStore = useListsStore();
 const settingsStore = useSettingsStore();
-const { mobile } = useDisplay();
+const { openTodo } = useTodoActions();
 const props = defineProps<{ task: Task }>();
-
-function selectTodo(task: Task) {
-    listsStore.setCurrentTodo(task);
-    if (mobile.value) {
-        navigateTo(`/todo/${task.id}`);
-    } else {
-        listsStore.panelOpen = true;
-    }
-}
 
 function toggleTodo(task: Task) {
     task.status = task.status === 'Closed' ? 'Open' : 'Closed';
@@ -46,19 +37,22 @@ function relativeDue(dueDate: string, done: boolean): { text: string; overdue: b
         :class="{
             'task-row--selected': listsStore.currentTodo?.id === task.id && listsStore.panelOpen,
         }"
-        @click="selectTodo(task)"
+        @click="openTodo(task)"
     >
         <button
             class="task-check d-flex align-center justify-center flex-shrink-0"
             :style="{ border: `2px solid ${statusColor(task.status)}` }"
+            :aria-label="task.status === 'Closed' ? `Reopen ${task.name}` : `Close ${task.name}`"
             @click.stop="toggleTodo(task)"
         />
-        <span
-            class="flex-grow-1 text-truncate text-body-2 font-weight-medium task-name"
+        <!-- A button so the task can be opened by keyboard; its click bubbles to the row. -->
+        <button
+            type="button"
+            class="flex-grow-1 text-start text-truncate text-body-2 font-weight-medium task-name"
             data-testid="todo-title"
         >
             {{ task.name }}
-        </span>
+        </button>
         <div class="d-flex align-center ga-1">
             <TaskTypeIcon :type="task.type" style="margin-top: -2px" />
             <PriorityIcon :level="task.priorityLev" style="margin-top: -2px" />

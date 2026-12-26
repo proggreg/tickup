@@ -2,7 +2,7 @@
 title: Global Types
 type: type
 file: index.d.ts
-updated: 2026-07-26
+updated: 2026-12-26
 ---
 
 # Global Types
@@ -76,9 +76,13 @@ interface Status {
 
 Pinia store state shape — see [[stores/lists.md]].
 
-## `ViewType`
+## `View`
 
-`'list' | 'board'`
+`'list' | 'table' | 'board' | 'calendar'`
+
+## `CalendarRange`
+
+`'month' | 'week' | 'day'` — how much the calendar shows at once
 
 ## `ListType`
 
