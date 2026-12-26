@@ -5,6 +5,8 @@ import { createClient } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
 
 interface MCPTestContext {
+    /** Set to false to authenticate like OAuth connectors do: bearer token only, no cookie. */
+    sendSessionCookie: boolean;
     client: Client;
     userId: string;
     createTodo: (data: Record<string, unknown>) => Promise<Record<string, unknown>>;
@@ -25,7 +27,9 @@ function buildSupabaseCookieHeader(supabaseUrl: string, session: Session): strin
 }
 
 export const mcpTest = test.extend<MCPTestContext>({
-    async client({}, use) {
+    sendSessionCookie: true,
+
+    async client({ sendSessionCookie }, use) {
         // Load config from environment
         const supabaseUrl = process.env.SUPABASE_URL;
         const supabaseKey = process.env.SUPABASE_KEY;
@@ -76,14 +80,14 @@ export const mcpTest = test.extend<MCPTestContext>({
 
         // Override globalThis.fetch to add Authorization header and Supabase session cookie.
         // The cookie is needed because callApi() forwards cookies to internal Nuxt API routes,
-        // which use serverSupabaseClient() (cookie-based auth).
+        // some of which still use serverSupabaseClient() (cookie-based auth).
         // Must restore in finally — if client.connect throws, the override would leak into
         // subsequent tests and corrupt their admin API calls with a user-scoped token.
         const originalFetch = globalThis.fetch;
         globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
             const headers = new Headers(init?.headers || {});
             headers.set('Authorization', `Bearer ${authToken}`);
-            headers.set('Cookie', sessionCookie);
+            if (sendSessionCookie) headers.set('Cookie', sessionCookie);
             return originalFetch(input, { ...init, headers });
         }) as typeof globalThis.fetch;
 

@@ -1,8 +1,8 @@
-import { serverSupabaseClient } from '#supabase/server';
+import { mcpSupabaseClient } from '../../mcp/utils/auth';
 
 export default defineEventHandler(async (event) => {
     const body = await readBody<List>(event);
-    const supabase = await serverSupabaseClient(event);
+    const supabase = await mcpSupabaseClient(event);
     try {
         const listData: any = {
             name: body.name,
