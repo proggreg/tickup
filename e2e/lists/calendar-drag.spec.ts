@@ -81,6 +81,37 @@ test.describe('Dragging a task on the calendar', () => {
         expect(todo.name).toBe(name);
     });
 
+    test('a task with a start date shows on each day, and moves as a whole', async ({ page }) => {
+        const updated = await page.request.put(`/api/todo/${todoId}`, {
+            data: { startDate: dayInMonth(13) },
+        });
+        expect(updated.ok()).toBeTruthy();
+        const shownOn = async (days: number[]) => {
+            for (let day = 11; day <= 18; day++) {
+                await expect(cell(page, day).getByText(name)).toHaveCount(
+                    days.includes(day) ? 1 : 0,
+                );
+            }
+        };
+        // The list's own calendar, so tasks left by other tests can't fill up a day.
+        await openListCalendar(page);
+        await expect(cell(page, 15).getByText(name)).toBeVisible();
+        await shownOn([13, 14, 15]);
+
+        // Dropped on a day it is already on.
+        await drag(page, cell(page, 13).getByText(name), cell(page, 14));
+        await expect(cell(page, 16).getByText(name)).toBeVisible();
+        await shownOn([14, 15, 16]);
+        await page.waitForLoadState('networkidle');
+        await openListCalendar(page);
+        await expect(cell(page, 16).getByText(name)).toBeVisible();
+        await shownOn([14, 15, 16]);
+
+        const todo = await (await page.request.get(`/api/todo/${todoId}`)).json();
+        expect(new Date(todo.startDate)).toEqual(dayInMonth(14));
+        expect(new Date(todo.dueDate)).toEqual(dayInMonth(16, 9));
+    });
+
     test('works between days in Week', async ({ page }) => {
         const day = (n: number) =>
             page.locator(

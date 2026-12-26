@@ -3,10 +3,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 const PAGE_SIZE = 1000;
 
 /**
- * Every todo due from `start` up to, but not including, `end`, subtasks included.
+ * Every todo with a day from `start` up to, but not including, `end`, subtasks included.
+ * A todo runs from its start date to its due date, or is only on its due date without one.
  * Pass a user-scoped client: row-level security limits it to that user's todos.
  */
-export async function getTodosDueBetween(
+export async function getTodosBetween(
     supabase: SupabaseClient,
     { start, end }: { start: string; end: string },
 ) {
@@ -18,7 +19,7 @@ export async function getTodosDueBetween(
             .from('Todos')
             .select('*')
             .gte('due_date', start)
-            .lt('due_date', end)
+            .or(`due_date.lt."${end}",start_date.lt."${end}"`)
             .order('due_date')
             .order('id')
             .range(from, from + PAGE_SIZE - 1);

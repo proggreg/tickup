@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { getTodosDueBetween } from '../../../server/utils/todosByDueDate';
+import { getTodosBetween } from '../../../server/utils/todosByDueDate';
 
 type Page = { data: unknown[] | null; error: unknown };
 
@@ -8,7 +8,7 @@ type Page = { data: unknown[] | null; error: unknown };
 function clientWith(pages: Page[]) {
     const range = vi.fn(async () => pages.shift()!);
     const builder: Record<string, unknown> = { range };
-    for (const method of ['from', 'select', 'gte', 'lt', 'order']) {
+    for (const method of ['from', 'select', 'gte', 'or', 'order']) {
         builder[method] = () => builder;
     }
     return { client: builder as unknown as SupabaseClient, range };
@@ -17,7 +17,7 @@ function clientWith(pages: Page[]) {
 const rows = (count: number) => Array.from({ length: count }, (_, id) => ({ id }));
 const bounds = { start: '2031-01-01T00:00:00.000Z', end: '2031-02-01T00:00:00.000Z' };
 
-describe('getTodosDueBetween', () => {
+describe('getTodosBetween', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
@@ -29,7 +29,7 @@ describe('getTodosDueBetween', () => {
             { data: rows(1), error: null },
         ]);
 
-        expect(await getTodosDueBetween(client, bounds)).toHaveLength(1001);
+        expect(await getTodosBetween(client, bounds)).toHaveLength(1001);
         expect(range.mock.calls).toEqual([
             [0, 999],
             [1000, 1999],
@@ -44,6 +44,6 @@ describe('getTodosDueBetween', () => {
             { data: null, error: { message: 'timeout' } },
         ]);
 
-        await expect(getTodosDueBetween(client, bounds)).rejects.toThrow('Failed to load todos');
+        await expect(getTodosBetween(client, bounds)).rejects.toThrow('Failed to load todos');
     });
 });

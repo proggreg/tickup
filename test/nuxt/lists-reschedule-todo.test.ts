@@ -51,6 +51,38 @@ describe('lists store - rescheduleTodo', () => {
         expect(store.calendarTodos[1]!.dueDate).toBe(original);
     });
 
+    it('moves the start date by as many days, and puts both back when saving fails', async () => {
+        const fetchMock = vi.fn(async () => ({ id: '7' }));
+        vi.stubGlobal('$fetch', fetchMock);
+        const store = useListsStore();
+        const startDate = new Date(2031, 4, 12).toISOString();
+        const span = { ...task(), startDate };
+        store.calendarTodos = [span];
+        store.currentTodo = { ...span };
+
+        // Picked up on the 13th, a day after it starts, and dropped on the 15th.
+        await store.rescheduleTodo(
+            store.calendarTodos[0]!,
+            new Date(2031, 4, 15),
+            new Date(2031, 4, 13),
+        );
+
+        const movedDates = {
+            startDate: new Date(2031, 4, 14).toISOString(),
+            dueDate: new Date(2031, 4, 16, 9, 30).toISOString(),
+        };
+        expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/api/todo/7', {
+            method: 'PUT',
+            body: { id: '7', ...movedDates },
+        });
+        expect(store.currentTodo).toMatchObject(movedDates);
+
+        fetchMock.mockRejectedValue(new Error('offline'));
+        await expect(store.rescheduleTodo(store.calendarTodos[0]!, day)).rejects.toThrow('offline');
+        expect(store.calendarTodos[0]).toMatchObject(movedDates);
+        expect(store.currentTodo).toMatchObject(movedDates);
+    });
+
     it('puts every copy back and throws when saving fails', async () => {
         vi.stubGlobal(
             '$fetch',
