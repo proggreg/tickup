@@ -4,10 +4,22 @@
  */
 export const useTodoActions = () => {
     const listsStore = useListsStore();
+    const { mobile } = useDisplay();
 
     const selectTodo = (todo: Task) => {
         listsStore.setCurrentTodo(todo);
         navigateTo(`/todo/${todo.id}`);
+    };
+
+    /** Opens a task beside the list: in the side panel, or on its own page on mobile. */
+    const openTodo = (todo: Task) => {
+        if (mobile.value) {
+            selectTodo(todo);
+        }
+        else {
+            listsStore.setCurrentTodo(todo);
+            listsStore.panelOpen = true;
+        }
     };
 
     const setTodoStatus = async (todo: Task, status: 'Open' | 'Closed', delay = 0) => {
@@ -37,6 +49,7 @@ export const useTodoActions = () => {
 
     return {
         selectTodo,
+        openTodo,
         setClosed,
         setOpen,
         setTodoStatus,

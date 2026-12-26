@@ -3,7 +3,7 @@ import { test, expect } from '../fixtures/index';
 import { deleteLists } from '../helpers/teardown';
 
 // Regression: the sort chip only shows in List view and its label changes
-// width, which pushed the List/Table/Board switcher around (most on phones).
+// width, which pushed the List/Table/Board/Calendar switcher around (most on phones).
 test.describe('List page view switcher', () => {
     test.beforeEach(async () => {
         await deleteLists();
@@ -15,6 +15,9 @@ test.describe('List page view switcher', () => {
 
         const switcher = page.getByTestId('view-switcher');
         await expect(page.getByTestId('list-sort-chip')).toBeVisible();
+        // The header grows when the name and web fonts load, so measure after both.
+        await expect(page.getByTestId('list-title')).toContainText(list.name);
+        await page.evaluate(() => document.fonts.ready);
         const box = async () => {
             const b = await switcher.boundingBox();
             return { x: Math.round(b!.x), y: Math.round(b!.y) };
@@ -26,6 +29,10 @@ test.describe('List page view switcher', () => {
         expect(await box()).toEqual(start);
 
         await switcher.getByRole('button', { name: 'Table' }).click();
+        expect(await box()).toEqual(start);
+
+        await switcher.getByRole('button', { name: 'Calendar' }).click();
+        await expect(page.getByTestId('calendar')).toBeVisible();
         expect(await box()).toEqual(start);
 
         await switcher.getByRole('button', { name: 'List' }).click();
