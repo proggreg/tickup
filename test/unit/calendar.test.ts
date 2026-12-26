@@ -1,0 +1,141 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+    daysRange,
+    groupTasksByDay,
+    localDayKey,
+    monthGridDays,
+    moveToDay,
+    parseDayKey,
+    shiftMonth,
+} from '../../app/utils/calendar';
+
+const originalTz = process.env.TZ;
+
+beforeAll(() => {
+    process.env.TZ = 'Europe/London';
+    // Guard: the BST cases below prove nothing if the timezone didn't change.
+    expect(new Date('2026-07-01T00:00:00Z').getHours()).toBe(1);
+});
+
+afterAll(() => {
+    if (originalTz === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTz;
+});
+
+describe('localDayKey', () => {
+    it('uses the local day for a due date stored as local midnight in BST', () => {
+        expect(localDayKey('2026-07-14T23:00:00.000Z')).toBe('2026-07-15');
+    });
+
+    it('accepts Date objects, as set on newly added tasks', () => {
+        expect(localDayKey(new Date(2026, 0, 5, 18, 30))).toBe('2026-01-05');
+    });
+
+    it('is null for missing and invalid dates', () => {
+        expect(localDayKey(undefined)).toBeNull();
+        expect(localDayKey(null)).toBeNull();
+        expect(localDayKey('not a date')).toBeNull();
+    });
+});
+
+describe('monthGridDays', () => {
+    const keys = (year: number, month: number) =>
+        monthGridDays(new Date(year, month, 15)).map(localDayKey);
+
+    it('covers the month in full weeks, starting on Monday', () => {
+        // December 2026 starts on a Tuesday and ends on a Thursday.
+        const days = keys(2026, 11);
+        expect(days).toHaveLength(35);
+        expect(days[0]).toBe('2026-11-30');
+        expect(days[1]).toBe('2026-12-01');
+        expect(days.at(-1)).toBe('2027-01-03');
+    });
+
+    it('adds no extra weeks when the month already fits', () => {
+        // February 2027 starts on a Monday and has exactly four weeks.
+        const days = keys(2027, 1);
+        expect(days).toHaveLength(28);
+        expect(days[0]).toBe('2027-02-01');
+        expect(days.at(-1)).toBe('2027-02-28');
+    });
+
+    it('uses six weeks when needed, and puts a Sunday 1st at the end of its week', () => {
+        const days = keys(2026, 2); // 1 March 2026 is a Sunday
+        expect(days).toHaveLength(42);
+        expect(days[6]).toBe('2026-03-01');
+    });
+
+    it('includes 29 February in a leap year', () => {
+        expect(keys(2028, 1)).toContain('2028-02-29');
+        expect(keys(2027, 1)).not.toContain('2027-02-29');
+    });
+
+    it('has every day once across clock changes', () => {
+        for (const month of [2, 9]) {
+            const days = keys(2026, month);
+            expect(new Set(days).size).toBe(days.length);
+        }
+    });
+});
+
+describe('parseDayKey', () => {
+    it('is local midnight on that day', () => {
+        expect(parseDayKey('2026-07-15')).toEqual(new Date(2026, 6, 15));
+    });
+
+    it('is null for anything that is not a real day', () => {
+        for (const key of ['2026-02-31', '2026-7-1', 'today', '', undefined, ['2026-07-15']]) {
+            expect(parseDayKey(key)).toBeNull();
+        }
+    });
+});
+
+describe('daysRange', () => {
+    it('runs from the first local midnight to the one after the last day', () => {
+        // The clocks go forward on 29 March 2026, so the end is in BST.
+        const days = [new Date(2026, 2, 28, 15), new Date(2026, 2, 29, 9)];
+        expect(daysRange(days)).toEqual({
+            start: '2026-03-28T00:00:00.000Z',
+            end: '2026-03-29T23:00:00.000Z',
+        });
+    });
+});
+
+describe('shiftMonth', () => {
+    it('moves across a year end', () => {
+        expect(localDayKey(shiftMonth(new Date(2026, 11, 26), 1))).toBe('2027-01-26');
+        expect(localDayKey(shiftMonth(new Date(2027, 0, 26), -1))).toBe('2026-12-26');
+    });
+
+    it('stops at the last day of a shorter month', () => {
+        expect(localDayKey(shiftMonth(new Date(2027, 0, 31), 1))).toBe('2027-02-28');
+    });
+});
+
+describe('moveToDay', () => {
+    it('keeps the local time of day, across a clock change', () => {
+        // 09:00 in January (GMT) stays 09:00 in July (BST).
+        expect(moveToDay('2026-01-31T09:00:00.000Z', new Date(2026, 6, 15))).toEqual(
+            new Date(2026, 6, 15, 9),
+        );
+    });
+
+    it('does not skip a month when the old day is longer than the new month', () => {
+        expect(localDayKey(moveToDay(new Date(2026, 0, 31), new Date(2026, 1, 10)))).toBe(
+            '2026-02-10',
+        );
+    });
+});
+
+describe('groupTasksByDay', () => {
+    it('groups by local day and leaves out tasks without a due date', () => {
+        const late = { name: 'late', dueDate: '2026-07-15T20:00:00.000Z' } as Task;
+        const midnight = { name: 'midnight', dueDate: '2026-07-14T23:00:00.000Z' } as Task;
+        const undated = { name: 'undated' } as Task;
+
+        const days = groupTasksByDay([late, midnight, undated]);
+
+        expect([...days.keys()]).toEqual(['2026-07-15']);
+        expect(days.get('2026-07-15')).toEqual([late, midnight]);
+    });
+});

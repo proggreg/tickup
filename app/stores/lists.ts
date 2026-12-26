@@ -5,6 +5,10 @@ import { createNewTodoState, createNewListState, localDayRange } from './helpers
 // which was observed causing intermittent 500s (Bugsnag error 6a5cbb44fdca5cb0d6f889aa).
 let updateQueue: Promise<unknown> = Promise.resolve();
 
+// Tasks moved to another day whose new date is still being saved, by id.
+const pendingMoves = new Map<string, { dueDate: string; saved?: string; saving: number }>();
+let finishedMoves = 0;
+
 export const useListsStore = defineStore('lists', {
     state: (): listsState => ({
         newTodo: createNewTodoState(),
@@ -17,6 +21,8 @@ export const useListsStore = defineStore('lists', {
         todaysTodos: [],
         overdueTodos: [],
         recentTodos: [],
+        calendarTodos: [],
+        calendarRange: null,
         panelOpen: false,
     }),
     getters: {
@@ -151,6 +157,7 @@ export const useListsStore = defineStore('lists', {
         async addTodo(newTodo?: Task) {
             const todo =
                 newTodo !== undefined && !(newTodo instanceof Event) ? newTodo : this.newTodo;
+            const onCalendar = useRoute().path.startsWith('/calendar');
             console.debug('Create Todo', todo);
 
             if (!this.validateTodo(todo)) {
@@ -172,6 +179,14 @@ export const useListsStore = defineStore('lists', {
             console.debug('Todo created!', createdTodo);
 
             this.updateTodosId(createdTodo);
+
+            if (onCalendar && this.calendarRange) {
+                // The todo is saved either way, so a failed refresh isn't a failed add.
+                await this.getCalendarTodos(
+                    this.calendarRange.start,
+                    this.calendarRange.end,
+                ).catch(console.error);
+            }
 
             return todo;
         },
@@ -228,6 +243,53 @@ export const useListsStore = defineStore('lists', {
 
             return updatedTodo;
         },
+        /**
+         * Moves a task to another local day, keeping its time of day. Shows the
+         * change at once; if saving fails, puts the last saved date back and throws.
+         */
+        async rescheduleTodo(todo: Task, day: Date) {
+            const id = String(todo.id);
+            const dueDate = moveToDay(todo.dueDate ?? day, day).toISOString();
+
+            // The task can be moved again before the first move is saved, so keep
+            // the date the server last had rather than the one on screen.
+            const move = pendingMoves.get(id) ?? { dueDate, saved: todo.dueDate, saving: 0 };
+            move.dueDate = dueDate;
+            move.saving++;
+            pendingMoves.set(id, move);
+            this.setLoadedDueDate(id, dueDate);
+
+            try {
+                // Only the date, so edits to other fields made elsewhere aren't overwritten.
+                await this.updateTodo({ id: todo.id, dueDate } as Task);
+                move.saved = dueDate;
+            } catch (error) {
+                // Leave it alone if it has been moved again since.
+                if (move.dueDate === dueDate) this.setLoadedDueDate(id, move.saved);
+                throw error;
+            } finally {
+                move.saving--;
+                if (!move.saving) pendingMoves.delete(id);
+                finishedMoves++;
+            }
+        },
+        /**
+         * Sets the date on every loaded copy of a task. Each list holds its own, and
+         * some aren't refetched when their page opens again.
+         */
+        setLoadedDueDate(id: string, dueDate?: string) {
+            const loaded = [
+                this.currentTodo,
+                ...(this.currentList.todos ?? []),
+                ...this.calendarTodos,
+                ...this.todaysTodos,
+                ...this.overdueTodos,
+                ...this.recentTodos,
+            ];
+            for (const todo of loaded) {
+                if (String(todo.id) === id) todo.dueDate = dueDate;
+            }
+        },
         async fetchSubtasks(todoId: string | number) {
             const subtasks = await $fetch<Task[]>(`/api/todo/${todoId}/subtasks`);
             if (this.currentTodo && Number(this.currentTodo.id) === Number(todoId)) {
@@ -258,6 +320,9 @@ export const useListsStore = defineStore('lists', {
                     (s: Task) => String(s.id) !== String(subtaskId),
                 );
             }
+            this.calendarTodos = this.calendarTodos.filter(
+                (todo: Task) => String(todo.id) !== String(subtaskId),
+            );
         },
         debounceUpdateTodo: useDebounceFn(function (...args) {
             // @ts-expect-error: debounce context must be bound to the store, this workaround ensures correct `this`
@@ -269,6 +334,7 @@ export const useListsStore = defineStore('lists', {
             this.currentList.todos = this.currentList.todos.filter((todo: Task) => todo.id !== id);
             this.todaysTodos = this.todaysTodos.filter((todo: Task) => todo.id !== id);
             this.overdueTodos = this.overdueTodos.filter((todo: Task) => todo.id !== id);
+            this.calendarTodos = this.calendarTodos.filter((todo: Task) => todo.id !== id);
             this.todos = this.todos.filter((todo: Task) => todo.id !== id);
             for (const list of this.lists) {
                 if (list.todos) {
@@ -339,6 +405,27 @@ export const useListsStore = defineStore('lists', {
             if (todos) {
                 this.todaysTodos = todos;
             }
+        },
+        /** Loads every task due from `start` up to, but not including, `end` (ISO strings). */
+        async getCalendarTodos(start: string, end: string) {
+            this.calendarRange = { start, end };
+            const movesBefore = finishedMoves;
+            const todos = await $fetch<Task[]>('/api/todos', {
+                query: { range: true, start, end },
+            });
+            // Another month may have been asked for while this one was loading.
+            if (this.calendarRange.start !== start || this.calendarRange.end !== end) return;
+
+            // A move saved while this was loading may be missing from it.
+            if (finishedMoves !== movesBefore) {
+                await this.getCalendarTodos(start, end);
+                return;
+            }
+            for (const todo of todos) {
+                const move = pendingMoves.get(String(todo.id));
+                if (move) todo.dueDate = move.dueDate;
+            }
+            this.calendarTodos = todos;
         },
         async getRecentTodos() {
             const todos = await $fetch<Task[]>('/api/todos', {
