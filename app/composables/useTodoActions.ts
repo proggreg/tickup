@@ -14,8 +14,7 @@ export const useTodoActions = () => {
             const from = router.currentRoute.value;
             try {
                 await listsStore.waitForTodoId(todo);
-            }
-            catch {
+            } catch {
                 return; // It wasn't saved, so there is no page to open.
             }
             // Don't pull the user back if they went somewhere else meanwhile.
@@ -28,8 +27,7 @@ export const useTodoActions = () => {
     const openTodo = (todo: Task) => {
         if (mobile.value) {
             selectTodo(todo);
-        }
-        else {
+        } else {
             listsStore.setCurrentTodo(todo);
             listsStore.panelOpen = true;
         }

@@ -17,8 +17,8 @@ const { isTodoClosed } = useTodoStatus();
 // Open tasks first, so closed ones are what "+N more" hides on a busy day.
 const tasksByDay = computed(() =>
     groupTasksByDay([
-        ...tasks.filter(task => !isTodoClosed(task.status)),
-        ...tasks.filter(task => isTodoClosed(task.status)),
+        ...tasks.filter((task) => !isTodoClosed(task.status)),
+        ...tasks.filter((task) => isTodoClosed(task.status)),
     ]),
 );
 const selectedTasks = computed(() => tasksByDay.value.get(localDayKey(date.value)!) ?? []);
@@ -45,8 +45,7 @@ async function showDay(day: Date) {
 async function moveTask(task: Task, day: Date) {
     try {
         await listsStore.rescheduleTodo(task, day);
-    }
-    catch {
+    } catch {
         notify(`"${task.name}" couldn't be moved. Please try again.`);
     }
 }
@@ -82,12 +81,7 @@ async function moveTask(task: Task, day: Date) {
                     class="text-capitalize"
                 />
             </v-btn-toggle>
-            <v-btn
-                variant="tonal"
-                size="small"
-                class="text-none"
-                @click="date = new Date()"
-            >
+            <v-btn variant="tonal" size="small" class="text-none" @click="date = new Date()">
                 Today
             </v-btn>
             <v-btn
@@ -122,11 +116,7 @@ async function moveTask(task: Task, day: Date) {
                 @move-task="moveTask"
                 @show-day="showDay"
             />
-            <CalendarDayTasks
-                ref="dayTasks"
-                :date="date"
-                :tasks="selectedTasks"
-            />
+            <CalendarDayTasks ref="dayTasks" :date="date" :tasks="selectedTasks" />
         </template>
     </div>
 </template>

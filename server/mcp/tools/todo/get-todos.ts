@@ -12,16 +12,13 @@ export default defineMcpTool({
             .string()
             .optional()
             .describe(
-                'Start of a due date range, inclusive, as an ISO date or datetime. Requires due_to. Include the UTC offset (e.g. 2026-07-15T00:00:00+01:00) to match the user\'s day',
+                "Start of a due date range, inclusive, as an ISO date or datetime. Requires due_to. Include the UTC offset (e.g. 2026-07-15T00:00:00+01:00) to match the user's day",
             ),
         due_to: z
             .string()
             .optional()
             .describe('End of the due date range, exclusive. Requires due_from'),
-        userId: z
-            .string()
-            .optional()
-            .describe('User ID (used when no other filter is set)'),
+        userId: z.string().optional().describe('User ID (used when no other filter is set)'),
     },
     handler: async (args) => {
         const query: Record<string, string> = {};

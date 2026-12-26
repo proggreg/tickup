@@ -22,8 +22,7 @@ async function loadTodo(id: string | string[]) {
             if (needsNewParent) {
                 parentTodo.value = await $fetch<Todo>(`/api/todo/${todo.parentId}`);
             }
-        }
-        else {
+        } else {
             // No parent for this todo
             parentTodo.value = null;
         }
@@ -36,8 +35,7 @@ async function loadTodo(id: string | string[]) {
         // Only bump the transition key once everything for this todo is loaded,
         // so the fade happens between fully-rendered states.
         transitionKey.value++;
-    }
-    finally {
+    } finally {
         isLoading.value = false;
     }
 }
@@ -96,10 +94,7 @@ const backTestId = computed(() => {
             </NuxtLink>
             <template v-if="parentTodo">
                 <span class="breadcrumb-sep">/</span>
-                <NuxtLink
-                    :to="`/todo/${parentTodo.id}`"
-                    class="breadcrumb-segment"
-                >
+                <NuxtLink :to="`/todo/${parentTodo.id}`" class="breadcrumb-segment">
                     <i class="mdi mdi-checkbox-marked-circle-outline breadcrumb-segment__icon" />
                     {{ parentTodo.name }}
                 </NuxtLink>

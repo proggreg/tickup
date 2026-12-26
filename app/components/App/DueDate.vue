@@ -101,18 +101,35 @@ const chipStyle = computed(() => {
         return { color: 'rgba(var(--v-theme-on-surface), 0.38)', background: 'transparent' };
     }
     if (isOverdue.value) {
-        return { color: 'rgb(var(--v-theme-error))', background: 'rgba(var(--v-theme-error), 0.08)' };
+        return {
+            color: 'rgb(var(--v-theme-error))',
+            background: 'rgba(var(--v-theme-error), 0.08)',
+        };
     }
     if (isToday_.value) {
-        return { color: 'rgb(var(--v-theme-primary))', background: 'rgb(var(--v-theme-primary-container))' };
+        return {
+            color: 'rgb(var(--v-theme-primary))',
+            background: 'rgb(var(--v-theme-primary-container))',
+        };
     }
-    return { color: 'rgb(var(--v-theme-on-surface))', background: 'rgb(var(--v-theme-surface-light))' };
+    return {
+        color: 'rgb(var(--v-theme-on-surface))',
+        background: 'rgb(var(--v-theme-surface-light))',
+    };
 });
 
 const rowStyle = computed(() => ({
-    color: isOverdue.value ? 'rgb(var(--v-theme-error))' : effectiveDate.value ? 'rgb(var(--v-theme-on-surface))' : 'rgba(var(--v-theme-on-surface), 0.38)',
+    color: isOverdue.value
+        ? 'rgb(var(--v-theme-error))'
+        : effectiveDate.value
+          ? 'rgb(var(--v-theme-on-surface))'
+          : 'rgba(var(--v-theme-on-surface), 0.38)',
     fontWeight: isOverdue.value ? 500 : 400,
-    color: isOverdue.value ? 'rgb(var(--v-theme-error))' : effectiveDate.value ? 'rgb(var(--v-theme-on-surface))' : 'rgba(var(--v-theme-on-surface), 0.38)',
+    color: isOverdue.value
+        ? 'rgb(var(--v-theme-error))'
+        : effectiveDate.value
+          ? 'rgb(var(--v-theme-on-surface))'
+          : 'rgba(var(--v-theme-on-surface), 0.38)',
     fontWeight: isOverdue.value ? 500 : 400,
 }));
 

@@ -59,7 +59,7 @@ test.describe('Dragging a task on the calendar', () => {
     test('moves it to that day on both calendars and keeps the time', async ({ page }) => {
         await openListCalendar(page);
         const saved = page.waitForResponse(
-            r => r.url().includes(`/api/todo/${todoId}`) && r.request().method() === 'PUT',
+            (r) => r.url().includes(`/api/todo/${todoId}`) && r.request().method() === 'PUT',
         );
         await drag(page, cell(page, 15).getByText(name), cell(page, 17));
         expect((await saved).ok()).toBeTruthy();
@@ -99,7 +99,7 @@ test.describe('Dragging a task on the calendar', () => {
     });
 
     test('moves it back and says so when saving fails', async ({ page }) => {
-        await page.route(`**/api/todo/${todoId}`, route =>
+        await page.route(`**/api/todo/${todoId}`, (route) =>
             route.request().method() === 'PUT'
                 ? route.fulfill({ status: 500, json: {} })
                 : route.continue(),

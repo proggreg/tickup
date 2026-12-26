@@ -50,8 +50,7 @@ test.describe('List calendar view', () => {
             await expect(day.getByTestId('calendar-day-count')).toHaveText('5');
             await expect(day.getByTestId('calendar-task').first()).toBeHidden();
             await day.click();
-        }
-        else {
+        } else {
             // Open tasks come first, so the closed one is among those hidden.
             await expect(day.getByTestId('calendar-task')).toHaveCount(3);
             await expect(day).not.toContainText('Closed');
@@ -73,12 +72,12 @@ test.describe('List calendar view', () => {
             await cell(page, dueDay).click();
             await page.getByTestId('calendar-day-tasks').getByText(`Open me ${id}`).click();
             await expect(page).toHaveURL(/\/todo\/\d+/);
-        }
-        else {
+        } else {
             await page.setViewportSize({ width: 1440, height: 900 });
             await cell(page, dueDay).getByTestId('calendar-task').click();
-            await expect(page.getByTestId('todo-detail-title').locator('textarea').first())
-                .toHaveValue(`Open me ${id}`);
+            await expect(
+                page.getByTestId('todo-detail-title').locator('textarea').first(),
+            ).toHaveValue(`Open me ${id}`);
             await expect(page.getByTestId('calendar')).toBeVisible();
         }
     });
@@ -133,7 +132,7 @@ test.describe('List calendar view', () => {
             .getByRole('button', { name: 'Calendar' })
             .click();
         const saved = page.waitForResponse(
-            r => r.url().includes(`/api/list/${listId}`) && r.request().method() === 'PUT',
+            (r) => r.url().includes(`/api/list/${listId}`) && r.request().method() === 'PUT',
         );
         await page.getByRole('button', { name: 'Save changes' }).click();
         await saved;

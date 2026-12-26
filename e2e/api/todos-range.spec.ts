@@ -15,12 +15,16 @@ test.describe('GET /api/todos?range', () => {
             dueDate: new Date(start),
             listId: list.id,
         });
-        await createTodo(request, { name: `At end ${id}`, dueDate: new Date(end), listId: list.id });
+        await createTodo(request, {
+            name: `At end ${id}`,
+            dueDate: new Date(end),
+            listId: list.id,
+        });
 
         const response = await request.get('/api/todos', { params: { range: 'true', start, end } });
 
         expect(response.status()).toBe(200);
-        const names = (await response.json()).map(todo => todo.name);
+        const names = (await response.json()).map((todo) => todo.name);
         expect(names).toContain(`At start ${id}`);
         expect(names).not.toContain(`At end ${id}`);
     });
@@ -34,10 +38,10 @@ test.describe('GET /api/todos?range', () => {
         const response = await request.get('/api/todos', { params: { range: 'true', start, end } });
 
         const todos = await response.json();
-        expect(todos.find(todo => todo.name === `Parent ${id}`)?.listId).toBeFalsy();
-        expect(todos.find(todo => todo.name === `Subtask ${id}`)?.parentId).toBe(parent.id);
+        expect(todos.find((todo) => todo.name === `Parent ${id}`)?.listId).toBeFalsy();
+        expect(todos.find((todo) => todo.name === `Subtask ${id}`)?.parentId).toBe(parent.id);
 
-        for (const todo of todos.filter(t => t.name.includes(id))) {
+        for (const todo of todos.filter((t) => t.name.includes(id))) {
             await request.delete(`/api/todo/${todo.id}`);
         }
     });

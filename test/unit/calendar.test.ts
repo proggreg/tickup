@@ -126,7 +126,7 @@ describe('weekDays', () => {
     it('has every day once when the clocks change', () => {
         // The clocks go back on Sunday 25 October 2026.
         expect(weekDays(new Date(2026, 9, 25, 12)).map(localDayKey)).toEqual(
-            [19, 20, 21, 22, 23, 24, 25].map(day => `2026-10-${day}`),
+            [19, 20, 21, 22, 23, 24, 25].map((day) => `2026-10-${day}`),
         );
     });
 });

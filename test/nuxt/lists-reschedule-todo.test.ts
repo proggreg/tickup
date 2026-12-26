@@ -77,7 +77,7 @@ describe('lists store - rescheduleTodo', () => {
             store.rescheduleTodo(store.calendarTodos[0]!, new Date(2031, 4, 22)),
         ]);
 
-        expect(results.map(r => r.status)).toEqual(['rejected', 'rejected']);
+        expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
         expect(dates()).toEqual(Array(6).fill(original));
     });
 
@@ -90,12 +90,13 @@ describe('lists store - rescheduleTodo', () => {
             '$fetch',
             vi.fn(async (url: string) => {
                 if (url !== '/api/todos') {
-                    await new Promise<void>(resolve => (finishSave = resolve));
+                    await new Promise<void>((resolve) => (finishSave = resolve));
                     savedDate = moved;
                     return { id: '7' };
                 }
                 const read = [{ ...task(), dueDate: savedDate }];
-                if (++loads === 2) await new Promise<void>(resolve => (finishFirstLoad = resolve));
+                if (++loads === 2)
+                    await new Promise<void>((resolve) => (finishFirstLoad = resolve));
                 return read;
             }),
         );

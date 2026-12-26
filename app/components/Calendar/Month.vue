@@ -47,10 +47,7 @@ function onDrop(event: { added?: { element: Task } }, day: Date) {
 </script>
 
 <template>
-    <v-card
-        variant="flat"
-        border
-    >
+    <v-card variant="flat" border>
         <div class="calendar-grid">
             <div
                 v-for="weekday in WEEKDAYS"
@@ -110,7 +107,9 @@ function onDrop(event: { added?: { element: Task } }, day: Date) {
                             type="button"
                             class="text-caption text-start text-truncate rounded px-2 bg-surface-light"
                             :class="{
-                                'opacity-60 text-decoration-line-through': isTodoClosed(task.status),
+                                'opacity-60 text-decoration-line-through': isTodoClosed(
+                                    task.status,
+                                ),
                                 'text-error': isOverdue(task, cell.key),
                             }"
                             :title="task.name"

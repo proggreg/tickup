@@ -10,7 +10,10 @@ function toggleTodo(task: Task) {
 }
 
 function statusColor(status: string): string {
-    return settingsStore.statuses.find((s: Status) => s.name === status)?.color ?? 'rgb(var(--v-theme-primary))';
+    return (
+        settingsStore.statuses.find((s: Status) => s.name === status)?.color ??
+        'rgb(var(--v-theme-primary))'
+    );
 }
 
 const today = new Date();

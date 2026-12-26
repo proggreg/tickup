@@ -17,7 +17,7 @@ function vueFiles(dir: string): string[] {
 
 describe('redesign colours', () => {
     it('are not hardcoded in components, pages or layouts', () => {
-        const offenders = DIRS.flatMap(vueFiles).flatMap(file =>
+        const offenders = DIRS.flatMap(vueFiles).flatMap((file) =>
             readFileSync(file, 'utf8')
                 .split('\n')
                 .map((line, i) => ({ file, line: i + 1, text: line.trim() }))

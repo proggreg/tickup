@@ -27,7 +27,7 @@ describe('BoardColumn', () => {
         const wrapper = await mount();
         expect(wrapper.get('.status-pill').text()).toContain('Open');
         expect(wrapper.get('[data-testid="board-column-count"]').text()).toBe('2');
-        expect(wrapper.findAll('.todo-card').map(c => c.text())).toEqual([
+        expect(wrapper.findAll('.todo-card').map((c) => c.text())).toEqual([
             expect.stringContaining('Write tests'),
             expect.stringContaining('Ship it'),
         ]);

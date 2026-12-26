@@ -39,10 +39,7 @@ const NuxtLink = resolveComponent('NuxtLink');
             </v-icon>
         </div>
         <div>
-            <div
-                class="stat-value"
-                data-testid="stat-value"
-            >
+            <div class="stat-value" data-testid="stat-value">
                 {{ value }}
             </div>
             <div class="stat-label">

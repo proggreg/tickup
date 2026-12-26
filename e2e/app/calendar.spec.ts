@@ -139,7 +139,9 @@ test.describe('Calendar page', () => {
         for (const range of ['month', 'week', 'day']) {
             await page.goto(`/calendar?date=${dayKey}&range=${range}`);
             const box = (await page.getByTestId('calendar').boundingBox())!;
-            const controls = (await page.getByRole('button', { name: `Next ${range}` }).boundingBox())!;
+            const controls = (await page
+                .getByRole('button', { name: `Next ${range}` })
+                .boundingBox())!;
             expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
             expect(controls.x + controls.width).toBeLessThanOrEqual(box.x + box.width + 1);
         }
@@ -149,7 +151,7 @@ test.describe('Calendar page', () => {
         await createTodo(page, `After retry ${id}`);
         const isRange = (url: URL) =>
             url.pathname === '/api/todos' && url.searchParams.has('range');
-        await page.route(isRange, route => route.fulfill({ status: 500, json: {} }));
+        await page.route(isRange, (route) => route.fulfill({ status: 500, json: {} }));
         await page.goto(`/calendar?date=${dayKey}`);
 
         await expect(page.getByTestId('calendar-error')).toBeVisible();

@@ -25,10 +25,7 @@ function onDrop(event: { added?: { element: Task } }) {
 </script>
 
 <template>
-    <section
-        :aria-label="label"
-        data-testid="calendar-day-tasks"
-    >
+    <section :aria-label="label" data-testid="calendar-day-tasks">
         <h3
             class="text-subtitle-1 font-weight-bold mb-2"
             :class="{ 'text-primary': isToday }"
@@ -36,10 +33,7 @@ function onDrop(event: { added?: { element: Task } }) {
         >
             {{ label }}
         </h3>
-        <v-card
-            variant="flat"
-            border
-        >
+        <v-card variant="flat" border>
             <draggable
                 :model-value="tasks"
                 item-key="id"

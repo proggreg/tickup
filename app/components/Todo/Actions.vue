@@ -12,8 +12,7 @@ async function share() {
     if (navigator.share) {
         try {
             await navigator.share({ title, url });
-        }
-        catch {
+        } catch {
             // The user closed the share sheet.
         }
         return;
@@ -52,10 +51,7 @@ async function deleteTodo() {
                     data-testid="todo-more"
                 />
             </template>
-            <v-list
-                density="compact"
-                min-width="180"
-            >
+            <v-list density="compact" min-width="180">
                 <v-list-item
                     title="Delete task"
                     prepend-icon="mdi-trash-can-outline"
@@ -66,22 +62,14 @@ async function deleteTodo() {
             </v-list>
         </v-menu>
 
-        <v-dialog
-            v-model="confirmDelete"
-            max-width="300"
-        >
-            <v-card
-                rounded="lg"
-                title="Delete task"
-            >
+        <v-dialog v-model="confirmDelete" max-width="300">
+            <v-card rounded="lg" title="Delete task">
                 <v-card-text>
                     Are you sure you want to delete "{{ listsStore.currentTodo?.name }}"?
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn @click="confirmDelete = false">
-                        Cancel
-                    </v-btn>
+                    <v-btn @click="confirmDelete = false"> Cancel </v-btn>
                     <v-btn
                         color="error"
                         variant="flat"

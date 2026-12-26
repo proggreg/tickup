@@ -12,7 +12,11 @@ registerEndpoint('/api/vercel/check', () => false);
 if (!('visualViewport' in window)) {
     Object.assign(window, {
         visualViewport: Object.assign(new EventTarget(), {
-            width: window.innerWidth, height: window.innerHeight, scale: 1, offsetLeft: 0, offsetTop: 0,
+            width: window.innerWidth,
+            height: window.innerHeight,
+            scale: 1,
+            offsetLeft: 0,
+            offsetTop: 0,
         }),
     });
 }
@@ -20,7 +24,12 @@ if (!('visualViewport' in window)) {
 const vuetify = createVuetify();
 
 async function mountDetail(todo: Partial<Task>) {
-    useListsStore().currentTodo = { id: '1', name: 'Chorizo gnocchi bake', status: 'Open', ...todo } as Task;
+    useListsStore().currentTodo = {
+        id: '1',
+        name: 'Chorizo gnocchi bake',
+        status: 'Open',
+        ...todo,
+    } as Task;
     return mountSuspended(TodoDetail, {
         global: { plugins: [vuetify], stubs: { SubtaskItems: true, TodoLinks: true } },
     });
@@ -45,7 +54,9 @@ describe('Task detail layout', () => {
 
     it('marks an overdue due date on its chip', async () => {
         const wrapper = await mountDetail({ dueDate: new Date('2020-01-01') as unknown as Date });
-        expect(wrapper.get('[data-testid="todo-due-chip"]').classes()).toContain('prop-chip--overdue');
+        expect(wrapper.get('[data-testid="todo-due-chip"]').classes()).toContain(
+            'prop-chip--overdue',
+        );
     });
 
     it('has no delete button of its own (it lives in the page actions and the panel header)', async () => {
@@ -61,7 +72,8 @@ describe('Task page actions', () => {
         store.currentTodo = { id: '9', name: 'Bake', listId: 'L1' } as Task;
         const del = vi.spyOn(store, 'deleteTodo').mockResolvedValue(undefined as never);
         const wrapper = await mountSuspended(TodoActions, {
-            global: { plugins: [vuetify] }, attachTo: document.body,
+            global: { plugins: [vuetify] },
+            attachTo: document.body,
         });
         const push = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as never);
 

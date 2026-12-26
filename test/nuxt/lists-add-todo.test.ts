@@ -24,7 +24,7 @@ function stubFetch() {
 }
 
 const newTask = (name: string) => ({ name, status: 'Open' }) as Task;
-const flush = () => new Promise(resolve => setTimeout(resolve));
+const flush = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('lists store - using a task while it is still being added', () => {
     beforeEach(() => {
@@ -60,7 +60,7 @@ describe('lists store - using a task while it is still being added', () => {
         posts[0]!.resolve({ id: 1 });
         await Promise.all(adding);
 
-        expect(store.currentList.todos.map(t => [t.name, t.id])).toEqual([
+        expect(store.currentList.todos.map((t) => [t.name, t.id])).toEqual([
             ['First', 1],
             ['Second', 2],
         ]);

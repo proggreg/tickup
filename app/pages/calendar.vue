@@ -14,7 +14,7 @@ const date = computed<Date>({
 });
 
 const range = computed<CalendarRange>({
-    get: () => CALENDAR_RANGES.find(r => r === route.query.range) ?? 'month',
+    get: () => CALENDAR_RANGES.find((r) => r === route.query.range) ?? 'month',
     set: (value) => {
         router.replace({ query: { ...route.query, range: value } });
     },
@@ -31,8 +31,7 @@ async function load() {
     try {
         await listsStore.getCalendarTodos(start, end);
         if (isCurrent()) status.value = 'ready';
-    }
-    catch {
+    } catch {
         if (isCurrent()) status.value = 'error';
     }
 }
@@ -54,19 +53,10 @@ watch(() => [bounds.value.start, bounds.value.end].join(), load);
                 >
                     Your tasks couldn't be loaded.
                     <template #append>
-                        <v-btn
-                            variant="text"
-                            class="text-none"
-                            @click="load"
-                        >
-                            Retry
-                        </v-btn>
+                        <v-btn variant="text" class="text-none" @click="load"> Retry </v-btn>
                     </template>
                 </v-alert>
-                <div
-                    v-else
-                    class="d-flex ga-4"
-                >
+                <div v-else class="d-flex ga-4">
                     <div class="flex-grow-1 overflow-hidden">
                         <v-progress-linear
                             :active="status === 'loading'"

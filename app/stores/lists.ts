@@ -189,10 +189,9 @@ export const useListsStore = defineStore('lists', {
 
             if (onCalendar && this.calendarRange) {
                 // The todo is saved either way, so a failed refresh isn't a failed add.
-                await this.getCalendarTodos(
-                    this.calendarRange.start,
-                    this.calendarRange.end,
-                ).catch(console.error);
+                await this.getCalendarTodos(this.calendarRange.start, this.calendarRange.end).catch(
+                    console.error,
+                );
             }
 
             return todo;

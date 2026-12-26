@@ -330,7 +330,11 @@ function toggleStatus(todo: Todo) {
 }
 
 .accent-deep-icon {
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface))) !important;
+    color: color-mix(
+        in srgb,
+        rgb(var(--v-theme-primary)) 78%,
+        rgb(var(--v-theme-on-surface))
+    ) !important;
 }
 
 .recent-title {
@@ -454,7 +458,11 @@ function toggleStatus(todo: Todo) {
 }
 
 .lf-btn--active .lf-icon {
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface))) !important;
+    color: color-mix(
+        in srgb,
+        rgb(var(--v-theme-primary)) 78%,
+        rgb(var(--v-theme-on-surface))
+    ) !important;
 }
 
 .lf-btn--open {
@@ -519,7 +527,11 @@ function toggleStatus(todo: Todo) {
 }
 
 .lf-check {
-    color: color-mix(in srgb, rgb(var(--v-theme-primary)) 78%, rgb(var(--v-theme-on-surface))) !important;
+    color: color-mix(
+        in srgb,
+        rgb(var(--v-theme-primary)) 78%,
+        rgb(var(--v-theme-on-surface))
+    ) !important;
     flex-shrink: 0;
 }
 

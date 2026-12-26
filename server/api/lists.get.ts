@@ -29,8 +29,7 @@ export default defineEventHandler(async (event) => {
             createdAt: list.created_at,
             updatedAt: list.updated_at,
         }));
-    }
-    catch (error) {
+    } catch (error) {
         console.error('Error fetching lists:', error);
         throw createError({
             statusCode: 500,

@@ -7,7 +7,7 @@ describe('Mobile tab bar', () => {
         const wrapper = await mountSuspended(MobileNav);
         const sides = wrapper.findAll('.mobile-nav__side');
         expect(sides).toHaveLength(2);
-        const labels = (i: number) => sides[i]!.findAll('.mobile-nav__label').map(l => l.text());
+        const labels = (i: number) => sides[i]!.findAll('.mobile-nav__label').map((l) => l.text());
         expect(labels(0)).toEqual(['Home', 'Search']);
         expect(labels(1)).toEqual(['Calendar', 'Account']);
         expect(wrapper.text()).not.toContain('Lists');

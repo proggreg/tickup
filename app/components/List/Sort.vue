@@ -12,21 +12,23 @@ const open = ref(false);
 // One open state, shown as a menu on larger screens or a sheet on phones, never both.
 const menuOpen = computed({
     get: () => open.value && !mobile.value,
-    set: (v: boolean) => { open.value = v; },
+    set: (v: boolean) => {
+        open.value = v;
+    },
 });
 const sheetOpen = computed({
     get: () => open.value && mobile.value,
-    set: (v: boolean) => { open.value = v; },
+    set: (v: boolean) => {
+        open.value = v;
+    },
 });
 
 function applySort() {
     if (selectedSort.value === 'priority') {
         store.sortByPriority(sortDirection.value);
-    }
-    else if (selectedSort.value === 'dueDate') {
+    } else if (selectedSort.value === 'dueDate') {
         store.sortByDate(sortDirection.value);
-    }
-    else {
+    } else {
         store.sortByOrder();
     }
 }
@@ -58,22 +60,23 @@ const directionLabels: Partial<Record<SortValue, Record<Direction, string>>> = {
 const directions = computed(() => {
     const labels = directionLabels[selectedSort.value];
     if (!labels) return [];
-    const order: Direction[] = selectedSort.value === 'priority'
-        ? ['descending', 'ascending']
-        : ['ascending', 'descending'];
-    return order.map(value => ({ value, label: labels[value] }));
+    const order: Direction[] =
+        selectedSort.value === 'priority'
+            ? ['descending', 'ascending']
+            : ['ascending', 'descending'];
+    return order.map((value) => ({ value, label: labels[value] }));
 });
 
 const isSorted = computed(() => selectedSort.value !== 'default');
 const activeLabel = computed(
-    () => sortOptions.value.find(o => o.value === selectedSort.value)?.text ?? 'Sort',
+    () => sortOptions.value.find((o) => o.value === selectedSort.value)?.text ?? 'Sort',
 );
 const directionIcon = computed(() =>
     sortDirection.value === 'ascending' ? 'mdi-arrow-up' : 'mdi-arrow-down',
 );
 const chipLabel = computed(() => {
     if (!isSorted.value) return 'Sort';
-    const dir = directions.value.find(d => d.value === sortDirection.value)?.label;
+    const dir = directions.value.find((d) => d.value === sortDirection.value)?.label;
     return dir ? `Sorted by ${activeLabel.value}, ${dir}` : `Sorted by ${activeLabel.value}`;
 });
 
@@ -117,9 +120,7 @@ function reset() {
                 data-testid="list-sort-chip"
                 @click="mobile && (open = true)"
             >
-                <v-icon size="16">
-                    mdi-sort
-                </v-icon>
+                <v-icon size="16"> mdi-sort </v-icon>
                 <span class="text-no-wrap">{{ isSorted ? activeLabel : 'Sort' }}</span>
                 <v-icon
                     v-if="isSorted && directions.length"
@@ -132,17 +133,8 @@ function reset() {
         </template>
 
         <!-- Desktop: compact menu -->
-        <v-card
-            min-width="220"
-            rounded="lg"
-            class="py-1"
-            data-testid="list-sort-menu"
-        >
-            <v-list
-                density="compact"
-                role="menu"
-                aria-label="Sort by"
-            >
+        <v-card min-width="220" rounded="lg" class="py-1" data-testid="list-sort-menu">
+            <v-list density="compact" role="menu" aria-label="Sort by">
                 <v-list-subheader>Sort by</v-list-subheader>
                 <v-list-item
                     v-for="option in sortOptions"
@@ -154,11 +146,7 @@ function reset() {
                     @click="chooseSort(option.value)"
                 >
                     <template #append>
-                        <v-icon
-                            v-if="selectedSort === option.value"
-                            size="18"
-                            color="primary"
-                        >
+                        <v-icon v-if="selectedSort === option.value" size="18" color="primary">
                             mdi-check
                         </v-icon>
                     </template>
@@ -176,11 +164,7 @@ function reset() {
                         @click="chooseDirection(d.value)"
                     >
                         <template #append>
-                            <v-icon
-                                v-if="sortDirection === d.value"
-                                size="18"
-                                color="primary"
-                            >
+                            <v-icon v-if="sortDirection === d.value" size="18" color="primary">
                                 mdi-check
                             </v-icon>
                         </template>
@@ -201,15 +185,8 @@ function reset() {
     </v-menu>
 
     <!-- Mobile: bottom sheet with large tap targets -->
-    <v-bottom-sheet
-        v-if="mobile"
-        v-model="sheetOpen"
-    >
-        <v-card
-            class="pb-4"
-            rounded="t-xl"
-            data-testid="list-sort-sheet"
-        >
+    <v-bottom-sheet v-if="mobile" v-model="sheetOpen">
+        <v-card class="pb-4" rounded="t-xl" data-testid="list-sort-sheet">
             <div class="d-flex justify-center pt-2 pb-1">
                 <div class="sheet-handle" />
             </div>
@@ -227,11 +204,7 @@ function reset() {
                     Reset
                 </v-btn>
             </div>
-            <v-list
-                role="radiogroup"
-                aria-label="Sort by"
-                class="py-0"
-            >
+            <v-list role="radiogroup" aria-label="Sort by" class="py-0">
                 <v-list-item
                     v-for="option in sortOptions"
                     :key="option.value"
@@ -244,21 +217,18 @@ function reset() {
                     @click="chooseSort(option.value)"
                 >
                     <template #append>
-                        <v-icon
-                            :color="selectedSort === option.value ? 'primary' : undefined"
-                        >
-                            {{ selectedSort === option.value ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank' }}
+                        <v-icon :color="selectedSort === option.value ? 'primary' : undefined">
+                            {{
+                                selectedSort === option.value
+                                    ? 'mdi-radiobox-marked'
+                                    : 'mdi-radiobox-blank'
+                            }}
                         </v-icon>
                     </template>
                 </v-list-item>
             </v-list>
-            <div
-                v-if="directions.length"
-                class="px-5 pt-3"
-            >
-                <div class="text-subtitle-2 font-weight-bold mb-2">
-                    Order
-                </div>
+            <div v-if="directions.length" class="px-5 pt-3">
+                <div class="text-subtitle-2 font-weight-bold mb-2">Order</div>
                 <div
                     class="sheet-segment d-flex pa-1 rounded-lg"
                     role="radiogroup"
@@ -306,7 +276,10 @@ function reset() {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    transition:
+        background-color 0.15s,
+        color 0.15s,
+        border-color 0.15s;
 }
 
 .sort-chip:hover {
@@ -325,7 +298,11 @@ function reset() {
 }
 
 .sort-chip--active:hover {
-    background: color-mix(in srgb, rgb(var(--v-theme-primary-container)) 85%, rgb(var(--v-theme-primary)));
+    background: color-mix(
+        in srgb,
+        rgb(var(--v-theme-primary-container)) 85%,
+        rgb(var(--v-theme-primary))
+    );
 }
 
 .sheet-handle {

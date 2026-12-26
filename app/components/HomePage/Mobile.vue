@@ -22,7 +22,7 @@ const initials = computed(
             .split(/[\s._-]+/)
             .filter(Boolean)
             .slice(0, 2)
-            .map(part => part[0]?.toUpperCase())
+            .map((part) => part[0]?.toUpperCase())
             .join('') || '?',
 );
 
@@ -31,46 +31,46 @@ const dateStr = computed(() =>
 );
 
 const openTodayTodos = computed(() =>
-    listsStore.todaysTodos.filter(todo => !isTodoClosed(todo.status)),
+    listsStore.todaysTodos.filter((todo) => !isTodoClosed(todo.status)),
 );
 const doneTodos = computed(() =>
-    listsStore.todaysTodos.filter(todo => isTodoClosed(todo.status)),
+    listsStore.todaysTodos.filter((todo) => isTodoClosed(todo.status)),
 );
 
 type TileKey = 'today' | 'overdue' | 'recent' | 'done';
 
-const tiles = computed<{ key: TileKey; label: string; icon: string; color: string; count: number }[]>(
-    () => [
-        {
-            key: 'today',
-            label: 'Today',
-            icon: 'mdi-calendar-today',
-            color: 'primary',
-            count: openTodayTodos.value.length,
-        },
-        {
-            key: 'overdue',
-            label: 'Overdue',
-            icon: 'mdi-clock-alert-outline',
-            color: 'error',
-            count: listsStore.openOverdueTodos.length,
-        },
-        {
-            key: 'recent',
-            label: 'Recent',
-            icon: 'mdi-history',
-            color: 'secondary',
-            count: listsStore.recentTodos.length,
-        },
-        {
-            key: 'done',
-            label: 'Done today',
-            icon: 'mdi-check-circle-outline',
-            color: 'success',
-            count: doneTodos.value.length,
-        },
-    ],
-);
+const tiles = computed<
+    { key: TileKey; label: string; icon: string; color: string; count: number }[]
+>(() => [
+    {
+        key: 'today',
+        label: 'Today',
+        icon: 'mdi-calendar-today',
+        color: 'primary',
+        count: openTodayTodos.value.length,
+    },
+    {
+        key: 'overdue',
+        label: 'Overdue',
+        icon: 'mdi-clock-alert-outline',
+        color: 'error',
+        count: listsStore.openOverdueTodos.length,
+    },
+    {
+        key: 'recent',
+        label: 'Recent',
+        icon: 'mdi-history',
+        color: 'secondary',
+        count: listsStore.recentTodos.length,
+    },
+    {
+        key: 'done',
+        label: 'Done today',
+        icon: 'mdi-check-circle-outline',
+        color: 'success',
+        count: doneTodos.value.length,
+    },
+]);
 
 // The tile whose todos are shown under the grid; remembered between visits.
 const STORAGE_KEY = 'home-mobile-selected-tile';
@@ -78,12 +78,12 @@ const selected = ref<TileKey>('today');
 
 onMounted(() => {
     const stored = localStorage.getItem(STORAGE_KEY) as TileKey | null;
-    if (stored && tiles.value.some(tile => tile.key === stored)) selected.value = stored;
+    if (stored && tiles.value.some((tile) => tile.key === stored)) selected.value = stored;
 });
 
-watch(selected, key => localStorage.setItem(STORAGE_KEY, key));
+watch(selected, (key) => localStorage.setItem(STORAGE_KEY, key));
 
-const selectedTile = computed(() => tiles.value.find(tile => tile.key === selected.value)!);
+const selectedTile = computed(() => tiles.value.find((tile) => tile.key === selected.value)!);
 
 function newList() {
     dialog.value = { open: true, page: 'list' };
@@ -95,9 +95,7 @@ function newList() {
         <!-- Title row -->
         <div class="d-flex align-center justify-space-between px-4 pt-4">
             <div>
-                <h1 class="mobile-home__title">
-                    My Tasks
-                </h1>
+                <h1 class="mobile-home__title">My Tasks</h1>
                 <div class="text-caption text-secondary">
                     {{ dateStr }}
                 </div>
@@ -117,14 +115,8 @@ function newList() {
 
         <!-- Search -->
         <div class="px-4 pt-3 pb-4">
-            <NuxtLink
-                to="/search"
-                class="mobile-home__search"
-                data-testid="home-search"
-            >
-                <v-icon size="20">
-                    mdi-magnify
-                </v-icon>
+            <NuxtLink to="/search" class="mobile-home__search" data-testid="home-search">
+                <v-icon size="20"> mdi-magnify </v-icon>
                 Search
             </NuxtLink>
         </div>
@@ -137,7 +129,10 @@ function newList() {
                     :key="tile.key"
                     type="button"
                     class="tile"
-                    :class="{ 'tile--selected': selected === tile.key, 'tile--alert': tile.key === 'overdue' && tile.count }"
+                    :class="{
+                        'tile--selected': selected === tile.key,
+                        'tile--alert': tile.key === 'overdue' && tile.count,
+                    }"
                     :style="{
                         '--tile-accent': `rgb(var(--v-theme-${tile.color}))`,
                         '--tile-on-accent': `rgb(var(--v-theme-on-${tile.color}))`,
@@ -152,10 +147,9 @@ function newList() {
                                 {{ tile.icon }}
                             </v-icon>
                         </span>
-                        <span
-                            class="tile__count"
-                            data-testid="home-tile-count"
-                        >{{ tile.count }}</span>
+                        <span class="tile__count" data-testid="home-tile-count">{{
+                            tile.count
+                        }}</span>
                     </span>
                     <span class="tile__label">{{ tile.label }}</span>
                 </button>
@@ -187,14 +181,9 @@ function newList() {
             <v-divider class="my-3" />
 
             <!-- My Lists -->
-            <section
-                aria-label="My lists"
-                data-testid="home-lists"
-            >
+            <section aria-label="My lists" data-testid="home-lists">
                 <div class="d-flex align-center justify-space-between px-4">
-                    <h2 class="mobile-home__section-title">
-                        My Lists
-                    </h2>
+                    <h2 class="mobile-home__section-title">My Lists</h2>
                     <v-btn
                         icon="mdi-plus"
                         variant="text"
@@ -204,10 +193,7 @@ function newList() {
                         @click="newList"
                     />
                 </div>
-                <v-list
-                    class="bg-transparent px-2 py-0"
-                    density="comfortable"
-                >
+                <v-list class="bg-transparent px-2 py-0" density="comfortable">
                     <v-list-item
                         v-for="list in listsStore.lists"
                         :key="list.id"
@@ -216,10 +202,7 @@ function newList() {
                         data-testid="home-list-row"
                     >
                         <template #prepend>
-                            <v-icon
-                                color="secondary"
-                                size="20"
-                            >
+                            <v-icon color="secondary" size="20">
                                 {{ list.icon || 'mdi-format-list-checks' }}
                             </v-icon>
                         </template>
@@ -236,10 +219,7 @@ function newList() {
                         </template>
                     </v-list-item>
                 </v-list>
-                <p
-                    v-if="!listsStore.lists.length"
-                    class="text-body-2 text-secondary px-4"
-                >
+                <p v-if="!listsStore.lists.length" class="text-body-2 text-secondary px-4">
                     No lists yet. Tap + to make one.
                 </p>
             </section>

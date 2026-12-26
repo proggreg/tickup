@@ -6,10 +6,10 @@ const { isTodoClosed } = useTodoStatus();
 const { user } = useCurrentUser();
 
 const todayCount = computed(
-    () => listsStore.todaysTodos.filter(todo => !isTodoClosed(todo.status)).length,
+    () => listsStore.todaysTodos.filter((todo) => !isTodoClosed(todo.status)).length,
 );
 const doneCount = computed(
-    () => listsStore.todaysTodos.filter(todo => isTodoClosed(todo.status)).length,
+    () => listsStore.todaysTodos.filter((todo) => isTodoClosed(todo.status)).length,
 );
 
 const greetingWord = computed(() => {
@@ -27,7 +27,7 @@ const displayName = computed(() => {
 const dateSubtitle = computed(() => {
     const d = new Date();
     const opts: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' };
-    return d.toLocaleDateString('en-GB', opts) + ' · here\'s where things stand.';
+    return d.toLocaleDateString('en-GB', opts) + " · here's where things stand.";
 });
 
 onBeforeMount(() => {
@@ -40,9 +40,7 @@ onBeforeMount(() => {
         <div class="dash-inner">
             <!-- Greeting -->
             <div>
-                <h1 class="dash-h1">
-                    {{ greetingWord }}, {{ displayName }}
-                </h1>
+                <h1 class="dash-h1">{{ greetingWord }}, {{ displayName }}</h1>
                 <p class="dash-sub">
                     {{ dateSubtitle }}
                 </p>
@@ -121,21 +119,11 @@ onBeforeMount(() => {
                     color="success"
                     :count="doneCount"
                 >
-                    <div
-                        v-if="doneCount === 0"
-                        class="done-empty"
-                    >
+                    <div v-if="doneCount === 0" class="done-empty">
                         <div class="done-empty-icon">
-                            <v-icon
-                                color="success"
-                                :size="26"
-                            >
-                                mdi-check
-                            </v-icon>
+                            <v-icon color="success" :size="26"> mdi-check </v-icon>
                         </div>
-                        <div class="done-empty-title">
-                            All caught up
-                        </div>
+                        <div class="done-empty-title">All caught up</div>
                         <div class="done-empty-body">
                             Nothing closed yet today. Finished tasks will show up here.
                         </div>
@@ -154,7 +142,11 @@ onBeforeMount(() => {
 .dash-page {
     padding: 26px 30px 40px;
     /* A touch darker than the theme background so the white cards lift off it. */
-    background: color-mix(in srgb, rgb(var(--v-theme-background)) 95%, rgb(var(--v-theme-secondary)));
+    background: color-mix(
+        in srgb,
+        rgb(var(--v-theme-background)) 95%,
+        rgb(var(--v-theme-secondary))
+    );
     min-height: 100%;
 }
 
