@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { ComponentPublicInstance } from 'vue';
-
 const { tasks } = defineProps<{ tasks: Task[] }>();
 
 /** The selected day. The month shown is always the one it is in. */
@@ -33,14 +31,6 @@ const title = computed(() => {
     }
     return date.value.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 });
-
-// The day's tasks are often below the fold, so "+N more" has to bring them into view.
-const dayTasks = useTemplateRef<ComponentPublicInstance>('dayTasks');
-async function showDay(day: Date) {
-    date.value = day;
-    await nextTick();
-    dayTasks.value?.$el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
 
 async function moveTask(task: Task, day: Date) {
     try {
@@ -114,9 +104,8 @@ async function moveTask(task: Task, day: Date) {
                 class="mb-5"
                 @open-task="openTodo"
                 @move-task="moveTask"
-                @show-day="showDay"
             />
-            <CalendarDayTasks ref="dayTasks" :date="date" :tasks="selectedTasks" />
+            <CalendarDayTasks :date="date" :tasks="selectedTasks" />
         </template>
     </div>
 </template>

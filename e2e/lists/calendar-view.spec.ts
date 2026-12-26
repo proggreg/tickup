@@ -55,11 +55,13 @@ test.describe('List calendar view', () => {
             await expect(day.getByTestId('calendar-task')).toHaveCount(3);
             await expect(day).not.toContainText('Closed');
             await day.getByRole('button', { name: '+2 more' }).click();
+            await expect(day.getByTestId('calendar-task')).toHaveCount(5);
+            await expect(day).toContainText(`Closed ${id}`);
+            await day.getByRole('button', { name: 'Show less' }).click();
+            await expect(day.getByTestId('calendar-task')).toHaveCount(3);
         }
 
         await expect(dayTasks.getByTestId('todo-title')).toHaveCount(5);
-        // On desktop the list starts below the fold, so "+N more" has to scroll to it.
-        if (!isMobile) await expect(dayTasks.getByTestId('todo-title').first()).toBeInViewport();
         await expect(dayTasks).toContainText(`Closed ${id}`);
         await expect(page.getByTestId('calendar')).not.toContainText(`Undated ${id}`);
     });

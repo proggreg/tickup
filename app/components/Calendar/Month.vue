@@ -5,7 +5,6 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const { tasksByDay } = defineProps<{ tasksByDay: Map<string, Task[]> }>();
 const emit = defineEmits<{
     openTask: [task: Task];
-    showDay: [day: Date];
     moveTask: [task: Task, day: Date];
 }>();
 const date = defineModel<Date>('date', { required: true });
@@ -15,10 +14,15 @@ const { smAndDown } = useDisplay();
 const todayKey = localDayKey(new Date())!;
 const selectedKey = computed(() => localDayKey(date.value));
 
+// The busy day showing all its tasks instead of the first few.
+const expandedKey = ref<string | null>(null);
+
 const days = computed(() =>
     monthGridDays(date.value).map((day) => {
         const key = localDayKey(day)!;
         const tasks = tasksByDay.get(key) ?? [];
+        const busy = tasks.length > MAX_TASKS;
+        const expanded = busy && key === expandedKey.value;
         const count = `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`;
         const name = day.toLocaleDateString('en-GB', {
             weekday: 'long',
@@ -29,8 +33,10 @@ const days = computed(() =>
             key,
             day,
             tasks,
-            visible: tasks.slice(0, MAX_TASKS),
-            hidden: Math.max(0, tasks.length - MAX_TASKS),
+            busy,
+            expanded,
+            visible: expanded ? tasks : tasks.slice(0, MAX_TASKS),
+            hidden: tasks.length - MAX_TASKS,
             name,
             label: `${name}, ${count}`,
             outside: day.getMonth() !== date.value.getMonth(),
@@ -129,14 +135,19 @@ function onDrop(event: { added?: { element: Task } }, day: Date) {
                     </template>
                     <template #footer>
                         <button
-                            v-if="cell.hidden"
+                            v-if="cell.busy"
                             type="button"
                             class="text-caption text-start font-weight-bold text-medium-emphasis px-2"
-                            :aria-label="`+${cell.hidden} more on ${cell.name}`"
+                            :aria-expanded="cell.expanded"
+                            :aria-label="
+                                cell.expanded
+                                    ? `Show less on ${cell.name}`
+                                    : `+${cell.hidden} more on ${cell.name}`
+                            "
                             data-testid="calendar-more"
-                            @click.stop="$emit('showDay', cell.day)"
+                            @click="expandedKey = cell.expanded ? null : cell.key"
                         >
-                            +{{ cell.hidden }} more
+                            {{ cell.expanded ? 'Show less' : `+${cell.hidden} more` }}
                         </button>
                     </template>
                 </draggable>
