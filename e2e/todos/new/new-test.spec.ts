@@ -31,7 +31,9 @@ test.describe('Create Todo', () => {
 
         const responsePromise = page.waitForResponse('**/api/todo');
         await newTodoInput.press('Enter');
-        await responsePromise;
+        const response = await responsePromise;
+        const created: Todo = await response.json();
+        expect(created.dueDate).toBeFalsy();
 
         await page.reload();
         await page.waitForLoadState('networkidle');

@@ -202,7 +202,10 @@ export const useListsStore = defineStore('lists', {
             }
         },
         setNewTodoDueDate(todo: Task) {
-            if (!todo.dueDate) {
+            // Only todos added outside a list page (e.g. the homepage) default to today, because
+            // the homepage only shows todos that have a due date.
+            const isOnListPage = useRoute().path.startsWith('/list/');
+            if (!todo.dueDate && !isOnListPage) {
                 todo.dueDate = new Date();
             }
         },

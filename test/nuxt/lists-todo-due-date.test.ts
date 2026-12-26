@@ -1,9 +1,14 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { createPinia, setActivePinia } from 'pinia';
 import { useListsStore } from '../../app/stores/lists';
 
+const { route } = vi.hoisted(() => ({ route: { path: '/', params: {} } }));
+mockNuxtImport('useRoute', () => () => route);
+
 describe('lists store - setTodoDetails', () => {
     beforeEach(() => {
+        route.path = '/';
         setActivePinia(createPinia());
     });
 
@@ -24,6 +29,27 @@ describe('lists store - setTodoDetails', () => {
     });
 
     it('preserves an already chosen due date', () => {
+        const store = useListsStore();
+        const chosen = new Date('2030-01-01T00:00:00Z');
+        const todo = { name: 'Test todo', dueDate: chosen } as Task;
+
+        store.setTodoDetails(todo);
+
+        expect(todo.dueDate).toBe(chosen);
+    });
+
+    it('leaves the due date empty when creating a todo on a list page', () => {
+        route.path = '/list/2';
+        const store = useListsStore();
+        const todo = { name: 'Test todo' } as Task;
+
+        store.setTodoDetails(todo);
+
+        expect(todo.dueDate).toBeUndefined();
+    });
+
+    it('preserves a chosen due date on a list page', () => {
+        route.path = '/list/2';
         const store = useListsStore();
         const chosen = new Date('2030-01-01T00:00:00Z');
         const todo = { name: 'Test todo', dueDate: chosen } as Task;
