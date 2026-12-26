@@ -7,7 +7,9 @@ export class TaskService {
     }
 
     async create(task: Task) {
-        return await this.supabase.from('Todos').insert([task]).select();
+        // The status column has no default, so API and MCP callers that omit it would store null.
+        const newTask = { status: 'Open', ...task };
+        return await this.supabase.from('Todos').insert([newTask]).select();
     }
 
     async update(id: string | number, updates: Partial<Task>) {

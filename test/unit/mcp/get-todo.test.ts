@@ -24,7 +24,7 @@ describe('get_todo MCP tool', () => {
         expect(todo).toMatchObject({
             id: newTodo.id,
             name: newTodo.name,
-            status: null,
+            status: 'Open',
             userId: expect.any(String),
         });
     });
@@ -42,7 +42,7 @@ describe('get_todo MCP tool', () => {
         expect(todo).toMatchObject({
             id: newTodo.id,
             name,
-            status: null,
+            status: 'Open',
             userId: expect.any(String),
         });
     });
@@ -78,7 +78,7 @@ describe('get_todo MCP tool', () => {
         expect(todo).toMatchObject({
             id: newTodo.id,
             githubBranchName: branchName,
-            status: null,
+            status: 'Open',
             userId: expect.any(String),
         });
     });
