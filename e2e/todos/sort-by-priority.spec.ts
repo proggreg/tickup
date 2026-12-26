@@ -56,6 +56,7 @@ test.describe('Sort list by priority', () => {
     test('Default restores the original order and the order labels match the list', async ({
         listAPI,
         page,
+        isMobile,
     }) => {
         const list = await listAPI.new({
             name: `Sort Default List ${uuidv4()}`,
@@ -96,7 +97,8 @@ test.describe('Sort list by priority', () => {
         await expect(titles.first()).toHaveText(highName);
         await expect(chip).toHaveAccessibleName('Sorted by Priority, High → Low');
 
-        await chip.click();
+        // The phone sheet stays open after picking a field; the desktop menu closes.
+        if (!isMobile) await chip.click();
         await page.getByTestId('list-sort-direction-ascending').click();
         await expect(titles.first()).toHaveText(lowName);
         await expect(chip).toHaveAccessibleName('Sorted by Priority, Low → High');

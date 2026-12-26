@@ -27,9 +27,14 @@ test.describe('List page title', () => {
         await page.getByTestId('list-title').click();
         const input = page.getByTestId('list-title-input').locator('input');
         await input.fill(newName);
+        const saved = page.waitForResponse(
+            r => r.url().endsWith(`/api/list/${list.id}`) && r.request().method() === 'PUT',
+        );
         await input.press('Enter');
 
         await expect(page.getByRole('heading', { level: 1, name: newName })).toBeVisible();
+        // The new name shows before it is saved, and reloading would cancel the save.
+        await saved;
         await page.reload();
         await expect(page.getByRole('heading', { level: 1, name: newName })).toBeVisible();
     });

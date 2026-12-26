@@ -26,7 +26,7 @@ test.describe('Board column height', () => {
 
         await page.goto(`/list/${list.id}`);
         await page.waitForLoadState('networkidle');
-        await page.getByRole('button', { name: 'Board' }).click();
+        await page.getByRole('button', { name: 'Board', exact: true }).click();
 
         const lane = page.getByTestId('board-column').filter({ has: page.locator('.status-pill', { hasText: 'Open' }) });
         await expect(lane.locator('.todo-card')).toHaveCount(25);

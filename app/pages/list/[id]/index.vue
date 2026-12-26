@@ -3,8 +3,12 @@ const listsStore = useListsStore();
 const currentView = ref<View>('list');
 const newTodoName = ref('');
 
+// Until this list has loaded, currentList is empty or still the previous list.
+const listReady = ref(false);
+
 onBeforeMount(async () => {
     await listsStore.getCurrentList();
+    listReady.value = true;
     const defaultView = listsStore.currentList?.defaultView;
     if (defaultView && views.some(v => v.key === defaultView)) {
         currentView.value = defaultView;
@@ -116,6 +120,7 @@ const views: { key: View; icon: string; label: string }[] = [
                                     class="list-title-btn d-flex align-center ga-2"
                                     title="Rename list"
                                     data-testid="list-title"
+                                    :disabled="!listReady"
                                     @click="startRename"
                                 >
                                     <span class="list-title-text">{{ listsStore.currentList?.name }}</span>

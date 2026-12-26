@@ -42,7 +42,7 @@ test.describe('Mobile homepage', () => {
         await overdueTile.click();
         await expect(overdueTile).toHaveAttribute('aria-pressed', 'true');
         await expect(page.getByTestId('home-selected-section').getByRole('heading', { name: 'Overdue' })).toBeVisible();
-        await expect(page.getByTestId('todo-title').filter({ hasText: overdueName })).toBeVisible();
+        await expect(page.getByTestId('home-selected-section').getByText(overdueName)).toBeVisible();
 
         const listRow = page.getByTestId('home-list-row').filter({ hasText: list.name });
         await expect(listRow.getByTestId('home-list-count')).toHaveText('1');
