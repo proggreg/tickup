@@ -21,6 +21,7 @@ export default defineEventHandler(async (event) => {
             // Transform snake_case fields to camelCase for API response
             return (data || []).map((todo) => ({
                 ...todo,
+                startDate: todo.start_date,
                 dueDate: todo.due_date,
                 completedDate: todo.completed_date,
                 userId: todo.user_id,

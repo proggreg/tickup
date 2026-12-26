@@ -65,6 +65,7 @@ export type Database = {
                     parent_id: number | null;
                     priority: string | null;
                     priority_lev: string | null;
+                    start_date: string | null;
                     status: string | null;
                     type: string | null;
                     updated_at: string | null;
@@ -93,6 +94,7 @@ export type Database = {
                     parent_id?: number | null;
                     priority?: string | null;
                     priority_lev?: string | null;
+                    start_date?: string | null;
                     status?: string | null;
                     type?: string | null;
                     updated_at?: string | null;
@@ -121,6 +123,7 @@ export type Database = {
                     parent_id?: number | null;
                     priority?: string | null;
                     priority_lev?: string | null;
+                    start_date?: string | null;
                     status?: string | null;
                     type?: string | null;
                     updated_at?: string | null;

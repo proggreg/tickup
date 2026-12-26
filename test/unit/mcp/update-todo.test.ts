@@ -79,6 +79,28 @@ describe('update_todo MCP tool', () => {
         expect(text).not.toContain('invalid_type');
     });
 
+    mcpTest('should set start_date, and clear it with null', async ({ client }) => {
+        const created = firstItem(
+            await client.callTool({
+                name: 'create_todo',
+                arguments: { name: 'Start Date Test Todo' },
+            }),
+        );
+        const id = String(created.id);
+
+        const set = await client.callTool({
+            name: 'update_todo',
+            arguments: { id, start_date: '2026-06-10' },
+        });
+        expect(String(firstItem(set).start_date)).toContain('2026-06-10');
+
+        const cleared = await client.callTool({
+            name: 'update_todo',
+            arguments: { id, start_date: null },
+        });
+        expect(firstItem(cleared).start_date).toBeNull();
+    });
+
     mcpTest('should persist description field when updating a todo', async ({ client }) => {
         const createResult = await client.callTool({
             name: 'create_todo',

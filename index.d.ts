@@ -10,7 +10,9 @@ declare global {
         name: string;
         status?: string;
         id?: string;
-        dueDate?: string;
+        /** When work begins. Null once cleared. */
+        startDate?: string | null;
+        dueDate?: string | null;
         listId?: string;
         list?: List;
         desc?: string;

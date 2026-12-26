@@ -17,6 +17,11 @@ export default defineMcpTool({
             .union([z.string(), z.number()])
             .optional()
             .describe('Parent todo ID for subtasks'),
+        start_date: z
+            .string()
+            .nullable()
+            .optional()
+            .describe('When work on the todo begins (ISO 8601). Pass null to clear it.'),
         due_date: z.string().nullable().optional(),
         completed_date: z.string().nullable().optional(),
         notification_date_time: z.string().nullable().optional(),
