@@ -1,17 +1,8 @@
 <script setup lang="ts">
 const listsStore = useListsStore();
 const settingsStore = useSettingsStore();
-const { mobile } = useDisplay();
+const { openTodo } = useTodoActions();
 const props = defineProps<{ task: Task }>();
-
-function selectTodo(task: Task) {
-    listsStore.setCurrentTodo(task);
-    if (mobile.value) {
-        navigateTo(`/todo/${task.id}`);
-    } else {
-        listsStore.panelOpen = true;
-    }
-}
 
 function toggleTodo(task: Task) {
     task.status = task.status === 'Closed' ? 'Open' : 'Closed';
@@ -46,7 +37,7 @@ function relativeDue(dueDate: string, done: boolean): { text: string; overdue: b
         :class="{
             'task-row--selected': listsStore.currentTodo?.id === task.id && listsStore.panelOpen,
         }"
-        @click="selectTodo(task)"
+        @click="openTodo(task)"
     >
         <button
             class="task-check d-flex align-center justify-center flex-shrink-0"

@@ -1,7 +1,7 @@
 export { Task, Status, List };
 
 declare global {
-    type View = 'list' | 'table' | 'board';
+    type View = 'list' | 'table' | 'board' | 'calendar';
     type ListType = 'simple' | 'table' | '';
 
     interface Task {
