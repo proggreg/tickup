@@ -13,7 +13,7 @@ if (import.meta.client) {
 }
 
 // Two tabs either side of the + button; each side gets half the bar so the
-// button stays centred even though the sides hold different numbers of tabs.
+// button stays centred.
 const leftItems = [
     { key: 'home', label: 'Home', icon: 'mdi-home-outline', iconActive: 'mdi-home', to: '/' },
     {
@@ -26,6 +26,13 @@ const leftItems = [
 ];
 
 const rightItems = [
+    {
+        key: 'calendar',
+        label: 'Calendar',
+        icon: 'mdi-calendar-month-outline',
+        iconActive: 'mdi-calendar-month',
+        to: '/calendar',
+    },
     {
         key: 'account',
         label: 'Account',

@@ -14,6 +14,25 @@ export function localDayKey(value: Date | string | null | undefined): string | n
     return `${year}-${month}-${day}`;
 }
 
+/** Local midnight on a `YYYY-MM-DD` day, or null if it isn't a real date. */
+export function parseDayKey(key: unknown): Date | null {
+    if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+    const [year, month, day] = key.split('-').map(Number) as [number, number, number];
+    const date = new Date(year, month - 1, day);
+    // Date rolls 31 February over to March, so check it round-trips.
+    return localDayKey(date) === key ? date : null;
+}
+
+/** ISO bounds of consecutive days: the first day's start up to the end of the last. */
+export function daysRange(days: readonly Date[]): { start: string; end: string } {
+    const first = days[0]!;
+    const last = days.at(-1)!;
+    return {
+        start: new Date(first.getFullYear(), first.getMonth(), first.getDate()).toISOString(),
+        end: new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1).toISOString(),
+    };
+}
+
 /** Every day in the Monday-to-Sunday weeks that cover the month `date` is in. */
 export function monthGridDays(date: Date): Date[] {
     const year = date.getFullYear();

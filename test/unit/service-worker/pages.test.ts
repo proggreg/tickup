@@ -126,6 +126,7 @@ describe('service worker page caching', () => {
         expect(isAppPage(new URL('https://tickup.test/'))).toBe(true);
         expect(isAppPage(new URL('https://tickup.test/list/5'))).toBe(true);
         expect(isAppPage(new URL('https://tickup.test/todo/5'))).toBe(true);
+        expect(isAppPage(new URL('https://tickup.test/calendar?date=2026-12-26'))).toBe(true);
         expect(isAppPage(new URL('https://tickup.test/_nuxt/entry.js'))).toBe(false);
         expect(isAppPage(new URL('https://tickup.test/api/todos'))).toBe(false);
     });

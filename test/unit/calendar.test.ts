@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+    daysRange,
     groupTasksByDay,
     localDayKey,
     monthGridDays,
+    parseDayKey,
     shiftMonth,
 } from '../../app/utils/calendar';
 
@@ -72,6 +74,29 @@ describe('monthGridDays', () => {
             const days = keys(2026, month);
             expect(new Set(days).size).toBe(days.length);
         }
+    });
+});
+
+describe('parseDayKey', () => {
+    it('is local midnight on that day', () => {
+        expect(parseDayKey('2026-07-15')).toEqual(new Date(2026, 6, 15));
+    });
+
+    it('is null for anything that is not a real day', () => {
+        for (const key of ['2026-02-31', '2026-7-1', 'today', '', undefined, ['2026-07-15']]) {
+            expect(parseDayKey(key)).toBeNull();
+        }
+    });
+});
+
+describe('daysRange', () => {
+    it('runs from the first local midnight to the one after the last day', () => {
+        // The clocks go forward on 29 March 2026, so the end is in BST.
+        const days = [new Date(2026, 2, 28, 15), new Date(2026, 2, 29, 9)];
+        expect(daysRange(days)).toEqual({
+            start: '2026-03-28T00:00:00.000Z',
+            end: '2026-03-29T23:00:00.000Z',
+        });
     });
 });
 
