@@ -1,13 +1,17 @@
-import { serverSupabaseClient } from '#supabase/server';
 import { objectToCamel } from 'ts-case-convert';
-import { parseRange, resolveDayRange } from '~~/server/utils/dayRange';
-import { getTodosDueBetween } from '~~/server/utils/todosByDueDate';
+import { mcpSupabaseClient } from '../mcp/utils/auth';
+import { parseRange, resolveDayRange } from '../utils/dayRange';
+import { getTodosDueBetween } from '../utils/todosByDueDate';
+
+// A failed query must not look like an empty list.
+function loadFailed(error: unknown) {
+    console.error('Supabase error:', error);
+    return createError({ statusCode: 500, statusMessage: 'Failed to load todos' });
+}
 
 export default defineEventHandler(async (event) => {
     const query = getQuery(event);
 
-    // Outside the try below, which turns errors into an empty list: a calendar
-    // that failed to load must not look like one with no tasks.
     if (query.range) {
         const range = parseRange(query);
         if (!range) {
@@ -16,82 +20,65 @@ export default defineEventHandler(async (event) => {
                 statusMessage: 'start and end must be valid dates, with start before end',
             });
         }
-        const supabase = await serverSupabaseClient(event);
+        const supabase = await mcpSupabaseClient(event);
         const todos = await getTodosDueBetween(supabase, range);
         return todos.map((todo) => objectToCamel(todo));
     }
 
-    try {
-        const supabase = await serverSupabaseClient(event);
+    const supabase = await mcpSupabaseClient(event);
 
-        if (query.today) {
-            const { start, end } = resolveDayRange(query);
+    if (query.today) {
+        const { start, end } = resolveDayRange(query);
 
-            const { data, error } = await supabase
-                .from('Todos')
-                .select('*')
-                .gte('due_date', start)
-                .lt('due_date', end);
+        const { data, error } = await supabase
+            .from('Todos')
+            .select('*')
+            .gte('due_date', start)
+            .lt('due_date', end);
 
-            if (error) {
-                console.error('Supabase error:', error);
-                return [];
-            }
-
-            return (data || []).map((todo) => objectToCamel(todo));
-        }
-
-        if (query.recent) {
-            const { data, error } = await supabase
-                .from('Todos')
-                .select('*, Lists(id, name)')
-                .is('parent_id', null)
-                .order('updated_at', { ascending: false, nullsFirst: false })
-                .limit(25);
-
-            if (error) {
-                console.error('Supabase error:', error);
-                return [];
-            }
-
-            return (data || []).map(({ Lists, ...todo }) => ({
-                ...objectToCamel(todo),
-                list: Lists ? objectToCamel(Lists) : null,
-            }));
-        }
-
-        if (query.overdue) {
-            const { start } = resolveDayRange(query);
-
-            const { data, error } = await supabase
-                .from('Todos')
-                .select('*')
-                .lt('due_date', start)
-                .is('parent_id', null)
-                // A closed task isn't overdue. Matches isTodoClosed's closed/done,
-                // case-insensitive (but untrimmed). A plain neq would also drop null statuses,
-                // because NULL <> 'Closed' isn't true in SQL.
-                .or('status.is.null,and(status.not.ilike.closed,status.not.ilike.done)')
-                .order('due_date', { ascending: false });
-
-            if (error) {
-                console.error('Supabase error:', error);
-                return [];
-            }
-
-            return (data || []).map((todo) => objectToCamel(todo));
-        }
-
-        const { data, error } = await supabase.from('Todos').select('*').is('parent_id', null);
-
-        if (error) {
-            console.error('Supabase error:', error);
-            return [];
-        }
+        if (error) throw loadFailed(error);
 
         return (data || []).map((todo) => objectToCamel(todo));
-    } catch (error) {
-        console.error('Error fetching todos:', error);
-        return [];
     }
+
+    if (query.recent) {
+        const { data, error } = await supabase
+            .from('Todos')
+            .select('*, Lists(id, name)')
+            .is('parent_id', null)
+            .order('updated_at', { ascending: false, nullsFirst: false })
+            .limit(25);
+
+        if (error) throw loadFailed(error);
+
+        return (data || []).map(({ Lists, ...todo }) => ({
+            ...objectToCamel(todo),
+            list: Lists ? objectToCamel(Lists) : null,
+        }));
+    }
+
+    if (query.overdue) {
+        const { start } = resolveDayRange(query);
+
+        const { data, error } = await supabase
+            .from('Todos')
+            .select('*')
+            .lt('due_date', start)
+            .is('parent_id', null)
+            // A closed task isn't overdue. Matches isTodoClosed's closed/done,
+            // case-insensitive (but untrimmed). A plain neq would also drop null statuses,
+            // because NULL <> 'Closed' isn't true in SQL.
+            .or('status.is.null,and(status.not.ilike.closed,status.not.ilike.done)')
+            .order('due_date', { ascending: false });
+
+        if (error) throw loadFailed(error);
+
+        return (data || []).map((todo) => objectToCamel(todo));
+    }
+
+    const { data, error } = await supabase.from('Todos').select('*').is('parent_id', null);
+
+    if (error) throw loadFailed(error);
+
+    return (data || []).map((todo) => objectToCamel(todo));
 });
