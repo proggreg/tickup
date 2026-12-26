@@ -17,7 +17,10 @@ export default defineEventHandler(async (event) => {
             });
         }
         const supabase = await serverSupabaseClient(event);
-        const todos = await getTodosBetween(supabase, range);
+        const todos = await getTodosBetween(supabase, {
+            ...range,
+            inProgress: query.inProgress === 'true',
+        });
         return todos.map((todo) => objectToCamel(todo));
     }
 

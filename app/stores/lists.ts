@@ -436,7 +436,7 @@ export const useListsStore = defineStore('lists', {
             this.calendarRange = { start, end };
             const movesBefore = finishedMoves;
             const todos = await $fetch<Task[]>('/api/todos', {
-                query: { range: true, start, end },
+                query: { range: true, inProgress: true, start, end },
             });
             // Another month may have been asked for while this one was loading.
             if (this.calendarRange.start !== start || this.calendarRange.end !== end) return;

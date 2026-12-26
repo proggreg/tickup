@@ -92,6 +92,12 @@ describe('get_todos MCP tool', () => {
             const id = crypto.randomUUID();
             await createTodo({ name: `start-${id}`, dueDate: '2031-03-01T00:00:00.000Z' });
             await createTodo({ name: `end-${id}`, dueDate: '2031-03-02T00:00:00.000Z' });
+            // In progress during the range, but not due in it.
+            await createTodo({
+                name: `running-${id}`,
+                startDate: '2031-02-20T00:00:00.000Z',
+                dueDate: '2031-03-09T00:00:00.000Z',
+            });
 
             const result = await client.callTool({
                 name: 'get_todos',
