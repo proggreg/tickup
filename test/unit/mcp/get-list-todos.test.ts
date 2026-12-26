@@ -1,5 +1,11 @@
 import { describe, expect } from 'vitest';
-import { mcpTest } from '../fixtures/mcp';
+import {
+    bearerTest,
+    createListViaTool,
+    createTodoViaTool,
+    mcpTest,
+    parseToolResult,
+} from '../fixtures/mcp';
 
 describe('get_list_todos MCP tool', () => {
     mcpTest('should list tools and find get_list_todos', async ({ client }) => {
@@ -111,5 +117,19 @@ describe('get_list_todos MCP tool', () => {
         // Response should have valid content type
         const textContent = content[0] as Record<string, unknown>;
         expect(textContent.type).toBe('text');
+    });
+});
+
+// Regression: OAuth connectors send no session cookie, so this ran as an anonymous user and
+// row-level security silently matched no rows.
+describe('get_list_todos MCP tool with bearer token only', () => {
+    bearerTest('returns the todos without a session cookie', async ({ client }) => {
+        const listId = await createListViaTool(client);
+        const todoId = await createTodoViaTool(client, listId);
+
+        const result = await client.callTool({ name: 'get_list_todos', arguments: { listId } });
+
+        const todos = parseToolResult<{ id: number }[]>(result);
+        expect(todos.map(({ id }) => String(id))).toEqual([todoId]);
     });
 });

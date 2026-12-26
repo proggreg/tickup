@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
 
 interface MCPTestContext {
-    /** Set to false to authenticate like OAuth connectors do: bearer token only, no cookie. */
+    /** Whether to send the Supabase session cookie alongside the bearer token. */
     sendSessionCookie: boolean;
     client: Client;
     userId: string;
@@ -184,3 +184,28 @@ export const mcpTest = test.extend<MCPTestContext>({
         await use(deleteTodo);
     },
 });
+
+/** Authenticates like OAuth connectors do: bearer token only, no session cookie. */
+export const bearerTest = mcpTest.extend({ sendSessionCookie: false });
+
+/** Asserts that a tool call succeeded and returns its parsed JSON content. */
+export function parseToolResult<T>(result: unknown): T {
+    const { isError, content } = result as { isError?: boolean; content: { text: string }[] };
+    if (isError) throw new Error(`Tool call failed: ${content[0]?.text}`);
+    return JSON.parse(content[0].text) as T;
+}
+
+export async function createListViaTool(client: Client): Promise<string> {
+    const name = `Bearer List ${crypto.randomUUID()}`;
+    const result = await client.callTool({ name: 'create_list', arguments: { name } });
+    return String(parseToolResult<{ id: number }>(result).id);
+}
+
+export async function createTodoViaTool(client: Client, listId: string): Promise<string> {
+    const name = `Bearer Todo ${crypto.randomUUID()}`;
+    const result = await client.callTool({
+        name: 'create_todo',
+        arguments: { name, list_id: listId },
+    });
+    return String(parseToolResult<{ id: number }[]>(result)[0].id);
+}
