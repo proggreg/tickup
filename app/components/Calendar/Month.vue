@@ -97,19 +97,11 @@ function onDrop(event: { added?: { element: Task } }, day: Date) {
                     </v-chip>
                 </div>
 
-                <!-- force-fallback: Firefox can't natively drag a <button>. The touch delay
-                     keeps scrolling usable on large tablets. -->
                 <draggable
                     :model-value="cell.visible"
                     item-key="id"
-                    group="calendar"
+                    v-bind="CALENDAR_DRAG_OPTIONS"
                     :disabled="smAndDown"
-                    :sort="false"
-                    :force-fallback="true"
-                    :fallback-on-body="true"
-                    :fallback-tolerance="4"
-                    :delay="200"
-                    :delay-on-touch-only="true"
                     class="d-none d-md-flex flex-column flex-grow-1 ga-1 mt-1"
                     @change="onDrop($event, cell.day)"
                 >

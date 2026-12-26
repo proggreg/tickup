@@ -5,7 +5,7 @@ const listsStore = useListsStore();
 const route = useRoute();
 const router = useRouter();
 
-// Kept in the URL so that Back from a task returns to the same day.
+// Both kept in the URL so that Back from a task returns to the same view.
 const date = computed<Date>({
     get: () => parseDayKey(route.query.date) ?? new Date(),
     set: (day) => {
@@ -13,13 +13,20 @@ const date = computed<Date>({
     },
 });
 
-// The whole visible grid, which includes days from the months either side.
-const range = computed(() => daysRange(monthGridDays(date.value)));
+const range = computed<CalendarRange>({
+    get: () => CALENDAR_RANGES.find(r => r === route.query.range) ?? 'month',
+    set: (value) => {
+        router.replace({ query: { ...route.query, range: value } });
+    },
+});
+
+// Everything on screen: a month's grid includes days from the months either side.
+const bounds = computed(() => daysRange(visibleDays(date.value, range.value)));
 const status = ref<'loading' | 'ready' | 'error'>('loading');
 
 async function load() {
-    const { start, end } = range.value;
-    const isCurrent = () => range.value.start === start && range.value.end === end;
+    const { start, end } = bounds.value;
+    const isCurrent = () => bounds.value.start === start && bounds.value.end === end;
     status.value = 'loading';
     try {
         await listsStore.getCalendarTodos(start, end);
@@ -31,7 +38,7 @@ async function load() {
 }
 
 onMounted(load);
-watch(() => [range.value.start, range.value.end].join(), load);
+watch(() => [bounds.value.start, bounds.value.end].join(), load);
 </script>
 
 <template>
@@ -70,6 +77,7 @@ watch(() => [range.value.start, range.value.end].join(), load);
                         />
                         <Calendar
                             v-model:date="date"
+                            v-model:range="range"
                             :tasks="listsStore.calendarTodos"
                         />
                     </div>

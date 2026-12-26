@@ -2,7 +2,7 @@
 title: Lists Store
 type: store
 file: app/stores/lists.ts
-updated: 2026-07-26
+updated: 2026-12-26
 ---
 
 # Lists Store (`useListsStore`)
@@ -22,6 +22,8 @@ The single central Pinia store. Owns virtually all app state. Defined in `app/st
   todaysTodos: Task[]    // todos due today
   overdueTodos: Task[]   // overdue todos
   recentTodos: Task[]    // recently created todos
+  calendarTodos: Task[]  // todos due in calendarRange, from every list
+  calendarRange          // { start, end } ISO strings last loaded, or null
   view: 'list' | 'board' // current view mode
   panelOpen: boolean     // is the todo detail panel open
 }
@@ -53,6 +55,8 @@ Initial state built by `createNewTodoState()` and `createNewListState()` helpers
 | `getTodaysTodos()` | `GET /api/todos?today=true` | Sets `todaysTodos` |
 | `getOverdueTodos()` | `GET /api/todos?overdue=true` | Sets `overdueTodos` |
 | `getRecentTodos()` | `GET /api/todos?recent=true` | Sets `recentTodos` |
+| `getCalendarTodos(start, end)` | `GET /api/todos?range=true` | Sets `calendarTodos`. Throws on failure; ignores a response if another range was asked for since |
+| `rescheduleTodo(todo, day)` | `PUT /api/todo/:id` | Optimistic: moves every loaded copy to that local day, keeping the time. Puts them back and throws on failure |
 | `debounceUpdateTodo` | — | Debounced version of `updateTodo` (200ms) |
 
 ### Subtask actions

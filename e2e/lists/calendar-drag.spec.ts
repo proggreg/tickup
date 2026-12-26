@@ -81,6 +81,23 @@ test.describe('Dragging a task on the calendar', () => {
         expect(todo.name).toBe(name);
     });
 
+    test('works between days in Week', async ({ page }) => {
+        const day = (n: number) =>
+            page.locator(
+                `[data-testid="calendar-day-tasks"][data-date="${localDayKey(dayInMonth(n))}"]`,
+            );
+        // A day either side of the 15th that is always in the same Monday-to-Sunday week.
+        const target = dayInMonth(15).getDay() === 0 ? 14 : 16;
+        await page.goto(`/calendar?date=${localDayKey(dayInMonth(15))}&range=week`);
+
+        await drag(page, day(15).getByText(name), day(target));
+        await expect(day(target).getByText(name)).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        await page.reload();
+        await expect(day(target).getByText(name)).toBeVisible();
+        await expect(day(15).getByText('No tasks due')).toBeVisible();
+    });
+
     test('moves it back and says so when saving fails', async ({ page }) => {
         await page.route(`**/api/todo/${todoId}`, route =>
             route.request().method() === 'PUT'

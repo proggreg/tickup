@@ -6,7 +6,10 @@ import {
     monthGridDays,
     moveToDay,
     parseDayKey,
+    shiftDate,
     shiftMonth,
+    visibleDays,
+    weekDays,
 } from '../../app/utils/calendar';
 
 const originalTz = process.env.TZ;
@@ -109,6 +112,47 @@ describe('shiftMonth', () => {
 
     it('stops at the last day of a shorter month', () => {
         expect(localDayKey(shiftMonth(new Date(2027, 0, 31), 1))).toBe('2027-02-28');
+    });
+});
+
+describe('weekDays', () => {
+    it('runs Monday to Sunday across a year end', () => {
+        const days = weekDays(new Date(2027, 0, 3)).map(localDayKey); // a Sunday
+        expect(days).toHaveLength(7);
+        expect(days[0]).toBe('2026-12-28');
+        expect(days[6]).toBe('2027-01-03');
+    });
+
+    it('has every day once when the clocks change', () => {
+        // The clocks go back on Sunday 25 October 2026.
+        expect(weekDays(new Date(2026, 9, 25, 12)).map(localDayKey)).toEqual(
+            [19, 20, 21, 22, 23, 24, 25].map(day => `2026-10-${day}`),
+        );
+    });
+});
+
+describe('visibleDays', () => {
+    it('is the month grid, the week or the day', () => {
+        const date = new Date(2026, 11, 26);
+        expect(visibleDays(date, 'month')).toEqual(monthGridDays(date));
+        expect(visibleDays(date, 'week')).toEqual(weekDays(date));
+        expect(visibleDays(date, 'day')).toEqual([date]);
+    });
+});
+
+describe('shiftDate', () => {
+    const shift = (day: string, range: CalendarRange, steps: number) =>
+        localDayKey(shiftDate(parseDayKey(day)!, range, steps));
+
+    it('moves by the range', () => {
+        expect(shift('2026-12-26', 'day', 1)).toBe('2026-12-27');
+        expect(shift('2026-12-26', 'week', 1)).toBe('2027-01-02');
+        expect(shift('2026-12-26', 'month', -1)).toBe('2026-11-26');
+    });
+
+    it('is not a day out after the clocks go back', () => {
+        expect(shift('2026-10-25', 'day', 1)).toBe('2026-10-26');
+        expect(shift('2026-10-24', 'week', 1)).toBe('2026-10-31');
     });
 });
 

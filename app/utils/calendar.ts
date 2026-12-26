@@ -1,3 +1,18 @@
+export const CALENDAR_RANGES: readonly CalendarRange[] = ['month', 'week', 'day'];
+
+/** Options for the `draggable`s that tasks are moved between. */
+export const CALENDAR_DRAG_OPTIONS = {
+    group: 'calendar',
+    sort: false,
+    // Firefox can't natively drag a <button>.
+    forceFallback: true,
+    fallbackOnBody: true,
+    fallbackTolerance: 4,
+    // Keeps scrolling by touch usable on large tablets.
+    delay: 200,
+    delayOnTouchOnly: true,
+};
+
 /**
  * The user's local calendar day as `YYYY-MM-DD`, or null for a missing or
  * invalid date. Never slice the ISO string instead: due dates are often stored
@@ -42,6 +57,29 @@ export function monthGridDays(date: Date): Date[] {
     const cells = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
 
     return Array.from({ length: cells }, (_, i) => new Date(year, month, 1 - leadingDays + i));
+}
+
+/** The Monday-to-Sunday week that `date` is in. */
+export function weekDays(date: Date): Date[] {
+    const monday = date.getDate() - ((date.getDay() + 6) % 7);
+    return Array.from(
+        { length: 7 },
+        (_, i) => new Date(date.getFullYear(), date.getMonth(), monday + i),
+    );
+}
+
+/** The days on screen when the calendar shows `range` around `date`. */
+export function visibleDays(date: Date, range: CalendarRange): Date[] {
+    if (range === 'day') return [date];
+    return range === 'week' ? weekDays(date) : monthGridDays(date);
+}
+
+/** `date` moved by a number of months, weeks or days. */
+export function shiftDate(date: Date, range: CalendarRange, steps: number): Date {
+    if (range === 'month') return shiftMonth(date, steps);
+    // Counts calendar days, not blocks of 24 hours, so clock changes don't shift it.
+    const days = range === 'week' ? steps * 7 : steps;
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
 /** The same day `months` away, or that month's last day when it is shorter. */

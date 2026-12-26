@@ -95,6 +95,56 @@ test.describe('Calendar page', () => {
         ).toBeVisible();
     });
 
+    test('week and day keep the date, and arrows move by that range', async ({ page }) => {
+        await createTodo(page, `On the day ${id}`);
+        await createTodo(page, `Same week ${id}`, listId, new Date(2031, 4, 18));
+        await page.goto(`/calendar?date=${dayKey}`);
+        const range = page.getByTestId('calendar-range');
+        const title = page.getByTestId('calendar-title');
+        const days = page.getByTestId('calendar-day-tasks');
+
+        await range.getByRole('button', { name: 'week' }).click();
+        await expect(days).toHaveCount(7);
+        await expect(title).toHaveText(/12\D+18 May 2031/);
+        await expect(days.nth(2)).toContainText(`On the day ${id}`);
+        await expect(days.nth(6)).toContainText(`Same week ${id}`);
+
+        await range.getByRole('button', { name: 'day' }).click();
+        await expect(days).toHaveCount(1);
+        await expect(days).toContainText('Wednesday 14 May');
+        await expect(days).toContainText(`On the day ${id}`);
+
+        await page.getByRole('button', { name: 'Next day' }).click();
+        await expect(days).toContainText('Thursday 15 May');
+        await expect(days).toContainText('No tasks due');
+
+        await range.getByRole('button', { name: 'week' }).click();
+        await page.getByRole('button', { name: 'Next week' }).click();
+        await expect(title).toHaveText(/19\D+25 May 2031/);
+
+        await page.reload();
+        await expect(title).toHaveText(/19\D+25 May 2031/);
+    });
+
+    test('a task in Day can be opened by keyboard', async ({ page, isMobile }) => {
+        await createTodo(page, `Keyboard ${id}`);
+        await page.goto(`/calendar?date=${dayKey}&range=day`);
+        await page.getByRole('button', { name: `Keyboard ${id}`, exact: true }).press('Enter');
+
+        if (isMobile) await expect(page).toHaveURL(/\/todo\/\d+/);
+        else await expect(page.getByRole('button', { name: 'Close panel' })).toBeVisible();
+    });
+
+    test('the calendar fits the screen in every range', async ({ page }) => {
+        for (const range of ['month', 'week', 'day']) {
+            await page.goto(`/calendar?date=${dayKey}&range=${range}`);
+            const box = (await page.getByTestId('calendar').boundingBox())!;
+            const controls = (await page.getByRole('button', { name: `Next ${range}` }).boundingBox())!;
+            expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+            expect(controls.x + controls.width).toBeLessThanOrEqual(box.x + box.width + 1);
+        }
+    });
+
     test('a failed load offers Retry instead of an empty calendar', async ({ page }) => {
         await createTodo(page, `After retry ${id}`);
         const isRange = (url: URL) =>

@@ -6,6 +6,9 @@ const { tasks } = defineProps<{ tasks: Task[] }>();
 /** The selected day. The month shown is always the one it is in. */
 const date = defineModel<Date>('date', { default: () => new Date() });
 
+/** How much is shown at once. */
+const range = defineModel<CalendarRange>('range', { default: 'month' });
+
 const listsStore = useListsStore();
 const { openTodo } = useTodoActions();
 const { notify } = useNotification();
@@ -20,9 +23,16 @@ const tasksByDay = computed(() =>
 );
 const selectedTasks = computed(() => tasksByDay.value.get(localDayKey(date.value)!) ?? []);
 
-const monthLabel = computed(() =>
-    date.value.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
-);
+const title = computed(() => {
+    if (range.value === 'week') {
+        const days = weekDays(date.value);
+        return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' }).formatRange(
+            days[0]!,
+            days[6]!,
+        );
+    }
+    return date.value.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+});
 
 // The day's tasks are often below the fold, so "+N more" has to bring them into view.
 const dayTasks = useTemplateRef<ComponentPublicInstance>('dayTasks');
@@ -44,14 +54,34 @@ async function moveTask(task: Task, day: Date) {
 
 <template>
     <div data-testid="calendar">
-        <div class="d-flex align-center ga-1 mb-3">
+        <div class="d-flex flex-wrap align-center ga-1 mb-3">
             <h2
                 class="text-h6 font-weight-bold flex-grow-1"
                 aria-live="polite"
                 data-testid="calendar-title"
             >
-                {{ monthLabel }}
+                {{ title }}
             </h2>
+            <v-btn-toggle
+                v-model="range"
+                mandatory
+                variant="tonal"
+                density="compact"
+                rounded="lg"
+                divided
+                aria-label="Calendar range"
+                class="me-1"
+                data-testid="calendar-range"
+            >
+                <v-btn
+                    v-for="option in CALENDAR_RANGES"
+                    :key="option"
+                    :value="option"
+                    :text="option"
+                    size="small"
+                    class="text-capitalize"
+                />
+            </v-btn-toggle>
             <v-btn
                 variant="tonal"
                 size="small"
@@ -64,30 +94,39 @@ async function moveTask(task: Task, day: Date) {
                 icon="mdi-chevron-left"
                 variant="text"
                 size="small"
-                aria-label="Previous month"
-                @click="date = shiftMonth(date, -1)"
+                :aria-label="`Previous ${range}`"
+                @click="date = shiftDate(date, range, -1)"
             />
             <v-btn
                 icon="mdi-chevron-right"
                 variant="text"
                 size="small"
-                aria-label="Next month"
-                @click="date = shiftMonth(date, 1)"
+                :aria-label="`Next ${range}`"
+                @click="date = shiftDate(date, range, 1)"
             />
         </div>
 
-        <CalendarMonth
-            v-model:date="date"
-            :tasks-by-day="tasksByDay"
-            class="mb-5"
-            @open-task="openTodo"
-            @move-task="moveTask"
-            @show-day="showDay"
-        />
-        <CalendarDayTasks
-            ref="dayTasks"
+        <CalendarWeek
+            v-if="range === 'week'"
             :date="date"
-            :tasks="selectedTasks"
+            :tasks-by-day="tasksByDay"
+            @move-task="moveTask"
         />
+        <template v-else>
+            <CalendarMonth
+                v-if="range === 'month'"
+                v-model:date="date"
+                :tasks-by-day="tasksByDay"
+                class="mb-5"
+                @open-task="openTodo"
+                @move-task="moveTask"
+                @show-day="showDay"
+            />
+            <CalendarDayTasks
+                ref="dayTasks"
+                :date="date"
+                :tasks="selectedTasks"
+            />
+        </template>
     </div>
 </template>

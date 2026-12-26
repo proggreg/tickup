@@ -2,6 +2,7 @@ export { Task, Status, List };
 
 declare global {
     type View = 'list' | 'table' | 'board' | 'calendar';
+    type CalendarRange = 'month' | 'week' | 'day';
     type ListType = 'simple' | 'table' | '';
 
     interface Task {

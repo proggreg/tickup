@@ -1,7 +1,7 @@
 ---
 title: API Routes
 type: api
-updated: 2026-07-26
+updated: 2026-12-26
 ---
 
 # Nitro API Routes
@@ -21,7 +21,7 @@ All routes live in `server/api/`. Auth is handled by `server/middleware/supabase
 | GET | `/api/todo/search` | Search todos (query) |
 | POST | `/api/todo/upload` | Upload attachment |
 | DELETE | `/api/todo/attachment` | Delete attachment |
-| GET | `/api/todos` | Get todos; `?today`, `?overdue`, `?recent` query params |
+| GET | `/api/todos` | Get todos; `?today`, `?overdue`, `?recent` query params. `?range=true&start=&end=` returns every todo due in that range (ISO, end excluded, subtasks included); unlike the others it returns errors instead of `[]` |
 
 ## List routes
 
