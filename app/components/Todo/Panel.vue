@@ -1,16 +1,14 @@
 <script setup lang="ts">
 const listsStore = useListsStore();
-const router = useRouter();
+const { selectTodo } = useTodoActions();
 const deleteDialog = ref(false);
 
 defineEmits(['close']);
 
-function openFullPage() {
-    router.push(`/todo/${listsStore.currentTodo.id}`);
-}
-
 async function confirmDelete() {
-    await listsStore.deleteTodo(listsStore.currentTodo.id);
+    const todo = listsStore.currentTodo;
+    await listsStore.waitForTodoId(todo);
+    await listsStore.deleteTodo(todo.id);
     deleteDialog.value = false;
 }
 </script>
@@ -24,7 +22,7 @@ async function confirmDelete() {
                     class="icon-btn"
                     title="Open full page"
                     aria-label="Open full page"
-                    @click="openFullPage"
+                    @click="selectTodo(listsStore.currentTodo)"
                 >
                     <i class="mdi mdi-arrow-expand" />
                 </button>

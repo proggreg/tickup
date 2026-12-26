@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const listsStore = useListsStore();
-const router = useRouter();
+const { selectTodo } = useTodoActions();
 
 const { status, collapsed = false } = defineProps<{ status: Status; collapsed?: boolean }>();
 defineEmits<{ toggleCollapse: [] }>();
@@ -208,8 +208,8 @@ function onComposerKey(e: KeyboardEvent) {
                         :class="{ 'card--closed': todo.status === 'Closed' }"
                         role="link"
                         tabindex="0"
-                        @click="router.push(`/todo/${todo.id}`)"
-                        @keydown.enter="router.push(`/todo/${todo.id}`)"
+                        @click="selectTodo(todo)"
+                        @keydown.enter="selectTodo(todo)"
                     >
                         <button
                             type="button"

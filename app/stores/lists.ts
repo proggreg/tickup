@@ -9,6 +9,9 @@ let updateQueue: Promise<unknown> = Promise.resolve();
 const pendingMoves = new Map<string, { dueDate: string; saved?: string; saving: number }>();
 let finishedMoves = 0;
 
+// Tasks shown in a list while the server is still creating them, so have no id yet.
+const pendingAdds = new WeakMap<Task, Promise<Task>>();
+
 export const useListsStore = defineStore('lists', {
     state: (): listsState => ({
         newTodo: createNewTodoState(),
@@ -171,14 +174,18 @@ export const useListsStore = defineStore('lists', {
             // Clear the input straight away so the text doesn't linger while the request is in flight
             this.resetTodo();
 
-            const createdTodo = await $fetch<Task>('/api/todo', {
+            const saving = $fetch<Task>('/api/todo', {
                 method: 'POST',
                 body: todo,
+            }).then((createdTodo) => {
+                console.debug('Todo created!', createdTodo);
+                // Set it on this exact task: by now the user may have changed page
+                // or added another one.
+                reactive(todo).id = createdTodo.id;
+                return createdTodo;
             });
-
-            console.debug('Todo created!', createdTodo);
-
-            this.updateTodosId(createdTodo);
+            pendingAdds.set(toRaw(todo), saving);
+            await saving;
 
             if (onCalendar && this.calendarRange) {
                 // The todo is saved either way, so a failed refresh isn't a failed add.
@@ -190,13 +197,9 @@ export const useListsStore = defineStore('lists', {
 
             return todo;
         },
-        updateTodosId(todo: Task) {
-            const route = useRoute();
-            if (route.path.includes('list')) {
-                this.currentList.todos[this.currentList.todos.length - 1].id = todo.id;
-            } else {
-                this.todaysTodos[this.todaysTodos.length - 1].id = todo.id;
-            }
+        /** Waits for a just-added task to get its id. Throws if it couldn't be saved. */
+        async waitForTodoId(todo: Task) {
+            if (!todo.id) await pendingAdds.get(toRaw(todo));
         },
         optimisticallyUpdateTodos(todo: Task) {
             const route = useRoute();
@@ -227,6 +230,9 @@ export const useListsStore = defineStore('lists', {
             }
             const targetTodo = todo;
 
+            // Outside the queue, so a slow add doesn't hold up saves to other tasks.
+            await this.waitForTodoId(targetTodo);
+
             const run = () =>
                 $fetch<Task>(`/api/todo/${targetTodo.id}`, {
                     method: 'PUT',
@@ -248,6 +254,8 @@ export const useListsStore = defineStore('lists', {
          * change at once; if saving fails, puts the last saved date back and throws.
          */
         async rescheduleTodo(todo: Task, day: Date) {
+            // Only wait when needed, so moving a saved task shows straight away.
+            if (!todo.id) await this.waitForTodoId(todo);
             const id = String(todo.id);
             const dueDate = moveToDay(todo.dueDate ?? day, day).toISOString();
 

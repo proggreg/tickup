@@ -10,6 +10,7 @@ const props = defineProps<{
 const emit = defineEmits<{ toggle: []; sort: [key: SortKey] }>();
 
 const listsStore = useListsStore();
+const { selectTodo } = useTodoActions();
 const settingsStore = useSettingsStore();
 const { mdAndUp } = useDisplay();
 const { isTodoClosed } = useTodoStatus();
@@ -54,11 +55,6 @@ function sortIcon(key: SortKey) {
 function setStatus(todo: Task, status: string) {
     todo.status = status;
     listsStore.updateTodo(todo);
-}
-
-function open(todo: Task) {
-    listsStore.setCurrentTodo(todo);
-    navigateTo(`/todo/${todo.id}`);
 }
 
 // Inline "Add Task"
@@ -169,8 +165,8 @@ async function createTodo() {
                     :key="todo.id"
                     class="row"
                     tabindex="0"
-                    @click="open(todo)"
-                    @keydown.enter.self="open(todo)"
+                    @click="selectTodo(todo)"
+                    @keydown.enter.self="selectTodo(todo)"
                 >
                     <td class="col-status">
                         <v-menu>

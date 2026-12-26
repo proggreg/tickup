@@ -76,7 +76,7 @@ Initial state built by `createNewTodoState()` and `createNewListState()` helpers
 1. `setTodoDetails(todo)` — adds `listId` and `dueDate` defaults
 2. `optimisticallyUpdateTodos(todo)` — pushes to `currentList.todos` or `todaysTodos` based on route
 3. `$fetch POST /api/todo`
-4. `updateTodosId(createdTodo)` — sets `id` on the last element
+4. Sets `id` on that same task object. Until then, `waitForTodoId(todo)` waits for it
 
 `addList()`:
 1. `this.lists.push(newList)`
