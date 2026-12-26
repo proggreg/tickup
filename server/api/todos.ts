@@ -3,6 +3,11 @@ import { objectToCamel } from 'ts-case-convert';
 import { parseRange, resolveDayRange } from '~~/server/utils/dayRange';
 import { getTodosDueBetween } from '~~/server/utils/todosByDueDate';
 
+// A closed task is neither overdue nor under way. Matches isTodoClosed's closed/done,
+// case-insensitive (but untrimmed). A plain neq would also drop null statuses,
+// because NULL <> 'Closed' isn't true in SQL.
+const NOT_CLOSED = 'status.is.null,and(status.not.ilike.closed,status.not.ilike.done)';
+
 export default defineEventHandler(async (event) => {
     const query = getQuery(event);
 
@@ -30,8 +35,11 @@ export default defineEventHandler(async (event) => {
             const { data, error } = await supabase
                 .from('Todos')
                 .select('*')
-                .gte('due_date', start)
-                .lt('due_date', end);
+                // Due today, or open and already started but not yet due.
+                .or(
+                    `and(due_date.gte."${start}",due_date.lt."${end}"),` +
+                        `and(start_date.lt."${end}",or(due_date.gte."${end}",due_date.is.null),or(${NOT_CLOSED}))`,
+                );
 
             if (error) {
                 console.error('Supabase error:', error);
@@ -68,10 +76,7 @@ export default defineEventHandler(async (event) => {
                 .select('*')
                 .lt('due_date', start)
                 .is('parent_id', null)
-                // A closed task isn't overdue. Matches isTodoClosed's closed/done,
-                // case-insensitive (but untrimmed). A plain neq would also drop null statuses,
-                // because NULL <> 'Closed' isn't true in SQL.
-                .or('status.is.null,and(status.not.ilike.closed,status.not.ilike.done)')
+                .or(NOT_CLOSED)
                 .order('due_date', { ascending: false });
 
             if (error) {

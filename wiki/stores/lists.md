@@ -19,7 +19,7 @@ The single central Pinia store. Owns virtually all app state. Defined in `app/st
   currentTodo: Task      // the todo currently open in detail/panel
   newTodo: Task          // draft state for creating a new todo
   todos: Task[]          // flat todos (used by search/todos page)
-  todaysTodos: Task[]    // todos due today
+  todaysTodos: Task[]    // todos due today, and open ones started but not yet due
   overdueTodos: Task[]   // overdue todos
   recentTodos: Task[]    // recently created todos
   calendarTodos: Task[]  // todos due in calendarRange, from every list
