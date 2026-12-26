@@ -4,6 +4,7 @@ import {
     groupTasksByDay,
     localDayKey,
     monthGridDays,
+    moveToDay,
     parseDayKey,
     shiftMonth,
 } from '../../app/utils/calendar';
@@ -108,6 +109,21 @@ describe('shiftMonth', () => {
 
     it('stops at the last day of a shorter month', () => {
         expect(localDayKey(shiftMonth(new Date(2027, 0, 31), 1))).toBe('2027-02-28');
+    });
+});
+
+describe('moveToDay', () => {
+    it('keeps the local time of day, across a clock change', () => {
+        // 09:00 in January (GMT) stays 09:00 in July (BST).
+        expect(moveToDay('2026-01-31T09:00:00.000Z', new Date(2026, 6, 15))).toEqual(
+            new Date(2026, 6, 15, 9),
+        );
+    });
+
+    it('does not skip a month when the old day is longer than the new month', () => {
+        expect(localDayKey(moveToDay(new Date(2026, 0, 31), new Date(2026, 1, 10)))).toBe(
+            '2026-02-10',
+        );
     });
 });
 

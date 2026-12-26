@@ -52,6 +52,13 @@ export function shiftMonth(date: Date, months: number): Date {
     return new Date(year, month, Math.min(date.getDate(), lastDay));
 }
 
+/** `value` moved to another local day, keeping its local time of day. */
+export function moveToDay(value: Date | string, day: Date): Date {
+    const moved = new Date(value);
+    moved.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+    return moved;
+}
+
 /** Tasks keyed by the local day they are due. Tasks without a due date are left out. */
 export function groupTasksByDay(tasks: readonly Task[]): Map<string, Task[]> {
     const days = new Map<string, Task[]>();

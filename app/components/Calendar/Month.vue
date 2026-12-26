@@ -3,10 +3,15 @@ const MAX_TASKS = 3;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const { tasksByDay } = defineProps<{ tasksByDay: Map<string, Task[]> }>();
-defineEmits<{ openTask: [task: Task]; showDay: [day: Date] }>();
+const emit = defineEmits<{
+    openTask: [task: Task];
+    showDay: [day: Date];
+    moveTask: [task: Task, day: Date];
+}>();
 const date = defineModel<Date>('date', { required: true });
 
 const { isTodoClosed } = useTodoStatus();
+const { smAndDown } = useDisplay();
 const todayKey = localDayKey(new Date())!;
 const selectedKey = computed(() => localDayKey(date.value));
 
@@ -34,6 +39,11 @@ const days = computed(() =>
 );
 
 const isOverdue = (task: Task, key: string) => key < todayKey && !isTodoClosed(task.status);
+
+// `added` only fires on the day a task is dropped on, and not when it was already there.
+function onDrop(event: { added?: { element: Task } }, day: Date) {
+    if (event.added) emit('moveTask', event.added.element, day);
+}
 </script>
 
 <template>
@@ -53,7 +63,7 @@ const isOverdue = (task: Task, key: string) => key < todayKey && !isTodoClosed(t
             <div
                 v-for="cell in days"
                 :key="cell.key"
-                class="calendar-day border-t pa-1 cursor-pointer"
+                class="calendar-day d-flex flex-column border-t pa-1 cursor-pointer"
                 :class="{ 'bg-primary-container': cell.key === selectedKey }"
                 data-testid="calendar-day"
                 :data-date="cell.key"
@@ -87,41 +97,58 @@ const isOverdue = (task: Task, key: string) => key < todayKey && !isTodoClosed(t
                     </v-chip>
                 </div>
 
-                <div class="d-none d-md-flex flex-column ga-1 mt-1">
-                    <button
-                        v-for="task in cell.visible"
-                        :key="task.id"
-                        type="button"
-                        class="text-caption text-start text-truncate rounded px-2 bg-surface-light"
-                        :class="{
-                            'opacity-60 text-decoration-line-through': isTodoClosed(task.status),
-                            'text-error': isOverdue(task, cell.key),
-                        }"
-                        :title="task.name"
-                        data-testid="calendar-task"
-                        @click.stop="$emit('openTask', task)"
-                    >
-                        <v-icon
-                            v-if="isOverdue(task, cell.key)"
-                            icon="mdi-calendar-alert"
-                            size="12"
-                            role="img"
-                            aria-label="Overdue"
-                            :aria-hidden="false"
-                        />
-                        {{ task.name }}
-                    </button>
-                    <button
-                        v-if="cell.hidden"
-                        type="button"
-                        class="text-caption text-start font-weight-bold text-medium-emphasis px-2"
-                        :aria-label="`+${cell.hidden} more on ${cell.name}`"
-                        data-testid="calendar-more"
-                        @click.stop="$emit('showDay', cell.day)"
-                    >
-                        +{{ cell.hidden }} more
-                    </button>
-                </div>
+                <!-- force-fallback: Firefox can't natively drag a <button>. The touch delay
+                     keeps scrolling usable on large tablets. -->
+                <draggable
+                    :model-value="cell.visible"
+                    item-key="id"
+                    group="calendar"
+                    :disabled="smAndDown"
+                    :sort="false"
+                    :force-fallback="true"
+                    :fallback-on-body="true"
+                    :fallback-tolerance="4"
+                    :delay="200"
+                    :delay-on-touch-only="true"
+                    class="d-none d-md-flex flex-column flex-grow-1 ga-1 mt-1"
+                    @change="onDrop($event, cell.day)"
+                >
+                    <template #item="{ element: task }">
+                        <button
+                            type="button"
+                            class="text-caption text-start text-truncate rounded px-2 bg-surface-light"
+                            :class="{
+                                'opacity-60 text-decoration-line-through': isTodoClosed(task.status),
+                                'text-error': isOverdue(task, cell.key),
+                            }"
+                            :title="task.name"
+                            data-testid="calendar-task"
+                            @click.stop="$emit('openTask', task)"
+                        >
+                            <v-icon
+                                v-if="isOverdue(task, cell.key)"
+                                icon="mdi-calendar-alert"
+                                size="12"
+                                role="img"
+                                aria-label="Overdue"
+                                :aria-hidden="false"
+                            />
+                            {{ task.name }}
+                        </button>
+                    </template>
+                    <template #footer>
+                        <button
+                            v-if="cell.hidden"
+                            type="button"
+                            class="text-caption text-start font-weight-bold text-medium-emphasis px-2"
+                            :aria-label="`+${cell.hidden} more on ${cell.name}`"
+                            data-testid="calendar-more"
+                            @click.stop="$emit('showDay', cell.day)"
+                        >
+                            +{{ cell.hidden }} more
+                        </button>
+                    </template>
+                </draggable>
             </div>
         </div>
     </v-card>

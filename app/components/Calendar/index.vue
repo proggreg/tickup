@@ -6,7 +6,9 @@ const { tasks } = defineProps<{ tasks: Task[] }>();
 /** The selected day. The month shown is always the one it is in. */
 const date = defineModel<Date>('date', { default: () => new Date() });
 
+const listsStore = useListsStore();
 const { openTodo } = useTodoActions();
+const { notify } = useNotification();
 const { isTodoClosed } = useTodoStatus();
 
 // Open tasks first, so closed ones are what "+N more" hides on a busy day.
@@ -28,6 +30,15 @@ async function showDay(day: Date) {
     date.value = day;
     await nextTick();
     dayTasks.value?.$el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function moveTask(task: Task, day: Date) {
+    try {
+        await listsStore.rescheduleTodo(task, day);
+    }
+    catch {
+        notify(`"${task.name}" couldn't be moved. Please try again.`);
+    }
 }
 </script>
 
@@ -70,6 +81,7 @@ async function showDay(day: Date) {
             :tasks-by-day="tasksByDay"
             class="mb-5"
             @open-task="openTodo"
+            @move-task="moveTask"
             @show-day="showDay"
         />
         <CalendarDayTasks
