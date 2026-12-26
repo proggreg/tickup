@@ -84,8 +84,8 @@ onMounted(async () => {
     background: #ffffff;
     border-radius: 10px;
     box-shadow:
-        0 1px 2px rgba(42, 52, 57, 0.04),
-        0 0 0 1px rgba(113, 124, 130, 0.1);
+        0 1px 2px rgba(var(--v-theme-on-surface), 0.04),
+        0 0 0 1px rgba(var(--v-border-color), 0.1);
     padding: 4px;
     overflow: hidden;
 }
@@ -96,7 +96,7 @@ onMounted(async () => {
 
 .card-divider {
     height: 1px;
-    background: rgba(113, 124, 130, 0.16);
+    background: rgba(var(--v-border-color), 0.16);
     margin-left: 52px;
 }
 
@@ -114,13 +114,13 @@ onMounted(async () => {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-primary, #005ac2);
+    color: var(--color-primary, rgb(var(--v-theme-primary)));
     transition: background 0.12s;
     text-align: left;
 }
 
 .add-status-btn:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 
 .section-header {
@@ -131,7 +131,7 @@ onMounted(async () => {
     font-family: 'Manrope', sans-serif;
     font-size: 22px;
     font-weight: 700;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     margin: 0 0 4px;
 }
 
@@ -139,7 +139,7 @@ onMounted(async () => {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 400;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     max-width: 520px;
     line-height: 1.5;
     margin: 0;
@@ -148,21 +148,21 @@ onMounted(async () => {
 .coming-soon {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
 }
 
 /* ── Desktop ── */
 .settings-desktop {
     display: flex;
     min-height: 100%;
-    background: var(--color-background, #f7f9fb);
+    background: var(--color-background, rgb(var(--v-theme-background)));
 }
 
 .settings-desktop__main {
     flex: 1;
     overflow-y: auto;
     padding: 36px 44px;
-    background: var(--color-background, #f7f9fb);
+    background: var(--color-background, rgb(var(--v-theme-background)));
 }
 
 .save-row {
@@ -176,9 +176,9 @@ onMounted(async () => {
 .btn-discard {
     padding: 8px 16px;
     border-radius: 7px;
-    border: 1px solid rgba(113, 124, 130, 0.28);
+    border: 1px solid rgba(var(--v-border-color), 0.28);
     background: white;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 600;
@@ -187,14 +187,14 @@ onMounted(async () => {
 }
 
 .btn-discard:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 
 .btn-save {
     padding: 8px 20px;
     border-radius: 7px;
     border: none;
-    background: var(--color-primary, #005ac2);
+    background: var(--color-primary, rgb(var(--v-theme-primary)));
     color: white;
     font-family: 'Inter', sans-serif;
     font-size: 13px;
@@ -207,15 +207,15 @@ onMounted(async () => {
 
 .btn-save--clean,
 .btn-save:disabled {
-    background: var(--color-surface-low, #f0f4f7);
-    color: rgba(42, 52, 57, 0.42);
+    background: var(--color-surface-low, rgb(var(--v-theme-surface-light)));
+    color: rgba(var(--v-theme-on-surface), 0.42);
     cursor: default;
 }
 
 /* ── Mobile ── */
 .settings-mobile {
     padding: 24px 20px 80px;
-    background: var(--color-background, #f7f9fb);
+    background: var(--color-background, rgb(var(--v-theme-background)));
     min-height: 100%;
 }
 
@@ -223,7 +223,7 @@ onMounted(async () => {
     font-family: 'Manrope', sans-serif;
     font-size: 26px;
     font-weight: 800;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     letter-spacing: -0.01em;
     margin: 0 0 24px;
 }
@@ -238,7 +238,7 @@ onMounted(async () => {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     padding: 0 4px 8px;
 }
 
@@ -246,7 +246,7 @@ onMounted(async () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-top: 1px solid rgba(113, 124, 130, 0.16);
+    border-top: 1px solid rgba(var(--v-border-color), 0.16);
     padding: 8px 12px;
 }
 
@@ -259,7 +259,7 @@ onMounted(async () => {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-primary, #005ac2);
+    color: var(--color-primary, rgb(var(--v-theme-primary)));
     cursor: pointer;
     padding: 0;
 }
@@ -272,7 +272,7 @@ onMounted(async () => {
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: rgba(42, 52, 57, 0.42);
+    color: rgba(var(--v-theme-on-surface), 0.42);
     cursor: default;
     transition:
         background 0.12s,
@@ -280,7 +280,7 @@ onMounted(async () => {
 }
 
 .mobile-save-btn--dirty {
-    background: var(--color-primary, #005ac2);
+    background: var(--color-primary, rgb(var(--v-theme-primary)));
     color: white;
     cursor: pointer;
 }

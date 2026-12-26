@@ -70,14 +70,14 @@ defineExpose({ startEdit });
                 v-if="locked"
                 icon="mdi-lock-outline"
                 :size="13"
-                style="color: rgba(42, 52, 57, 0.22)"
+                style="color: rgba(var(--v-theme-on-surface), 0.22)"
             />
             <v-icon
                 v-else
                 icon="mdi-drag-vertical"
                 :size="16"
                 class="drag-handle"
-                style="color: rgba(42, 52, 57, 0.22); cursor: grab"
+                style="color: rgba(var(--v-theme-on-surface), 0.22); cursor: grab"
             />
         </div>
 
@@ -121,7 +121,7 @@ defineExpose({ startEdit });
 
         <div class="status-row__delete-slot">
             <button v-if="!locked" class="status-row__delete" @click="emit('delete')">
-                <v-icon icon="mdi-trash-can-outline" :size="13" color="#ba1b24" />
+                <v-icon icon="mdi-trash-can-outline" :size="13" color="error" />
             </button>
         </div>
     </div>
@@ -138,7 +138,7 @@ defineExpose({ startEdit });
 }
 
 .status-row:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 
 .status-row__handle {
@@ -182,7 +182,7 @@ defineExpose({ startEdit });
     grid-template-columns: repeat(6, 1fr);
     gap: 4px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-    border: 1px solid rgba(113, 124, 130, 0.16);
+    border: 1px solid rgba(var(--v-border-color), 0.16);
 }
 
 .color-picker-swatch {
@@ -207,14 +207,14 @@ defineExpose({ startEdit });
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
 }
 
 .status-row__input {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     border: none;
     background: transparent;
     outline: none;
@@ -236,8 +236,8 @@ defineExpose({ startEdit });
 }
 
 .anchor-pill--end {
-    color: #ba1b24;
-    background: rgba(186, 27, 36, 0.08);
+    color: rgb(var(--v-theme-error));
+    background: rgba(var(--v-theme-error), 0.08);
 }
 
 .status-row__delete-slot {
@@ -267,6 +267,6 @@ defineExpose({ startEdit });
 }
 
 .status-row__delete:hover {
-    background: rgba(186, 27, 36, 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
 }
 </style>

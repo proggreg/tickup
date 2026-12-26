@@ -56,9 +56,27 @@ export default {
         },
         theme: {
             themes: {
+                // Redesign tokens (see "Redesign Tickup" #331). Dark is unchanged until its palette is decided.
                 light: {
                     colors: {
-                        secondary: '#FFFFFF',
+                        primary: '#005ac2',
+                        'primary-darken-1': '#004eaa',
+                        'primary-container': '#dce8ff',
+                        'on-primary-container': '#004eaa',
+                        secondary: '#506076',
+                        'secondary-darken-1': '#3f4d60',
+                        background: '#f7f9fb',
+                        'on-background': '#2a3439',
+                        surface: '#ffffff',
+                        'surface-light': '#f0f4f7',
+                        'on-surface': '#2a3439',
+                        error: '#ba1b24',
+                        success: '#2f8a5e',
+                        warning: '#e07b1f',
+                    },
+                    variables: {
+                        'border-color': '#717c82',
+                        'border-opacity': 0.16,
                     },
                 },
                 dark: {

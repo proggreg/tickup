@@ -12,24 +12,26 @@ if (import.meta.client) {
     onUnmounted(() => window.visualViewport?.removeEventListener('resize', onViewportResize));
 }
 
+// Two tabs either side of the + button; each side gets half the bar so the
+// button stays centred.
 const leftItems = [
     { key: 'home', label: 'Home', icon: 'mdi-home-outline', iconActive: 'mdi-home', to: '/' },
-    {
-        key: 'lists',
-        label: 'Lists',
-        icon: 'mdi-format-list-bulleted',
-        iconActive: 'mdi-format-list-checks',
-        to: '/lists',
-    },
-];
-
-const rightItems = [
     {
         key: 'search',
         label: 'Search',
         icon: 'mdi-magnify',
         iconActive: 'mdi-magnify',
         to: '/search',
+    },
+];
+
+const rightItems = [
+    {
+        key: 'calendar',
+        label: 'Calendar',
+        icon: 'mdi-calendar-month-outline',
+        iconActive: 'mdi-calendar-month',
+        to: '/calendar',
     },
     {
         key: 'account',
@@ -47,19 +49,21 @@ function isActive(to: string) {
 
 <template>
     <nav v-if="!isKeyboardOpen" class="mobile-nav">
-        <button
-            v-for="item in leftItems"
-            :key="item.key"
-            class="mobile-nav__tab"
-            :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
-            @click="navigateTo(item.to)"
-        >
-            <i
-                class="mdi mobile-nav__icon"
-                :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
-            />
-            <span class="mobile-nav__label">{{ item.label }}</span>
-        </button>
+        <div class="mobile-nav__side">
+            <button
+                v-for="item in leftItems"
+                :key="item.key"
+                class="mobile-nav__tab"
+                :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
+                @click="navigateTo(item.to)"
+            >
+                <i
+                    class="mdi mobile-nav__icon"
+                    :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
+                />
+                <span class="mobile-nav__label">{{ item.label }}</span>
+            </button>
+        </div>
 
         <!-- Raised FAB -->
         <div class="mobile-nav__fab-wrap">
@@ -75,19 +79,21 @@ function isActive(to: string) {
             </button>
         </div>
 
-        <button
-            v-for="item in rightItems"
-            :key="item.key"
-            class="mobile-nav__tab"
-            :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
-            @click="navigateTo(item.to)"
-        >
-            <i
-                class="mdi mobile-nav__icon"
-                :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
-            />
-            <span class="mobile-nav__label">{{ item.label }}</span>
-        </button>
+        <div class="mobile-nav__side">
+            <button
+                v-for="item in rightItems"
+                :key="item.key"
+                class="mobile-nav__tab"
+                :class="{ 'mobile-nav__tab--active': isActive(item.to) }"
+                @click="navigateTo(item.to)"
+            >
+                <i
+                    class="mdi mobile-nav__icon"
+                    :class="isActive(item.to) && item.iconActive ? item.iconActive : item.icon"
+                />
+                <span class="mobile-nav__label">{{ item.label }}</span>
+            </button>
+        </div>
     </nav>
 </template>
 
@@ -99,13 +105,18 @@ function isActive(to: string) {
     right: 0;
     height: 64px;
     background: #ffffff;
-    border-top: 1px solid rgba(113, 124, 130, 0.16);
+    border-top: 1px solid rgba(var(--v-border-color), 0.16);
     display: flex;
     align-items: stretch;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     z-index: 100;
     /* allow FAB to overflow above */
     overflow: visible;
+}
+
+.mobile-nav__side {
+    flex: 1 1 0;
+    display: flex;
 }
 
 .mobile-nav__tab {
@@ -118,12 +129,12 @@ function isActive(to: string) {
     border: none;
     background: transparent;
     cursor: pointer;
-    color: rgba(42, 52, 57, 0.45);
+    color: rgba(var(--v-theme-on-surface), 0.45);
     padding: 8px 4px;
     transition: color 0.1s;
 }
 .mobile-nav__tab--active {
-    color: #005ac2;
+    color: rgb(var(--v-theme-primary));
 }
 
 .mobile-nav__icon {
@@ -138,7 +149,7 @@ function isActive(to: string) {
 
 /* FAB slot */
 .mobile-nav__fab-wrap {
-    flex: 1;
+    flex: 0 0 72px;
     position: relative;
     display: flex;
     align-items: center;
@@ -151,7 +162,7 @@ function isActive(to: string) {
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: #005ac2;
+    background: rgb(var(--v-theme-primary));
     border: none;
     display: flex;
     align-items: center;
@@ -159,8 +170,8 @@ function isActive(to: string) {
     color: #ffffff;
     cursor: pointer;
     box-shadow:
-        0 4px 16px rgba(0, 90, 194, 0.36),
-        0 2px 6px rgba(0, 90, 194, 0.2);
+        0 4px 16px rgba(var(--v-theme-primary), 0.36),
+        0 2px 6px rgba(var(--v-theme-primary), 0.2);
     transition:
         opacity 0.1s,
         transform 0.1s;

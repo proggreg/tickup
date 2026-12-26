@@ -1,16 +1,14 @@
 <script setup lang="ts">
 const listsStore = useListsStore();
-const router = useRouter();
+const { selectTodo } = useTodoActions();
 const deleteDialog = ref(false);
 
 defineEmits(['close']);
 
-function openFullPage() {
-    router.push(`/todo/${listsStore.currentTodo.id}`);
-}
-
 async function confirmDelete() {
-    await listsStore.deleteTodo(listsStore.currentTodo.id);
+    const todo = listsStore.currentTodo;
+    await listsStore.waitForTodoId(todo);
+    await listsStore.deleteTodo(todo.id);
     deleteDialog.value = false;
 }
 </script>
@@ -24,7 +22,7 @@ async function confirmDelete() {
                     class="icon-btn"
                     title="Open full page"
                     aria-label="Open full page"
-                    @click="openFullPage"
+                    @click="selectTodo(listsStore.currentTodo)"
                 >
                     <i class="mdi mdi-arrow-expand" />
                 </button>
@@ -144,8 +142,8 @@ async function confirmDelete() {
 }
 
 .icon-btn--danger:hover {
-    background: rgba(var(--v-theme-tertiary), 0.08);
-    color: rgb(var(--v-theme-tertiary));
+    background: rgba(var(--v-theme-error), 0.08);
+    color: rgb(var(--v-theme-error));
 }
 
 .icon-btn .mdi {
@@ -201,10 +199,10 @@ async function confirmDelete() {
 }
 
 .btn--danger {
-    color: rgb(var(--v-theme-tertiary));
+    color: rgb(var(--v-theme-error));
 }
 
 .btn--danger:hover {
-    background: rgba(var(--v-theme-tertiary), 0.08);
+    background: rgba(var(--v-theme-error), 0.08);
 }
 </style>

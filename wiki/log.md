@@ -26,3 +26,7 @@ Seeded wiki from full codebase read. Pages created:
 - `conventions/testing.md` — Playwright + Vitest conventions
 
 Sources read: `app/app.vue`, `app/stores/lists.ts`, `app/composables/*`, `server/mcp/index.ts`, `server/mcp/utils/auth.ts`, `server/mcp/utils/api.ts`, `nuxt.config.ts`, `index.d.ts`, file tree of all `server/api/` routes and `server/mcp/tools/`.
+
+## [2026-12-26] update | Calendar
+
+Documented the calendar: the range query in `api/routes.md`, calendar state and actions in `stores/lists.md`, and the `View` and `CalendarRange` types in `types/global-types.md`.

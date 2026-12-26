@@ -49,8 +49,8 @@ const closedTasks = computed(
 <style scoped>
 .todo-card {
     background: white;
-    border: 1px solid rgba(113, 124, 130, 0.18);
+    border: 1px solid rgba(var(--v-border-color), 0.18);
     border-radius: 14px;
-    box-shadow: 0 8px 32px rgba(42, 52, 57, 0.06);
+    box-shadow: 0 8px 32px rgba(var(--v-theme-on-surface), 0.06);
 }
 </style>

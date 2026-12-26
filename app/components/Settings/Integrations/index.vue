@@ -39,8 +39,8 @@ onMounted(async () => {
     background: #ffffff;
     border-radius: 10px;
     box-shadow:
-        0 1px 2px rgba(42, 52, 57, 0.04),
-        0 0 0 1px rgba(113, 124, 130, 0.1);
+        0 1px 2px rgba(var(--v-theme-on-surface), 0.04),
+        0 0 0 1px rgba(var(--v-border-color), 0.1);
     padding: 4px;
     overflow: hidden;
 }

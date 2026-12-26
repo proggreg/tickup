@@ -15,7 +15,7 @@ const emit = defineEmits<{ click: [] }>();
 <template>
     <div class="integration-row" @click="emit('click')">
         <div class="integration-row__icon-tile">
-            <v-icon :icon="icon" :size="20" color="#2a3439" />
+            <v-icon :icon="icon" :size="20" color="on-surface" />
         </div>
 
         <div class="integration-row__text">
@@ -37,7 +37,7 @@ const emit = defineEmits<{ click: [] }>();
                 v-if="connected"
                 icon="mdi-chevron-right"
                 :size="18"
-                style="color: rgba(42, 52, 57, 0.42)"
+                style="color: rgba(var(--v-theme-on-surface), 0.42)"
             />
             <button v-else class="connect-btn" @click.stop="emit('click')">Connect</button>
         </div>
@@ -55,13 +55,13 @@ const emit = defineEmits<{ click: [] }>();
     transition: background 0.12s;
 }
 .integration-row:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 .integration-row__icon-tile {
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: var(--color-surface-low, #f0f4f7);
+    background: var(--color-surface-low, rgb(var(--v-theme-surface-light)));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -80,13 +80,13 @@ const emit = defineEmits<{ click: [] }>();
     font-family: 'Manrope', sans-serif;
     font-size: 15px;
     font-weight: 600;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
 }
 .integration-row__description {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 400;
-    color: rgba(42, 52, 57, 0.62);
+    color: rgba(var(--v-theme-on-surface), 0.62);
     margin-top: 2px;
 }
 .connected-pill {
@@ -114,16 +114,16 @@ const emit = defineEmits<{ click: [] }>();
 .connect-btn {
     padding: 5px 14px;
     border-radius: 7px;
-    border: 1px solid rgba(113, 124, 130, 0.28);
+    border: 1px solid rgba(var(--v-border-color), 0.28);
     background: white;
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #2a3439;
+    color: rgb(var(--v-theme-on-surface));
     cursor: pointer;
     transition: background 0.12s;
 }
 .connect-btn:hover {
-    background: rgba(113, 124, 130, 0.07);
+    background: rgba(var(--v-border-color), 0.07);
 }
 </style>

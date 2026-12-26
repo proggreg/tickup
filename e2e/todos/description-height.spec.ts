@@ -52,16 +52,16 @@ test.describe('Todo description field', () => {
         await expect(page.getByTestId('todo-description-toggle')).toBeHidden();
     });
 
-    test('collapses a very long description behind "Show more"', async ({ page, request }) => {
+    test('collapses a very long description behind "Expand"', async ({ page, request }) => {
         const field = await openTodoWithDescription(page, request, listId, lines(40));
 
         const toggle = page.getByTestId('todo-description-toggle');
-        await expect(toggle).toHaveText(/Show more/);
+        await expect(toggle).toHaveText(/Expand/);
         await expect.poll(() => scrollsInternally(field)).toBe(true);
 
         await toggle.click();
 
-        await expect(toggle).toHaveText(/Show less/);
+        await expect(toggle).toHaveText(/Collapse/);
         await expect.poll(() => scrollsInternally(field)).toBe(false);
     });
 
@@ -71,10 +71,10 @@ test.describe('Todo description field', () => {
         await field.focus();
 
         await expect.poll(() => scrollsInternally(field)).toBe(false);
-        await expect(page.getByTestId('todo-description-toggle')).toHaveText(/Show less/);
+        await expect(page.getByTestId('todo-description-toggle')).toHaveText(/Collapse/);
     });
 
-    test('hides "Show more" once the description is shortened', async ({ page, request }) => {
+    test('hides "Expand" once the description is shortened', async ({ page, request }) => {
         const field = await openTodoWithDescription(page, request, listId, lines(40));
         const toggle = page.getByTestId('todo-description-toggle');
         await expect(toggle).toBeVisible();

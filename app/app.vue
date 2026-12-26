@@ -66,13 +66,14 @@ if (
 
 <style>
 :root {
-    --color-background: #f7f9fb;
-    --color-surface-lowest: #ffffff;
-    --color-surface-low: #f0f4f7;
-    --color-primary: #005ac2;
-    --color-primary-container: #dce8ff;
-    --color-on-primary-container: #004eaa;
-    --color-tertiary: #ba1b24;
+    /* Aliases of the Vuetify theme (config/vuetify.ts) — change colours there, not here. */
+    --color-background: rgb(var(--v-theme-background));
+    --color-surface-lowest: rgb(var(--v-theme-surface));
+    --color-surface-low: rgb(var(--v-theme-surface-light));
+    --color-primary: rgb(var(--v-theme-primary));
+    --color-primary-container: rgb(var(--v-theme-primary-container));
+    --color-on-primary-container: rgb(var(--v-theme-on-primary-container));
+    --color-tertiary: rgb(var(--v-theme-error));
 }
 
 * {

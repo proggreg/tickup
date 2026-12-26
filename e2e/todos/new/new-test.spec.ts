@@ -55,7 +55,7 @@ test.describe('Create Todo', () => {
         await newTodoInput.press('Enter');
         await page.waitForLoadState('networkidle');
         await page.getByRole('button', { name: 'Table' }).click();
-        await page.getByRole('button', { name: 'Add Todo' }).click();
+        await page.getByRole('button', { name: 'Add task to Open' }).click();
 
         const todoName = `Todo ${uuidv4()}`;
 

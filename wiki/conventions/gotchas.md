@@ -30,13 +30,13 @@ Do not assume "creating a todo always puts it in the current list."
 
 `TodoDialog.vue` and the new-list dialog consume `useDialog()` directly, independently of `AppDialog.vue`. `AppDialog` is not the only dialog entry point. If you add a new dialog, decide: direct `useDialog()` consumer, or routed through `AppDialog`.
 
-## 4. Optimistic update ID assignment
+## 4. A just-added task has no id yet
 
-`addTodo()` assumes the newly created todo is always the last element in `currentList.todos` or `todaysTodos`. Race conditions (multiple rapid creates) could corrupt ID assignment. This is a known fragility.
+`addTodo()` shows the task before the server has created it, so for a moment `todo.id` is undefined. Anything that puts the id in a URL must wait for it: open tasks with `useTodoActions().selectTodo` / `openTodo`, save them with `updateTodo()`, or call `waitForTodoId(todo)` first.
 
-## 5. `updateTodosId` checks route path
+## 5. Don't read the route after an `await` in a store action
 
-`updateTodosId` decides which array to update (`currentList.todos` vs `todaysTodos`) by checking `route.path.includes('list')`. If a user adds a todo from the dashboard (not on a list page), the id gets written to `todaysTodos`, not `currentList.todos`.
+The user may have changed page by then, so `useRoute()` describes the wrong page. Read it before the first `await`, or hold on to the object you are updating, as `addTodo()` does when it sets the new id.
 
 ## 6. Supabase keys in runtime config
 

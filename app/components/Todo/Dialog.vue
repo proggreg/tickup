@@ -63,7 +63,7 @@ async function addTodo() {
             elevation="0"
             style="
                 border: 1px solid rgba(var(--v-theme-outline-variant), 0.3);
-                box-shadow: 0 24px 40px -10px rgba(0, 90, 194, 0.08);
+                box-shadow: 0 24px 40px -10px rgba(var(--v-theme-primary), 0.08);
                 overflow: hidden;
                 position: relative;
             "

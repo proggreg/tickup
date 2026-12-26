@@ -45,7 +45,7 @@ All DB columns are `snake_case`. The API boundary converts using `ts-case-conver
 `addTodo()` uses optimistic updates:
 1. Push todo to local state immediately (`optimisticallyUpdateTodos`)
 2. POST to API
-3. Update the local todo's `id` with the server-assigned id (`updateTodosId`)
+3. Update the local todo's `id` with the server-assigned id (until then, `waitForTodoId` waits for it)
 
 `addList()` similarly: push to `this.lists`, POST, then set `id` on the last element.
 
