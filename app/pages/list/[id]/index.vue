@@ -6,8 +6,8 @@ const newTodoName = ref('');
 onBeforeMount(async () => {
     await listsStore.getCurrentList();
     const defaultView = listsStore.currentList?.defaultView;
-    if (defaultView && (['list', 'table', 'board'] as string[]).includes(defaultView)) {
-        currentView.value = defaultView as View;
+    if (defaultView && views.some(v => v.key === defaultView)) {
+        currentView.value = defaultView;
     }
 });
 
@@ -61,6 +61,7 @@ const views: { key: View; icon: string; label: string }[] = [
     { key: 'list', icon: 'mdi-format-list-bulleted', label: 'List' },
     { key: 'table', icon: 'mdi-table', label: 'Table' },
     { key: 'board', icon: 'mdi-view-column-outline', label: 'Board' },
+    { key: 'calendar', icon: 'mdi-calendar-month-outline', label: 'Calendar' },
 ];
 </script>
 
@@ -147,12 +148,15 @@ const views: { key: View; icon: string; label: string }[] = [
                                 :key="v.key"
                                 class="view-btn d-flex align-center justify-center ga-1 px-3"
                                 :class="{ 'view-btn--active': currentView === v.key }"
+                                :aria-label="v.label"
+                                :title="v.label"
                                 @click="currentView = v.key"
                             >
                                 <v-icon size="15">
                                     {{ v.icon }}
                                 </v-icon>
-                                {{ v.label }}
+                                <!-- Four labels don't fit on a phone -->
+                                <span class="d-none d-sm-inline">{{ v.label }}</span>
                             </button>
                         </div>
                     </div>
@@ -178,11 +182,15 @@ const views: { key: View; icon: string; label: string }[] = [
                 </div>
             </div>
 
-            <!-- List view with optional side panel -->
-            <template v-if="currentView === 'list'">
+            <!-- List and calendar views with optional side panel -->
+            <template v-if="currentView === 'list' || currentView === 'calendar'">
                 <div class="d-flex ga-4">
                     <div class="flex-grow-1 overflow-hidden">
-                        <ListSimple />
+                        <ListSimple v-if="currentView === 'list'" />
+                        <Calendar
+                            v-else
+                            :tasks="listsStore.currentList.todos ?? []"
+                        />
                     </div>
                     <Transition name="panel">
                         <TodoPanel
