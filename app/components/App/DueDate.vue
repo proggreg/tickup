@@ -102,6 +102,11 @@ const isOverdue = computed(
 
 const isToday_ = computed(() => sameDay(effectiveDate.value, new Date()));
 
+const chipIcon = computed(() => {
+    if (props.kind === 'start') return 'mdi-calendar-start';
+    return isOverdue.value ? 'mdi-calendar-alert' : 'mdi-calendar';
+});
+
 // Due and start dates sit side by side, so a set start date says which one it is.
 const rowLabel = computed(() => {
     if (!effectiveDate.value) return `Add ${props.kind} date`;
@@ -280,15 +285,13 @@ onUnmounted(() => {
         ref="triggerEl"
         class="due-chip"
         :style="chipStyle"
+        :aria-label="effectiveDate ? undefined : rowLabel"
+        :title="effectiveDate ? undefined : rowLabel"
         :data-testid="`${kind}-date-trigger`"
         @click="openPicker"
     >
-        <i
-            class="mdi"
-            :class="isOverdue ? 'mdi-calendar-alert' : 'mdi-calendar'"
-            style="font-size: 14px"
-        />
-        <span v-if="effectiveDate">{{ formatRelative(effectiveDate) }}</span>
+        <i class="mdi" :class="chipIcon" style="font-size: 14px" />
+        <span v-if="effectiveDate">{{ rowLabel }}</span>
     </button>
 
     <!-- Row variant (showDetail) -->
