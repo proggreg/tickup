@@ -5,8 +5,10 @@ import { createNewTodoState, createNewListState, localDayRange } from './helpers
 // which was observed causing intermittent 500s (Bugsnag error 6a5cbb44fdca5cb0d6f889aa).
 let updateQueue: Promise<unknown> = Promise.resolve();
 
-// Tasks moved to another day whose new date is still being saved, by id.
-const pendingMoves = new Map<string, { dueDate: string; saved?: string | null; saving: number }>();
+type MovedDates = Pick<Task, 'startDate' | 'dueDate'>;
+
+// Tasks moved to another day whose new dates are still being saved, by id.
+const pendingMoves = new Map<string, { dates: MovedDates; saved: MovedDates; saving: number }>();
 let finishedMoves = 0;
 
 // Tasks shown in a list while the server is still creating them, so have no id yet.
@@ -252,30 +254,43 @@ export const useListsStore = defineStore('lists', {
             return updatedTodo;
         },
         /**
-         * Moves a task to another local day, keeping its time of day. Shows the
-         * change at once; if saving fails, puts the last saved date back and throws.
+         * Moves a task from one local day to another, keeping its time of day. Its
+         * start and due dates move together; `from` is any day between them, and is
+         * the due date by default. Shows the change at once; if saving fails, puts the
+         * last saved dates back and throws.
          */
-        async rescheduleTodo(todo: Task, day: Date) {
+        async rescheduleTodo(todo: Task, to: Date, from: Date | string = todo.dueDate ?? to) {
+            // Worked out before waiting below, so that if a task still being added is moved
+            // twice, both moves count from the dates on screen and the last one wins.
+            const days = daysBetween(from, to);
+            const dates: MovedDates = {
+                dueDate: moveByDays(todo.dueDate ?? to, days).toISOString(),
+            };
+            if (todo.startDate) dates.startDate = moveByDays(todo.startDate, days).toISOString();
+
             // Only wait when needed, so moving a saved task shows straight away.
             if (!todo.id) await this.waitForTodoId(todo);
             const id = String(todo.id);
-            const dueDate = moveToDay(todo.dueDate ?? day, day).toISOString();
 
             // The task can be moved again before the first move is saved, so keep
-            // the date the server last had rather than the one on screen.
-            const move = pendingMoves.get(id) ?? { dueDate, saved: todo.dueDate, saving: 0 };
-            move.dueDate = dueDate;
+            // the dates the server last had rather than the ones on screen.
+            const move = pendingMoves.get(id) ?? {
+                dates,
+                saved: { startDate: todo.startDate, dueDate: todo.dueDate },
+                saving: 0,
+            };
+            move.dates = dates;
             move.saving++;
             pendingMoves.set(id, move);
-            this.setLoadedDueDate(id, dueDate);
+            this.setLoadedDates(id, dates);
 
             try {
-                // Only the date, so edits to other fields made elsewhere aren't overwritten.
-                await this.updateTodo({ id: todo.id, dueDate } as Task);
-                move.saved = dueDate;
+                // Only the dates, so edits to other fields made elsewhere aren't overwritten.
+                await this.updateTodo({ id: todo.id, ...dates } as Task);
+                move.saved = dates;
             } catch (error) {
                 // Leave it alone if it has been moved again since.
-                if (move.dueDate === dueDate) this.setLoadedDueDate(id, move.saved);
+                if (move.dates === dates) this.setLoadedDates(id, move.saved);
                 throw error;
             } finally {
                 move.saving--;
@@ -284,10 +299,10 @@ export const useListsStore = defineStore('lists', {
             }
         },
         /**
-         * Sets the date on every loaded copy of a task. Each list holds its own, and
+         * Sets the dates on every loaded copy of a task. Each list holds its own, and
          * some aren't refetched when their page opens again.
          */
-        setLoadedDueDate(id: string, dueDate?: string | null) {
+        setLoadedDates(id: string, dates: MovedDates) {
             const loaded = [
                 this.currentTodo,
                 ...(this.currentList.todos ?? []),
@@ -297,7 +312,7 @@ export const useListsStore = defineStore('lists', {
                 ...this.recentTodos,
             ];
             for (const todo of loaded) {
-                if (String(todo.id) === id) todo.dueDate = dueDate;
+                if (String(todo.id) === id) Object.assign(todo, dates);
             }
         },
         async fetchSubtasks(todoId: string | number) {
@@ -416,12 +431,12 @@ export const useListsStore = defineStore('lists', {
                 this.todaysTodos = todos;
             }
         },
-        /** Loads every task due from `start` up to, but not including, `end` (ISO strings). */
+        /** Loads every task with a day from `start` up to, but not including, `end` (ISO strings). */
         async getCalendarTodos(start: string, end: string) {
             this.calendarRange = { start, end };
             const movesBefore = finishedMoves;
             const todos = await $fetch<Task[]>('/api/todos', {
-                query: { range: true, start, end },
+                query: { range: true, inProgress: true, start, end },
             });
             // Another month may have been asked for while this one was loading.
             if (this.calendarRange.start !== start || this.calendarRange.end !== end) return;
@@ -433,7 +448,7 @@ export const useListsStore = defineStore('lists', {
             }
             for (const todo of todos) {
                 const move = pendingMoves.get(String(todo.id));
-                if (move) todo.dueDate = move.dueDate;
+                if (move) Object.assign(todo, move.dates);
             }
             this.calendarTodos = todos;
         },

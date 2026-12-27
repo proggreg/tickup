@@ -1,7 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server';
 import { objectToCamel } from 'ts-case-convert';
 import { parseRange, resolveDayRange } from '~~/server/utils/dayRange';
-import { getTodosDueBetween } from '~~/server/utils/todosByDueDate';
+import { getTodosBetween } from '~~/server/utils/todosByDueDate';
 
 export default defineEventHandler(async (event) => {
     const query = getQuery(event);
@@ -17,7 +17,10 @@ export default defineEventHandler(async (event) => {
             });
         }
         const supabase = await serverSupabaseClient(event);
-        const todos = await getTodosDueBetween(supabase, range);
+        const todos = await getTodosBetween(supabase, {
+            ...range,
+            inProgress: query.inProgress === 'true',
+        });
         return todos.map((todo) => objectToCamel(todo));
     }
 

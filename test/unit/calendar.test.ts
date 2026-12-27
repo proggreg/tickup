@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+    daysBetween,
     daysRange,
     groupTasksByDay,
     localDayKey,
     monthGridDays,
-    moveToDay,
+    moveByDays,
     parseDayKey,
     shiftDate,
     shiftMonth,
@@ -156,30 +157,74 @@ describe('shiftDate', () => {
     });
 });
 
-describe('moveToDay', () => {
+describe('daysBetween', () => {
+    it('counts calendar days, whatever the times and across a clock change', () => {
+        expect(daysBetween(new Date(2026, 2, 28, 23), new Date(2026, 2, 30, 1))).toBe(2);
+        expect(daysBetween(new Date(2026, 6, 15), new Date(2026, 6, 14, 18))).toBe(-1);
+        expect(daysBetween(new Date(2026, 6, 15), new Date(2026, 6, 15, 18))).toBe(0);
+    });
+});
+
+describe('moveByDays', () => {
     it('keeps the local time of day, across a clock change', () => {
-        // 09:00 in January (GMT) stays 09:00 in July (BST).
-        expect(moveToDay('2026-01-31T09:00:00.000Z', new Date(2026, 6, 15))).toEqual(
-            new Date(2026, 6, 15, 9),
-        );
+        // The clocks go forward on 29 March 2026.
+        expect(moveByDays('2026-03-28T09:00:00.000Z', 2)).toEqual(new Date(2026, 2, 30, 9));
     });
 
-    it('does not skip a month when the old day is longer than the new month', () => {
-        expect(localDayKey(moveToDay(new Date(2026, 0, 31), new Date(2026, 1, 10)))).toBe(
-            '2026-02-10',
-        );
+    it('crosses into another month', () => {
+        expect(localDayKey(moveByDays(new Date(2026, 0, 31), 10))).toBe('2026-02-10');
+        expect(localDayKey(moveByDays(new Date(2026, 1, 1), -1))).toBe('2026-01-31');
     });
 });
 
 describe('groupTasksByDay', () => {
+    const july = (day: number, hours = 0) => new Date(2026, 6, day, hours).toISOString();
+    const week = weekDays(new Date(2026, 6, 15)); // 13 to 19 July
+    const names = (days: Map<string, Task[]>) =>
+        Object.fromEntries([...days].map(([key, tasks]) => [key, tasks.map((t) => t.name)]));
+
     it('groups by local day and leaves out tasks without a due date', () => {
         const late = { name: 'late', dueDate: '2026-07-15T20:00:00.000Z' } as Task;
         const midnight = { name: 'midnight', dueDate: '2026-07-14T23:00:00.000Z' } as Task;
-        const undated = { name: 'undated' } as Task;
+        const undated = { name: 'undated', startDate: july(14) } as Task;
 
-        const days = groupTasksByDay([late, midnight, undated]);
+        const days = groupTasksByDay([late, midnight, undated], week);
 
         expect([...days.keys()]).toEqual(['2026-07-15']);
         expect(days.get('2026-07-15')).toEqual([late, midnight]);
+    });
+
+    it('puts a task on every day from its start date to its due date', () => {
+        const task = { name: 'span', startDate: july(14, 18), dueDate: july(16) } as Task;
+        expect([...groupTasksByDay([task], week).keys()]).toEqual([
+            '2026-07-14',
+            '2026-07-15',
+            '2026-07-16',
+        ]);
+    });
+
+    it('fills only the days asked for when a task runs past them', () => {
+        const task = { name: 'long', startDate: july(1), dueDate: july(31) } as Task;
+        expect(groupTasksByDay([task], week).size).toBe(7);
+    });
+
+    it('uses only the due date when the start date is after it', () => {
+        const task = { name: 'odd', startDate: july(18), dueDate: july(14) } as Task;
+        expect([...groupTasksByDay([task], week).keys()]).toEqual(['2026-07-14']);
+    });
+
+    it('lists tasks due that day first, then ones in progress, then closed ones', () => {
+        const tasks = [
+            { name: 'closed', status: 'Closed', dueDate: july(14) },
+            { name: 'running', startDate: july(14), dueDate: july(15) },
+            { name: 'due', dueDate: july(14) },
+        ] as Task[];
+
+        const days = groupTasksByDay(tasks, week, (task) => task.status === 'Closed');
+
+        expect(names(days)).toEqual({
+            '2026-07-14': ['due', 'running', 'closed'],
+            '2026-07-15': ['running'],
+        });
     });
 });

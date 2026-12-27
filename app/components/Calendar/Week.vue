@@ -1,6 +1,9 @@
 <script setup lang="ts">
 const { date, tasksByDay } = defineProps<{ date: Date; tasksByDay: Map<string, Task[]> }>();
-const emit = defineEmits<{ moveTask: [task: Task, day: Date] }>();
+const emit = defineEmits<{ moveTask: [task: Task, from: Date, to: Date] }>();
+
+// A task can be on several days, so note which one it is dragged from.
+const dragFrom = ref(date);
 
 const days = computed(() => {
     return weekDays(date).map((day) => {
@@ -19,7 +22,8 @@ const days = computed(() => {
             :tasks="tasks"
             movable
             :data-date="key"
-            @drop-task="emit('moveTask', $event, day)"
+            @drag-start="dragFrom = day"
+            @drop-task="emit('moveTask', $event, dragFrom, day)"
         />
     </div>
 </template>
