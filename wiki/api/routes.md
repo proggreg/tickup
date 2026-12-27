@@ -21,7 +21,7 @@ All routes live in `server/api/`. Auth is handled by `server/middleware/supabase
 | GET | `/api/todo/search` | Search todos (query) |
 | POST | `/api/todo/upload` | Upload attachment |
 | DELETE | `/api/todo/attachment` | Delete attachment |
-| GET | `/api/todos` | Get todos; `?today`, `?overdue`, `?recent` query params. `?today` returns todos due today, plus open ones that have started and are due later or have no due date. `?range=true&start=&end=` returns every todo due in that range (ISO, end excluded, subtasks included), and with `&inProgress=true` also those that start before its end and are due after it; unlike the others it returns errors instead of `[]` |
+| GET | `/api/todos` | Get todos; `?today`, `?overdue`, `?recent` query params. `?today` returns todos due today, plus open ones that have started and are due later or have no due date. `?range=true&start=&end=` returns every todo due in that range (ISO, end excluded, subtasks included), and with `&inProgress=true` also those that start before its end and are due after it. A failed query is a 500, not an empty list |
 
 ## List routes
 
