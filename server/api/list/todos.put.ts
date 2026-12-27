@@ -27,6 +27,7 @@ export default defineEventHandler(async (event) => {
             result
                 ? result.map((todo) => ({
                       ...todo,
+                      startDate: todo.start_date,
                       dueDate: todo.due_date,
                       completedDate: todo.completed_date,
                       userId: todo.user_id,

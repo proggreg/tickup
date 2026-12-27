@@ -29,6 +29,7 @@ export default defineEventHandler(async (event) => {
     const todo = data[0];
     return {
         ...todo,
+        startDate: todo.start_date,
         dueDate: todo.due_date,
         completedDate: todo.completed_date,
         userId: todo.user_id,

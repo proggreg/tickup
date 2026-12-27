@@ -12,12 +12,10 @@ const { openTodo } = useTodoActions();
 const { notify } = useNotification();
 const { isTodoClosed } = useTodoStatus();
 
-// Open tasks first, so closed ones are what "+N more" hides on a busy day.
 const tasksByDay = computed(() =>
-    groupTasksByDay([
-        ...tasks.filter((task) => !isTodoClosed(task.status)),
-        ...tasks.filter((task) => isTodoClosed(task.status)),
-    ]),
+    groupTasksByDay(tasks, visibleDays(date.value, range.value), (task) =>
+        isTodoClosed(task.status),
+    ),
 );
 const selectedTasks = computed(() => tasksByDay.value.get(localDayKey(date.value)!) ?? []);
 
@@ -32,9 +30,9 @@ const title = computed(() => {
     return date.value.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 });
 
-async function moveTask(task: Task, day: Date) {
+async function moveTask(task: Task, from: Date, to: Date) {
     try {
-        await listsStore.rescheduleTodo(task, day);
+        await listsStore.rescheduleTodo(task, to, from);
     } catch {
         notify(`"${task.name}" couldn't be moved. Please try again.`);
     }

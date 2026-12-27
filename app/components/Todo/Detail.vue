@@ -91,8 +91,12 @@ const isOverdue = computed(() => {
 
 const statusTextColor = computed(() => readableTextOn(currentStatus.value?.color ?? ''));
 
-function updateDueDate(newDate: Date) {
-    listsStore.currentTodo.dueDate = newDate;
+function updateDate(changed: 'startDate' | 'dueDate', newDate: Date | null) {
+    const { startDate, dueDate } = listsStore.currentTodo;
+    Object.assign(
+        listsStore.currentTodo,
+        alignTaskDates({ startDate, dueDate, [changed]: newDate?.toISOString() ?? null }, changed),
+    );
     listsStore.updateTodo(listsStore.currentTodo);
 }
 </script>
@@ -163,6 +167,17 @@ function updateDueDate(newDate: Date) {
                     <TodoType />
                 </div>
 
+                <div class="prop-chip prop-chip--date" data-testid="todo-start-chip">
+                    <v-icon size="15"> mdi-calendar-start </v-icon>
+                    <AppDueDate
+                        kind="start"
+                        :todo="listsStore.currentTodo"
+                        :todo-due-date="listsStore.currentTodo.startDate"
+                        :show-detail="true"
+                        @set-date="updateDate('startDate', $event)"
+                    />
+                </div>
+
                 <div
                     class="prop-chip prop-chip--date"
                     :class="{ 'prop-chip--overdue': isOverdue }"
@@ -175,7 +190,7 @@ function updateDueDate(newDate: Date) {
                         :todo="listsStore.currentTodo"
                         :todo-due-date="listsStore.currentTodo.dueDate"
                         :show-detail="true"
-                        @set-date="updateDueDate"
+                        @set-date="updateDate('dueDate', $event)"
                     />
                 </div>
 

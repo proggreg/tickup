@@ -96,6 +96,49 @@ test.describe('Homepage - todos list', () => {
         expect(names).not.toContain(outsideName);
     });
 
+    test('should include open tasks that have started but are not due yet', async ({ request }) => {
+        const id = uuidv4();
+        const list = await createList(request, { name: `Test List ${id}` });
+        const start = '2020-01-14T23:00:00.000Z';
+        const end = '2020-01-15T23:00:00.000Z';
+        const before = new Date('2020-01-10T00:00:00.000Z');
+        const today = new Date(start);
+        const after = new Date(end);
+
+        const add = (name: string, todo: Partial<Parameters<typeof createTodo>[1]>) =>
+            createTodo(request, { ...todo, name: `${name} ${id}`, listId: list.id });
+        await add('Due later', { startDate: before, dueDate: after });
+        await add('No due date', { startDate: before });
+        await add('No status', { startDate: before, status: null });
+        await add('Starts today', { startDate: today, dueDate: after });
+        await add('Starts and due today', { startDate: today, dueDate: today });
+        await add('Closed, due today', { dueDate: today, status: 'Closed' });
+        await add('Starts tomorrow', { startDate: after, dueDate: after });
+        await add('Closed, due later', { startDate: before, dueDate: after, status: 'Closed' });
+        await add('Done, no due date', { startDate: before, status: 'Done' });
+        await add('Overdue', { startDate: before, dueDate: before });
+        await add('No dates', {});
+
+        const response = await request.get('/api/todos', {
+            params: { today: 'true', start, end },
+        });
+        const names = (await response.json())
+            .map((todo) => todo.name)
+            .filter((name) => name.includes(id))
+            .map((name) => name.replace(` ${id}`, ''));
+
+        expect(names.sort()).toEqual([
+            'Closed, due today',
+            'Due later',
+            'No due date',
+            'No status',
+            'Starts and due today',
+            'Starts today',
+        ]);
+
+        await request.delete(`/api/list/${list.id}`);
+    });
+
     // Regression for task 7235: the today/overdue/all branches of /api/todos
     // hand-mapped snake_case columns and dropped priority_lev, so My Work never
     // showed a task's priority.

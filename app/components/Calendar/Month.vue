@@ -5,7 +5,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const { tasksByDay } = defineProps<{ tasksByDay: Map<string, Task[]> }>();
 const emit = defineEmits<{
     openTask: [task: Task];
-    moveTask: [task: Task, day: Date];
+    moveTask: [task: Task, from: Date, to: Date];
 }>();
 const date = defineModel<Date>('date', { required: true });
 
@@ -44,11 +44,24 @@ const days = computed(() =>
     }),
 );
 
-const isOverdue = (task: Task, key: string) => key < todayKey && !isTodoClosed(task.status);
+const isOverdue = (task: Task) =>
+    localDayKey(task.dueDate)! < todayKey && !isTodoClosed(task.status);
+
+/** Squares off the sides where a task carries on into the day before or after. */
+function spanClasses(task: Task, key: string) {
+    const start = localDayKey(task.startDate);
+    return {
+        'rounded-s-0': !!start && start < key,
+        'rounded-e-0': key < localDayKey(task.dueDate)!,
+    };
+}
+
+// A task can be on several days, so note which one it is dragged from.
+const dragFrom = ref(date.value);
 
 // `added` only fires on the day a task is dropped on, and not when it was already there.
 function onDrop(event: { added?: { element: Task } }, day: Date) {
-    if (event.added) emit('moveTask', event.added.element, day);
+    if (event.added) emit('moveTask', event.added.element, dragFrom.value, day);
 }
 </script>
 
@@ -106,6 +119,7 @@ function onDrop(event: { added?: { element: Task } }, day: Date) {
                     v-bind="CALENDAR_DRAG_OPTIONS"
                     :disabled="smAndDown"
                     class="d-none d-md-flex flex-column flex-grow-1 ga-1 mt-1"
+                    @start="dragFrom = cell.day"
                     @change="onDrop($event, cell.day)"
                 >
                     <template #item="{ element: task }">
@@ -116,14 +130,15 @@ function onDrop(event: { added?: { element: Task } }, day: Date) {
                                 'opacity-60 text-decoration-line-through': isTodoClosed(
                                     task.status,
                                 ),
-                                'text-error': isOverdue(task, cell.key),
+                                'text-error': isOverdue(task),
+                                ...spanClasses(task, cell.key),
                             }"
                             :title="task.name"
                             data-testid="calendar-task"
                             @click.stop="$emit('openTask', task)"
                         >
                             <v-icon
-                                v-if="isOverdue(task, cell.key)"
+                                v-if="isOverdue(task)"
                                 icon="mdi-calendar-alert"
                                 size="12"
                                 role="img"

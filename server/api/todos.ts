@@ -1,7 +1,12 @@
 import { objectToCamel } from 'ts-case-convert';
 import { mcpSupabaseClient } from '../mcp/utils/auth';
 import { parseRange, resolveDayRange } from '../utils/dayRange';
-import { getTodosDueBetween } from '../utils/todosByDueDate';
+import { getTodosBetween } from '../utils/todosByDueDate';
+
+// A closed task is neither overdue nor under way. Matches isTodoClosed's closed/done,
+// case-insensitive (but untrimmed). A plain neq would also drop null statuses,
+// because NULL <> 'Closed' isn't true in SQL.
+const NOT_CLOSED = 'status.is.null,and(status.not.ilike.closed,status.not.ilike.done)';
 
 // A failed query must not look like an empty list.
 function loadFailed(error: unknown) {
@@ -21,7 +26,10 @@ export default defineEventHandler(async (event) => {
             });
         }
         const supabase = await mcpSupabaseClient(event);
-        const todos = await getTodosDueBetween(supabase, range);
+        const todos = await getTodosBetween(supabase, {
+            ...range,
+            inProgress: query.inProgress === 'true',
+        });
         return todos.map((todo) => objectToCamel(todo));
     }
 
@@ -33,8 +41,11 @@ export default defineEventHandler(async (event) => {
         const { data, error } = await supabase
             .from('Todos')
             .select('*')
-            .gte('due_date', start)
-            .lt('due_date', end);
+            // Due today, or open and already started but not yet due.
+            .or(
+                `and(due_date.gte."${start}",due_date.lt."${end}"),` +
+                    `and(start_date.lt."${end}",or(due_date.gte."${end}",due_date.is.null),or(${NOT_CLOSED}))`,
+            );
 
         if (error) throw loadFailed(error);
 
@@ -65,10 +76,7 @@ export default defineEventHandler(async (event) => {
             .select('*')
             .lt('due_date', start)
             .is('parent_id', null)
-            // A closed task isn't overdue. Matches isTodoClosed's closed/done,
-            // case-insensitive (but untrimmed). A plain neq would also drop null statuses,
-            // because NULL <> 'Closed' isn't true in SQL.
-            .or('status.is.null,and(status.not.ilike.closed,status.not.ilike.done)')
+            .or(NOT_CLOSED)
             .order('due_date', { ascending: false });
 
         if (error) throw loadFailed(error);

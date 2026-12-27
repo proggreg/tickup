@@ -19,7 +19,8 @@ interface Task {
   userId?: string
   name: string                  // required
   status?: string
-  dueDate?: Date
+  startDate?: string | null     // when work begins; null once cleared
+  dueDate?: string | null
   listId?: string
   list?: List
   desc?: string                 // description — note: NOT 'description'

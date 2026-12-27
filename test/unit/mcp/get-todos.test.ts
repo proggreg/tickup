@@ -48,6 +48,27 @@ describe('get_todos MCP tool', () => {
     );
 
     mcpTest(
+        'today includes a started todo that is due later, but not one yet to start',
+        async ({ client, createTodo }) => {
+            const id = crypto.randomUUID();
+            const day = (offset: number) => {
+                const date = new Date();
+                date.setDate(date.getDate() + offset);
+                return date.toISOString();
+            };
+            await createTodo({ name: `started-${id}`, startDate: day(-1), dueDate: day(7) });
+            await createTodo({ name: `future-${id}`, startDate: day(2), dueDate: day(7) });
+
+            const result = await client.callTool({
+                name: 'get_todos',
+                arguments: { today: true },
+            });
+
+            expect(parseTodos(result).map((t) => t.name)).toEqual([`started-${id}`]);
+        },
+    );
+
+    mcpTest(
         'overdue filter returns empty array for new user with no overdue todos',
         async ({ client }) => {
             const result = await client.callTool({
@@ -92,6 +113,12 @@ describe('get_todos MCP tool', () => {
             const id = crypto.randomUUID();
             await createTodo({ name: `start-${id}`, dueDate: '2031-03-01T00:00:00.000Z' });
             await createTodo({ name: `end-${id}`, dueDate: '2031-03-02T00:00:00.000Z' });
+            // In progress during the range, but not due in it.
+            await createTodo({
+                name: `running-${id}`,
+                startDate: '2031-02-20T00:00:00.000Z',
+                dueDate: '2031-03-09T00:00:00.000Z',
+            });
 
             const result = await client.callTool({
                 name: 'get_todos',

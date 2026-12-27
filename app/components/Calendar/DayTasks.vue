@@ -9,7 +9,7 @@ const {
     /** Lets tasks be dragged to and from other days on desktop. */
     movable?: boolean;
 }>();
-const emit = defineEmits<{ dropTask: [task: Task] }>();
+const emit = defineEmits<{ dragStart: []; dropTask: [task: Task] }>();
 
 const { isTodoClosed } = useTodoStatus();
 const { smAndDown } = useDisplay();
@@ -40,6 +40,7 @@ function onDrop(event: { added?: { element: Task } }) {
                 v-bind="CALENDAR_DRAG_OPTIONS"
                 :disabled="!movable || smAndDown"
                 class="pa-2"
+                @start="emit('dragStart')"
                 @change="onDrop"
             >
                 <template #item="{ element: task }">

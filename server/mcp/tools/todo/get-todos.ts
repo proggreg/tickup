@@ -4,9 +4,14 @@ import { callApi } from '../../utils/api';
 export default defineMcpTool({
     name: 'get_todos',
     description:
-        "Get todos. Pass `today` for today's todos, `overdue` for overdue todos, or `due_from` and `due_to` for todos due in a date range (subtasks included), otherwise pass a `userId` to get all top-level todos for that user.",
+        'Get todos. Pass `today` for todos due today or already started, `overdue` for overdue todos, or `due_from` and `due_to` for todos due in a date range (subtasks included), otherwise pass a `userId` to get all top-level todos for that user.',
     inputSchema: {
-        today: z.boolean().optional().describe('If true, return only todos due today'),
+        today: z
+            .boolean()
+            .optional()
+            .describe(
+                'If true, return only todos due today, and open todos that have started but are not due yet',
+            ),
         overdue: z.boolean().optional().describe('If true, return only overdue todos'),
         due_from: z
             .string()

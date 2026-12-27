@@ -2,15 +2,20 @@
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 
 const emit = defineEmits<{
-    setDate: [newDate: Date | null, newTodo: Task];
+    setDate: [newDate: Date | null];
 }>();
 
-const props = defineProps<{
-    todo: Task;
-    todoDueDate?: Date | string;
-    date?: Date | string;
-    showDetail?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        todo: Task;
+        todoDueDate?: Date | string | null;
+        date?: Date | string | null;
+        showDetail?: boolean;
+        /** Which date this picks. A start date in the past is never overdue. */
+        kind?: 'due' | 'start';
+    }>(),
+    { kind: 'due' },
+);
 
 // ── Date helpers (ported from prototype) ─────────────────────────────────────
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -89,12 +94,25 @@ const effectiveDate = computed<Date | null>(() => {
 
 const isOverdue = computed(
     () =>
+        props.kind === 'due' &&
         !!effectiveDate.value &&
         startOfDay(effectiveDate.value) < startOfDay(new Date()) &&
         props.todo.status !== 'Closed',
 );
 
 const isToday_ = computed(() => sameDay(effectiveDate.value, new Date()));
+
+const chipIcon = computed(() => {
+    if (props.kind === 'start') return 'mdi-calendar-start';
+    return isOverdue.value ? 'mdi-calendar-alert' : 'mdi-calendar';
+});
+
+// Due and start dates sit side by side, so a set start date says which one it is.
+const rowLabel = computed(() => {
+    if (!effectiveDate.value) return `Add ${props.kind} date`;
+    const day = formatRelative(effectiveDate.value);
+    return props.kind === 'start' ? `Start: ${day}` : day;
+});
 
 const chipStyle = computed(() => {
     if (!effectiveDate.value) {
@@ -224,12 +242,12 @@ function closePicker() {
 }
 
 function handleSelect(d: Date) {
-    emit('setDate', d, { ...props.todo, dueDate: d });
+    emit('setDate', d);
     closePicker();
 }
 
 function handleClear() {
-    emit('setDate', null, { ...props.todo, dueDate: undefined });
+    emit('setDate', null);
     closePicker();
 }
 
@@ -267,15 +285,13 @@ onUnmounted(() => {
         ref="triggerEl"
         class="due-chip"
         :style="chipStyle"
-        data-testid="due-date-trigger"
+        :aria-label="effectiveDate ? undefined : rowLabel"
+        :title="effectiveDate ? undefined : rowLabel"
+        :data-testid="`${kind}-date-trigger`"
         @click="openPicker"
     >
-        <i
-            class="mdi"
-            :class="isOverdue ? 'mdi-calendar-alert' : 'mdi-calendar'"
-            style="font-size: 14px"
-        />
-        <span v-if="effectiveDate">{{ formatRelative(effectiveDate) }}</span>
+        <i class="mdi" :class="chipIcon" style="font-size: 14px" />
+        <span v-if="effectiveDate">{{ rowLabel }}</span>
     </button>
 
     <!-- Row variant (showDetail) -->
@@ -284,11 +300,11 @@ onUnmounted(() => {
         ref="triggerEl"
         class="due-row"
         :style="rowStyle"
-        data-testid="due-date-trigger"
+        :data-testid="`${kind}-date-trigger`"
         @click="openPicker"
     >
         <i v-if="isOverdue" class="mdi mdi-alert-circle-outline" style="font-size: 13px" />
-        <span>{{ effectiveDate ? formatRelative(effectiveDate) : 'Add due date' }}</span>
+        <span>{{ rowLabel }}</span>
     </button>
 
     <!-- Popover -->
@@ -303,7 +319,7 @@ onUnmounted(() => {
                 opacity: popoverPos.ready ? 1 : 0,
                 transform: popoverPos.ready ? 'translateY(0)' : 'translateY(-4px)',
             }"
-            data-testid="due-date-popover"
+            :data-testid="`${kind}-date-popover`"
         >
             <!-- Quick options -->
             <div class="due-quicks">

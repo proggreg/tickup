@@ -90,22 +90,51 @@ export function shiftMonth(date: Date, months: number): Date {
     return new Date(year, month, Math.min(date.getDate(), lastDay));
 }
 
-/** `value` moved to another local day, keeping its local time of day. */
-export function moveToDay(value: Date | string, day: Date): Date {
+/** How many calendar days `to` is after `from`. */
+export function daysBetween(from: Date | string, to: Date | string): number {
+    // UTC days are always 24 hours long, so clock changes don't affect the count.
+    const dayNumber = (value: Date | string) => {
+        const date = new Date(value);
+        return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+    };
+    return dayNumber(to) - dayNumber(from);
+}
+
+/** `value` moved by a number of days, keeping its local time of day. */
+export function moveByDays(value: Date | string, days: number): Date {
     const moved = new Date(value);
-    moved.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+    moved.setDate(moved.getDate() + days);
     return moved;
 }
 
-/** Tasks keyed by the local day they are due. Tasks without a due date are left out. */
-export function groupTasksByDay(tasks: readonly Task[]): Map<string, Task[]> {
-    const days = new Map<string, Task[]>();
-    for (const task of tasks) {
-        const key = localDayKey(task.dueDate);
-        if (!key) continue;
-        const day = days.get(key);
-        if (day) day.push(task);
-        else days.set(key, [task]);
+/**
+ * Tasks keyed by each of `days` they are on: from their start date to their due
+ * date, or just the due date without a start. Tasks without a due date are left
+ * out. Within a day, tasks due then come first, then ones in progress, then closed.
+ */
+export function groupTasksByDay(
+    tasks: readonly Task[],
+    days: readonly Date[],
+    isClosed: (task: Task) => boolean = () => false,
+): Map<string, Task[]> {
+    const spans = tasks.flatMap((task) => {
+        const due = localDayKey(task.dueDate);
+        if (!due) return [];
+        const start = localDayKey(task.startDate);
+        // The API doesn't check the order, so ignore a start after the due date.
+        return [{ task, due, start: start && start < due ? start : due, closed: isClosed(task) }];
+    });
+
+    const grouped = new Map<string, Task[]>();
+    for (const day of days) {
+        const key = localDayKey(day)!;
+        const rank = (span: (typeof spans)[number]) => (span.closed ? 2 : span.due === key ? 0 : 1);
+        const onDay = spans.filter((span) => span.start <= key && key <= span.due);
+        if (!onDay.length) continue;
+        grouped.set(
+            key,
+            onDay.sort((a, b) => rank(a) - rank(b)).map((span) => span.task),
+        );
     }
-    return days;
+    return grouped;
 }

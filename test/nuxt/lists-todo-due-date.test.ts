@@ -38,6 +38,32 @@ describe('lists store - setTodoDetails', () => {
         expect(todo.dueDate).toBe(chosen);
     });
 
+    it('defaults the due date to a start date in the future', () => {
+        const startDate = new Date(2040, 0, 2).toISOString();
+        const todo = { name: 'Test todo', startDate } as Task;
+
+        useListsStore().setTodoDetails(todo);
+
+        expect(todo.dueDate).toEqual(new Date(startDate));
+    });
+
+    it('still defaults to today when the start date has passed', () => {
+        const todo = { name: 'Test todo', startDate: '2020-01-01T00:00:00Z' } as Task;
+
+        useListsStore().setTodoDetails(todo);
+
+        expect(new Date(todo.dueDate!).toDateString()).toBe(new Date().toDateString());
+    });
+
+    it('leaves the due date empty on a list page even with a start date', () => {
+        route.path = '/list/2';
+        const todo = { name: 'Test todo', startDate: '2040-01-02T00:00:00Z' } as Task;
+
+        useListsStore().setTodoDetails(todo);
+
+        expect(todo.dueDate).toBeUndefined();
+    });
+
     it('leaves the due date empty when creating a todo on a list page', () => {
         route.path = '/list/2';
         const store = useListsStore();
