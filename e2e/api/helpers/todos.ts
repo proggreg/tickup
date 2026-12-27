@@ -5,7 +5,8 @@ export async function createTodo(
     request,
     todo: {
         name: string;
-        dueDate: Date;
+        dueDate?: Date;
+        startDate?: Date;
         listId?: string;
         parentId?: string;
         priorityLev?: string;

@@ -57,7 +57,7 @@ onBeforeMount(() => {
                 />
                 <AppStatCard
                     :value="todayCount"
-                    label="Due today"
+                    label="Today"
                     icon="mdi-calendar-today"
                     color="primary"
                     deep
