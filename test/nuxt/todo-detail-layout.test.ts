@@ -59,6 +59,14 @@ describe('Task detail layout', () => {
         );
     });
 
+    it('shows a past start date without marking it overdue', async () => {
+        const wrapper = await mountDetail({ startDate: '2020-01-01T00:00:00.000Z' });
+        const chip = wrapper.get('[data-testid="todo-start-chip"]');
+        expect(chip.text()).toMatch(/^Start: .*2020$/);
+        expect(chip.find('.mdi-alert-circle-outline').exists()).toBe(false);
+        expect(wrapper.get('[data-testid="todo-due-chip"]').text()).toBe('Add due date');
+    });
+
     it('has no delete button of its own (it lives in the page actions and the panel header)', async () => {
         const wrapper = await mountDetail({});
         expect(wrapper.text()).not.toContain('Are you sure');

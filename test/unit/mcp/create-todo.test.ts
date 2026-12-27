@@ -85,6 +85,15 @@ describe('create_todo MCP tool', () => {
         expect(String(todo.due_date)).toContain('2026-06-15');
     });
 
+    mcpTest('should create todo with start_date field', async ({ client }) => {
+        const result = await client.callTool({
+            name: 'create_todo',
+            arguments: { name: 'Task with start date', start_date: '2026-06-10' },
+        });
+
+        expect(String(firstItem(result).start_date)).toContain('2026-06-10');
+    });
+
     mcpTest('should create todo with priority_lev parameter', async ({ client }) => {
         const result = await client.callTool({
             name: 'create_todo',

@@ -13,6 +13,7 @@ export default defineMcpTool({
         description: z.string().optional(),
         status: z.string().optional(),
         priority: z.string().optional(),
+        start_date: z.string().optional().describe('When work on the todo begins (ISO 8601)'),
         due_date: z.string().optional().describe('Due date (ISO 8601)'),
         notification_date_time: z.string().optional().describe('Reminder date/time (ISO 8601)'),
         order: z.number().optional(),

@@ -6,7 +6,7 @@ import { createNewTodoState, createNewListState, localDayRange } from './helpers
 let updateQueue: Promise<unknown> = Promise.resolve();
 
 // Tasks moved to another day whose new date is still being saved, by id.
-const pendingMoves = new Map<string, { dueDate: string; saved?: string; saving: number }>();
+const pendingMoves = new Map<string, { dueDate: string; saved?: string | null; saving: number }>();
 let finishedMoves = 0;
 
 // Tasks shown in a list while the server is still creating them, so have no id yet.
@@ -287,7 +287,7 @@ export const useListsStore = defineStore('lists', {
          * Sets the date on every loaded copy of a task. Each list holds its own, and
          * some aren't refetched when their page opens again.
          */
-        setLoadedDueDate(id: string, dueDate?: string) {
+        setLoadedDueDate(id: string, dueDate?: string | null) {
             const loaded = [
                 this.currentTodo,
                 ...(this.currentList.todos ?? []),
