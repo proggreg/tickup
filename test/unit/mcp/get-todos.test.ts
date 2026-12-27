@@ -1,5 +1,5 @@
 import { describe, expect } from 'vitest';
-import { mcpTest } from '../fixtures/mcp';
+import { bearerTest, mcpTest, parseToolResult } from '../fixtures/mcp';
 
 function parseTodos(result: unknown): Record<string, unknown>[] {
     const contentArray = (result as Record<string, unknown>).content as unknown[];
@@ -149,4 +149,39 @@ describe('get_todos MCP tool', () => {
             });
         },
     );
+});
+
+// Regression for task 13102: OAuth connectors send no session cookie, so this ran as an
+// anonymous user and row-level security silently matched no rows.
+describe('get_todos MCP tool with bearer token only', () => {
+    const DAY = 24 * 60 * 60 * 1000;
+
+    bearerTest('returns todos for each filter without a cookie', async ({ client }) => {
+        const createDue = async (due: Date) => {
+            const result = await client.callTool({
+                name: 'create_todo',
+                arguments: { name: `Bearer ${crypto.randomUUID()}`, due_date: due.toISOString() },
+            });
+            return parseToolResult<{ id: number }[]>(result)[0].id;
+        };
+        const getIds = async (args: Record<string, unknown>) => {
+            const result = await client.callTool({ name: 'get_todos', arguments: args });
+            return parseToolResult<{ id: number }[]>(result).map(({ id }) => id);
+        };
+
+        const now = new Date();
+        const overdue = new Date(now.getTime() - 2 * DAY);
+        const todayId = await createDue(now);
+        const overdueId = await createDue(overdue);
+
+        expect(await getIds({ today: true })).toEqual([todayId]);
+        expect(await getIds({ overdue: true })).toEqual([overdueId]);
+        expect(
+            await getIds({
+                due_from: overdue.toISOString(),
+                due_to: new Date(now.getTime() + DAY).toISOString(),
+            }),
+        ).toEqual([overdueId, todayId]);
+        expect((await getIds({})).sort()).toEqual([todayId, overdueId].sort());
+    });
 });
