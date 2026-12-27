@@ -4,11 +4,12 @@ const PAGE_SIZE = 1000;
 
 /**
  * Every todo due from `start` up to, but not including, `end`, subtasks included.
+ * `inProgress` adds the ones that start before `end` and are due after it.
  * Pass a user-scoped client: row-level security limits it to that user's todos.
  */
-export async function getTodosDueBetween(
+export async function getTodosBetween(
     supabase: SupabaseClient,
-    { start, end }: { start: string; end: string },
+    { start, end, inProgress = false }: { start: string; end: string; inProgress?: boolean },
 ) {
     const todos: Record<string, unknown>[] = [];
 
@@ -18,7 +19,7 @@ export async function getTodosDueBetween(
             .from('Todos')
             .select('*')
             .gte('due_date', start)
-            .lt('due_date', end)
+            .or(`due_date.lt."${end}"${inProgress ? `,start_date.lt."${end}"` : ''}`)
             .order('due_date')
             .order('id')
             .range(from, from + PAGE_SIZE - 1);

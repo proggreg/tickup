@@ -126,6 +126,21 @@ describe('lists store - using a task while it is still being added', () => {
         expect(new Date(store.currentList.todos[0]!.dueDate!).getDate()).toBe(20);
     });
 
+    it('ends on the last day chosen when a task is moved twice while being added', async () => {
+        const { posts } = stubFetch();
+        const store = useListsStore();
+        store.currentList.todos = [];
+        const task = { ...newTask('Dentist'), dueDate: new Date(2031, 4, 10).toISOString() };
+
+        const adding = store.addTodo(task as Task);
+        const shown = store.currentList.todos[0]!;
+        const moves = [12, 15].map((day) => store.rescheduleTodo(shown, new Date(2031, 4, day)));
+
+        posts[0]!.resolve({ id: 7 });
+        await Promise.all([adding, ...moves]);
+        expect(new Date(shown.dueDate!).getDate()).toBe(15);
+    });
+
     it('waits for the id before saving an edit', async () => {
         const { posts, fetchMock } = stubFetch();
         const store = useListsStore();

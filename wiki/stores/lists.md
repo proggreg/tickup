@@ -22,7 +22,7 @@ The single central Pinia store. Owns virtually all app state. Defined in `app/st
   todaysTodos: Task[]    // todos due today, and open ones started but not yet due
   overdueTodos: Task[]   // overdue todos
   recentTodos: Task[]    // recently created todos
-  calendarTodos: Task[]  // todos due in calendarRange, from every list
+  calendarTodos: Task[]  // todos with a day in calendarRange, from every list
   calendarRange          // { start, end } ISO strings last loaded, or null
   view: 'list' | 'board' // current view mode
   panelOpen: boolean     // is the todo detail panel open
@@ -56,7 +56,7 @@ Initial state built by `createNewTodoState()` and `createNewListState()` helpers
 | `getOverdueTodos()` | `GET /api/todos?overdue=true` | Sets `overdueTodos` |
 | `getRecentTodos()` | `GET /api/todos?recent=true` | Sets `recentTodos` |
 | `getCalendarTodos(start, end)` | `GET /api/todos?range=true` | Sets `calendarTodos`. Throws on failure; ignores a response if another range was asked for since |
-| `rescheduleTodo(todo, day)` | `PUT /api/todo/:id` | Optimistic: moves every loaded copy to that local day, keeping the time. Puts them back and throws on failure |
+| `rescheduleTodo(todo, to, from?)` | `PUT /api/todo/:id` | Optimistic: moves the start and due dates of every loaded copy by the days between `from` (the due date by default) and `to`, keeping the times. Puts them back and throws on failure |
 | `debounceUpdateTodo` | — | Debounced version of `updateTodo` (200ms) |
 
 ### Subtask actions

@@ -29,6 +29,44 @@ test.describe('GET /api/todos?range', () => {
         expect(names).not.toContain(`At end ${id}`);
     });
 
+    test('also returns todos in progress during the range when asked', async ({ request }) => {
+        const id = uuidv4();
+        const list = await createList(request, { name: `Spans ${id}` });
+        const add = async (name: string, startDate: string, dueDate: string) => {
+            const response = await request.post('/api/todo', {
+                data: {
+                    name: `${name} ${id}`,
+                    listId: list.id,
+                    status: 'Open',
+                    startDate,
+                    dueDate,
+                },
+            });
+            expect(response.ok()).toBeTruthy();
+        };
+        await add('Into', '2031-01-10T00:00:00Z', '2031-01-15T09:00:00Z');
+        await add('Through', '2031-01-10T00:00:00Z', '2031-01-20T00:00:00Z');
+        await add('Out of', '2031-01-15T09:00:00Z', '2031-01-20T00:00:00Z');
+        await add('Before', '2031-01-10T00:00:00Z', '2031-01-12T00:00:00Z');
+        await add('After', end, '2031-01-20T00:00:00Z');
+
+        const names = async (params = {}) => {
+            const response = await request.get('/api/todos', {
+                params: { range: 'true', start, end, ...params },
+            });
+            const all = (await response.json()).map((todo) => todo.name);
+            return all.filter((name) => name.includes(id)).sort();
+        };
+        expect(await names()).toEqual([`Into ${id}`]);
+        expect(await names({ inProgress: 'true' })).toEqual([
+            `Into ${id}`,
+            `Out of ${id}`,
+            `Through ${id}`,
+        ]);
+
+        await request.delete(`/api/list/${list.id}`);
+    });
+
     test('includes subtasks, and tasks with no list', async ({ request }) => {
         const id = uuidv4();
         const dueDate = new Date('2031-01-15T09:00:00.000Z');
