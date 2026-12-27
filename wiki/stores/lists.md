@@ -73,7 +73,7 @@ Initial state built by `createNewTodoState()` and `createNewListState()` helpers
 ## Optimistic update pattern
 
 `addTodo()`:
-1. `setTodoDetails(todo)` — adds `listId` and `dueDate` defaults
+1. `setTodoDetails(todo)` — adds `listId` and `dueDate` defaults (off list pages, due today, or on the start date if that is later)
 2. `optimisticallyUpdateTodos(todo)` — pushes to `currentList.todos` or `todaysTodos` based on route
 3. `$fetch POST /api/todo`
 4. Sets `id` on that same task object. Until then, `waitForTodoId(todo)` waits for it

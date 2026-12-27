@@ -225,7 +225,10 @@ export const useListsStore = defineStore('lists', {
             // the homepage only shows todos that have a due date.
             const isOnListPage = useRoute().path.startsWith('/list/');
             if (!todo.dueDate && !isOnListPage) {
-                todo.dueDate = new Date();
+                const now = new Date();
+                const start = new Date(todo.startDate ?? now);
+                // A task can't be due before it starts.
+                todo.dueDate = start > now ? start : now;
             }
         },
         async updateTodo(todo?: Task) {

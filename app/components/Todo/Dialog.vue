@@ -7,13 +7,13 @@ const { mobile } = useDisplay();
 const isOpen = computed(() => dialog.value.open && dialog.value.page === 'todo');
 
 const name = ref('');
-const dueDate = ref<Date | undefined>(undefined);
+const dates = ref<TaskDates>({});
 const selectedListId = ref<string | null>(null);
 const priorityLev = ref('');
 
 const todo = computed<Task>(() => ({
     name: name.value,
-    dueDate: dueDate.value,
+    ...dates.value,
     listId: selectedListId.value ?? undefined,
     status: 'Open',
     desc: '',
@@ -24,6 +24,13 @@ const todo = computed<Task>(() => ({
     priorityLev: priorityLev.value,
 }));
 
+function setDate(changed: 'startDate' | 'dueDate', newDate: Date | null) {
+    dates.value = alignTaskDates(
+        { ...dates.value, [changed]: newDate?.toISOString() ?? null },
+        changed,
+    );
+}
+
 function close() {
     dialog.value.open = false;
 }
@@ -31,7 +38,7 @@ function close() {
 function resetState() {
     dialog.value.page = '';
     name.value = '';
-    dueDate.value = undefined;
+    dates.value = {};
     selectedListId.value = null;
     priorityLev.value = '';
 }
@@ -103,7 +110,7 @@ async function addTodo() {
                 />
 
                 <v-row align="center">
-                    <v-col>
+                    <v-col cols="12" sm>
                         <ListSelect
                             v-model="selectedListId"
                             label="List"
@@ -119,9 +126,17 @@ async function addTodo() {
                     </v-col>
                     <v-col cols="auto">
                         <AppDueDate
+                            kind="start"
                             :todo="todo"
-                            :todo-due-date="dueDate"
-                            @set-date="(newDate: Date) => (dueDate = newDate)"
+                            :todo-due-date="dates.startDate"
+                            @set-date="setDate('startDate', $event)"
+                        />
+                    </v-col>
+                    <v-col cols="auto">
+                        <AppDueDate
+                            :todo="todo"
+                            :todo-due-date="dates.dueDate"
+                            @set-date="setDate('dueDate', $event)"
                         />
                     </v-col>
                     <v-col cols="auto">
