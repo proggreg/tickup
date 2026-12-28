@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtasks in the Table and Board views</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vuetify@3.10.8/dist/vuetify.min.css">
+<style>
+/* From app/components/List/TableGroup.vue */
+.group__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.group__count {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: rgb(var(--v-theme-secondary));
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    max-width: 240px;
+    padding: 0 12px 0 9px;
+    border: 0;
+    border-radius: 9px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.group__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    color: rgb(var(--v-theme-secondary));
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
+}
+
+td {
+    padding: 0 8px;
+    height: 48px;
+    border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
+    vertical-align: middle;
+}
+
+.col-status {
+    width: 40px;
+    padding-left: 4px;
+    padding-right: 0;
+}
+
+.col-due {
+    width: 120px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.col-actions {
+    width: 110px;
+}
+
+.th-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+}
+
+.row {
+    cursor: pointer;
+}
+
+.row:hover,
+.row:focus-visible {
+    background: rgba(var(--v-theme-on-surface), 0.04);
+    outline: none;
+}
+
+.row__name {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgb(var(--v-theme-on-surface));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.status-ring {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.status-ring:hover {
+    background: rgba(var(--v-theme-on-surface), 0.06);
+}
+
+.row-add td {
+    border-bottom: 0;
+}
+
+.add-task {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--v-theme-secondary));
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+}
+
+.add-task:hover {
+    color: rgb(var(--v-theme-primary));
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* From app/components/Board/Column.vue */
+.lane {
+    flex: 0 0 min(85vw, 320px);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--lane-accent) 6%, rgb(var(--v-theme-surface-light)));
+    border: 1px solid rgba(var(--v-border-color), 0.12);
+}
+
+.lane--collapsed {
+    flex: 0 0 52px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 14px;
+    cursor: default;
+}
+
+.lane__header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 2px 6px;
+}
+
+.lane__count {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: rgb(var(--v-theme-secondary));
+}
+
+.lane__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+}
+
+.lane .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    max-width: 180px;
+    padding: 0 12px 0 9px;
+    border-radius: 9px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lane .status-pill--vertical {
+    writing-mode: vertical-rl;
+    height: auto;
+    max-width: none;
+    max-height: 260px;
+    width: 30px;
+    padding: 10px 0;
+}
+
+.card {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px 10px 10px;
+    border-radius: 12px;
+    background: rgb(var(--v-theme-surface));
+    border: 1px solid rgba(var(--v-border-color), 0.16);
+    box-shadow: 0 1px 2px rgba(var(--v-theme-on-surface), 0.04);
+    cursor: pointer;
+    transition:
+        box-shadow 0.12s,
+        transform 0.12s;
+}
+
+.card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(var(--v-theme-on-surface), 0.08);
+}
+
+.card:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
+}
+
+.card--composer {
+    display: block;
+    cursor: default;
+    border-color: var(--lane-accent);
+}
+
+.card--closed .card__title {
+    color: rgb(var(--v-theme-secondary));
+    text-decoration: line-through;
+}
+
+.card__status {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin-top: -1px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 50%;
+    color: var(--lane-accent);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.card__title {
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.35;
+    color: rgb(var(--v-theme-on-surface));
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.create-task {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1.5px solid color-mix(in srgb, var(--lane-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--lane-accent) 8%, rgb(var(--v-theme-surface)));
+    color: rgb(var(--v-theme-on-surface));
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* From app/components/List/Table.vue and Board/index.vue */
+.status-table { display: flex; flex-direction: column; gap: 20px; }
+.board { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; padding: 2px 0 16px; }
+
+/* New in this design */
+.col-status--gutter { width: 72px; }
+.lane { min-width: 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- The page around the component. Add ?theme=dark to the URL for dark mode, and
+     resize the window for the phone layout: breakpoints follow the window. -->
+<script type="text/x-template" id="page">
+<v-app>
+    <v-main>
+        <div class="mx-auto pa-2 pa-md-6" style="max-width: 1100px">
+            <div class="d-flex align-center mb-4">
+                <h1 class="text-h6 font-weight-bold flex-grow-1">Subtasks in the Table and Board views</h1>
+                <v-btn variant="text" icon="mdi-theme-light-dark" aria-label="Switch theme" @click="switchTheme"></v-btn>
+            </div>
+            <section v-for="s in states" :key="s.name" class="mb-8" :data-state="s.name">
+                <h2 class="text-subtitle-1 font-weight-bold">{{ s.name }}</h2>
+                <p class="text-body-2 text-medium-emphasis mb-2">{{ s.note }}</p>
+                <component :is="s.component" v-bind="s.props"></component>
+            </section>
+        </div>
+    </v-main>
+</v-app>
+</script>
+
+<!-- StatusButton (new, extracted from TableGroup's status menu) -->
+<script type="text/x-template" id="status-button">
+<v-menu>
+    <template #activator="{ props: menuProps }">
+        <button v-bind="menuProps" type="button" class="status-ring flex-shrink-0" :style="{ color: color(task.status) }" :aria-label="`Status: ${task.status}. Change status of ${task.name}`" data-testid="status-button" @click.stop>
+            <v-icon size="20">{{ icon(task.status) }}</v-icon>
+        </button>
+    </template>
+    <v-list min-width="200" density="compact">
+        <v-list-item v-for="s in statuses" :key="s.name" :active="s.name === task.status" @click="task.status = s.name">
+            <template #prepend><v-icon size="18" :style="{ color: s.color }" class="mr-2">{{ icon(s.name) }}</v-icon></template>
+            <v-list-item-title>{{ s.name }}</v-list-item-title>
+        </v-list-item>
+    </v-list>
+</v-menu>
+</script>
+
+<script type="text/x-template" id="table-view">
+<div class="status-table">
+    <section v-for="g in groups" :key="g.status.name" class="group" data-testid="table-group" :data-status="g.status.name">
+        <div class="group__header">
+            <v-btn icon="mdi-menu-down" variant="text" size="32" :aria-label="`Collapse ${g.status.name}`"></v-btn>
+            <span class="status-pill" :style="{ background: g.status.color, color: '#fff' }"><v-icon size="15">{{ icon(g.status.name) }}</v-icon> {{ g.status.name }}</span>
+            <span class="group__count" data-testid="table-group-count">{{ g.nodes.length }}</span>
+        </div>
+        <table class="group__table">
+            <tbody>
+                <tr v-for="r in rows(g.nodes)" :key="r.key" class="row" tabindex="0">
+                    <template v-if="r.more">
+                        <td class="col-status" :class="{ 'col-status--gutter': gutter }"></td>
+                        <td :colspan="$vuetify.display.mdAndUp ? 2 : 1" class="text-caption text-medium-emphasis">{{ r.more }}</td>
+                    </template>
+                    <template v-else>
+                        <td class="col-status" :class="{ 'col-status--gutter': gutter }">
+                            <div v-if="r.depth === 0" class="d-flex">
+                                <subtask-toggle v-if="r.total" :task="r.task" :open="isOpen(r.task)" @toggle="toggle(r.task)"></subtask-toggle>
+                                <div v-else-if="gutter" style="width: 32px"></div>
+                                <status-button :task="r.task"></status-button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-center ga-2 min-w-0" :style="{ paddingInlineStart: r.depth > 1 ? '32px' : undefined }">
+                                <subtask-toggle v-if="r.depth && r.total" class="ms-n10" :task="r.task" :open="isOpen(r.task)" @toggle="toggle(r.task)"></subtask-toggle>
+                                <status-button v-if="r.depth" :task="r.task"></status-button>
+                                <span class="row__name" data-testid="todo-title">{{ r.task.name }}</span>
+                                <span v-if="r.total" class="text-caption text-medium-emphasis flex-shrink-0" :aria-label="`${r.done} of ${r.total} subtasks done`" data-testid="subtasks-count">{{ r.done }}/{{ r.total }}</span>
+                                <span v-if="r.from" class="text-caption text-medium-emphasis text-truncate" style="min-width: 40px" data-testid="parent-name">in {{ r.from }}</span>
+                            </div>
+                        </td>
+                        <td v-if="$vuetify.display.mdAndUp" class="col-due" :class="r.task.overdue ? 'text-error' : 'text-medium-emphasis'">{{ r.task.due }}</td>
+                    </template>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+</script>
+
+<script type="text/x-template" id="subtask-toggle">
+<v-btn :icon="open ? 'mdi-menu-down' : 'mdi-menu-right'" variant="text" size="32" class="flex-shrink-0" :aria-expanded="open" :aria-label="`${open ? 'Hide' : 'Show'} subtasks of ${task.name}`" data-testid="subtasks-toggle" @click.stop="$emit('toggle')"></v-btn>
+</script>
+
+<script type="text/x-template" id="board-view">
+<div class="board">
+    <section v-for="g in groups" :key="g.status.name" class="lane" :style="{ '--lane-accent': g.status.color }" :aria-label="g.status.name" data-testid="board-column" :data-status="g.status.name">
+        <div class="lane__header">
+            <span class="status-pill" :style="{ background: g.status.color, color: '#fff' }"><v-icon size="15">{{ icon(g.status.name) }}</v-icon> {{ g.status.name }}</span>
+            <span class="lane__count" data-testid="board-column-count">{{ g.nodes.length }}</span>
+        </div>
+        <div class="lane__body d-flex flex-column ga-2">
+            <div v-for="r in g.nodes.map((n) => describe(n, 0))" :key="r.key" class="card todo-card" :class="{ 'card--closed': closed(r.task) }" role="link" tabindex="0">
+                <button type="button" class="card__status" :aria-label="`Close ${r.task.name}`"><v-icon size="20">{{ icon(r.task.status) }}</v-icon></button>
+                <div class="card__body">
+                    <div>
+                        <div v-if="r.from" class="text-caption text-medium-emphasis text-truncate" data-testid="parent-name">in {{ r.from }}</div>
+                        <div class="card__title">{{ r.task.name }}</div>
+                    </div>
+                    <div v-if="r.task.due || r.total" class="d-flex flex-wrap align-center ga-2">
+                        <span v-if="r.task.due" class="d-inline-flex align-center ga-1 text-caption font-weight-medium" :class="r.task.overdue ? 'text-error' : 'text-medium-emphasis'"><v-icon size="13">{{ r.task.overdue ? 'mdi-calendar-alert' : 'mdi-calendar-blank-outline' }}</v-icon> {{ r.task.due }}</span>
+                        <v-btn v-if="r.total" size="small" variant="text" density="comfortable" class="px-1 ms-n1 text-medium-emphasis" prepend-icon="mdi-checkbox-multiple-blank-outline" :append-icon="isOpen(r.task) ? 'mdi-menu-up' : 'mdi-menu-down'"
+                            :aria-expanded="isOpen(r.task)" :aria-label="`${isOpen(r.task) ? 'Hide' : 'Show'} subtasks of ${r.task.name}, ${r.done} of ${r.total} done`" data-testid="subtasks-toggle" @click.stop="toggle(r.task)">{{ r.done }}/{{ r.total }}</v-btn>
+                    </div>
+                    <v-expand-transition>
+                        <div v-if="r.total && isOpen(r.task)" role="group" :aria-label="`Subtasks of ${r.task.name}`" class="ms-n8">
+                            <v-divider class="mb-1"></v-divider>
+                            <div v-for="c in rows([r.node], 0, true).slice(1)" :key="c.key" class="d-flex align-center ga-1" :style="{ paddingInlineStart: c.depth > 1 ? '20px' : undefined }">
+                                <div v-if="c.more" class="text-caption text-medium-emphasis ps-9 py-1">{{ c.more }}</div>
+                                <template v-else>
+                                    <status-button :task="c.task"></status-button>
+                                    <button type="button" class="flex-grow-1 text-start text-body-2 text-truncate" :class="{ 'opacity-60': closed(c.task) }">{{ c.task.name }}</button>
+                                    <span v-if="c.task.due" class="text-caption flex-shrink-0" :class="c.task.overdue ? 'text-error' : 'text-medium-emphasis'">{{ c.task.due }}</span>
+                                </template>
+                            </div>
+                        </div>
+                    </v-expand-transition>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vuetify@3.10.8/dist/vuetify.min.js"></script>
+<script>
+// Copied from config/vuetify.ts by new-mockup.mjs. Change colours there, not here.
+const theme = {"themes":{"light":{"colors":{"primary":"#005ac2","primary-darken-1":"#004eaa","primary-container":"#dce8ff","on-primary-container":"#004eaa","secondary":"#506076","secondary-darken-1":"#3f4d60","background":"#f7f9fb","on-background":"#2a3439","surface":"#ffffff","surface-light":"#f0f4f7","on-surface":"#2a3439","error":"#ba1b24","success":"#2f8a5e","warning":"#e07b1f"},"variables":{"border-color":"#717c82","border-opacity":0.16}},"dark":{"colors":{"primary":"#FFFFFF","secondary":"#000000","surface":"#000000","background":"#000000","surface-variant":"#1E1E1E","on-surface":"#FFFFFF","on-background":"#FFFFFF"}}}};
+const defaults = {"VAppBar":{"elevation":0},"VSheet":{"elevation":10,"width":300,"class":"pa-4"},"VBtn":{"rounded":"lg","elevation":0,"variant":"plain","ripple":false},"VTextField":{"rounded":"lg","variant":"outlined","density":"compact","hideDetails":"auto"},"VCheckbox":{"rounded":"lg","hideDetails":"auto"},"VTextarea":{"rounded":"lg","variant":"outlined"},"VMenu":{},"VCard":{"rounded":"lg","ripple":false},"VFab":{"rounded":"lg"},"VSelect":{"rounded":"lg","hideDetails":true}};
+
+const STATUSES = [{ name: 'Open', color: '#87909e' }, { name: 'In Progress', color: '#e07b1f' }, { name: 'Closed', color: '#2f8a5e' }];
+const icon = (n) => (n === 'Closed' ? 'mdi-check-circle' : n === 'In Progress' ? 'mdi-circle-half-full' : 'mdi-circle-outline');
+const closed = (t) => t.status === 'Closed';
+
+// The nesting rule, for each option.
+// family: a subtask stays with its parent, unless the parent is closed and it isn't.
+// status: a subtask stays with its parent only while both have the same status.
+function tree(tasks, rule) {
+    const byId = new Map(tasks.map((t) => [t.id, t]));
+    const nests = (t) => {
+        const p = byId.get(t.parentId);
+        if (!p) return false;
+        return rule === 'family' ? closed(t) || !closed(p) : t.status === p.status;
+    };
+    const build = (t) => {
+        const all = tasks.filter((c) => c.parentId === t.id);
+        return { task: t, all, children: all.filter(nests).map(build), from: byId.get(t.parentId)?.name };
+    };
+    return tasks.filter((t) => !nests(t)).map(build);
+}
+
+const view = {
+    props: { tasks: Array, rule: { type: String, default: 'family' }, expanded: { type: Array, default: () => [] } },
+    data() { return { open: [...this.expanded] }; },
+    computed: {
+        nodes() { return tree(this.tasks, this.rule); },
+        groups() { return STATUSES.map((status) => ({ status, nodes: this.nodes.filter((n) => n.task.status === status.name) })); },
+        gutter() { return this.nodes.some((n) => n.all.length); },
+    },
+    methods: {
+        icon, closed,
+        isOpen(t) { return this.open.includes(t.id); },
+        toggle(t) { this.open = this.isOpen(t) ? this.open.filter((i) => i !== t.id) : [...this.open, t.id]; },
+        describe(node, depth) {
+            return { key: node.task.id, node, task: node.task, depth, total: node.all.length, done: node.all.filter(closed).length, from: depth ? '' : node.from };
+        },
+        rows(nodes, depth = 0, all = false) {
+            return nodes.flatMap((n) => {
+                const row = this.describe(n, depth);
+                if (!(all || this.isOpen(n.task)) || !n.all.length) return [row];
+                const elsewhere = n.all.filter((t) => !n.children.some((c) => c.task === t));
+                const more = STATUSES.map((s) => [elsewhere.filter((t) => t.status === s.name).length, s.name]).filter(([c]) => c).map(([c, s]) => `${c} in ${s}`).join(', ');
+                return [row, ...this.rows(n.children, depth + 1, all), ...(more ? [{ key: `m${n.task.id}`, more, depth: depth + 1 }] : [])];
+            });
+        },
+    },
+};
+const TableView = { ...view, template: '#table-view' };
+const BoardView = { ...view, template: '#board-view' };
+const SubtaskToggle = { template: '#subtask-toggle', props: { task: Object, open: Boolean }, emits: ['toggle'] };
+const StatusButton = { template: '#status-button', props: { task: Object }, data: () => ({ statuses: STATUSES }), methods: { icon, color: (n) => STATUSES.find((s) => s.name === n)?.color } };
+
+const list = () => Vue.reactive([
+    { id: 1, name: 'Move house', status: 'In Progress', due: '30 Jan' },
+    { id: 2, parentId: 1, name: 'Book the van', status: 'Open', due: '2d ago', overdue: true },
+    { id: 3, parentId: 1, name: 'Pack the kitchen', status: 'Open' },
+    { id: 4, parentId: 1, name: 'Tell the energy company', status: 'Closed' },
+    { id: 5, name: 'Renew passport', status: 'Open', due: 'Today' },
+    { id: 6, parentId: 5, name: 'Fill in the form', status: 'In Progress' },
+    { id: 7, name: 'Buy groceries', status: 'Open' },
+    { id: 8, name: 'Plan the summer trip', status: 'Closed' },
+    { id: 9, parentId: 8, name: 'Send Sam the photos', status: 'Open' },
+]);
+const deep = () => Vue.reactive([
+    { id: 1, name: 'Prepare everything for the house move at the end of January', status: 'Open', due: '30 Jan' },
+    { id: 2, parentId: 1, name: 'Sort out the contracts with the energy and water companies', status: 'Open' },
+    { id: 3, parentId: 2, name: 'Find the account numbers for both addresses', status: 'Open' },
+]);
+const plain = () => Vue.reactive([{ id: 1, name: 'Buy groceries', status: 'Open', due: 'Today' }]);
+
+// The status circles work: change one to see where a task goes under each rule.
+const states = [
+    { name: 'Table 1: families stay together (chosen)', note: 'Subtasks sit under their parent whatever their status. Only an open subtask of a closed parent moves out.', component: 'TableView', props: { tasks: list(), expanded: [1] } },
+    { name: 'Table 2: status decides', note: 'A subtask leaves its parent when their statuses differ. Every group is exact, but a started project scatters again.', component: 'TableView', props: { tasks: list(), rule: 'status', expanded: [1] } },
+    { name: 'Board 1: families stay together (chosen)', note: 'Subtasks are a checklist inside the card.', component: 'BoardView', props: { tasks: list(), expanded: [1] } },
+    { name: 'Board 2: status decides', note: 'Subtasks with another status get their own card, which can be dragged.', component: 'BoardView', props: { tasks: list(), rule: 'status', expanded: [1] } },
+    { name: 'Table: deep nesting and long names', note: 'Indent stops growing after two levels.', component: 'TableView', props: { tasks: deep(), expanded: [1, 2] } },
+    { name: 'Board: deep nesting and long names', note: 'Deeper subtasks are listed too.', component: 'BoardView', props: { tasks: deep(), expanded: [1] } },
+    { name: 'Table: no subtasks', note: 'No arrow column, as today.', component: 'TableView', props: { tasks: plain() } },
+];
+
+const params = new URLSearchParams(location.search);
+const vuetify = Vuetify.createVuetify({
+    defaults,
+    theme: { ...theme, defaultTheme: params.get('theme') === 'dark' ? 'dark' : 'light' },
+});
+const app = Vue.createApp({
+    template: '#page',
+    data: () => ({ states }),
+    methods: {
+        switchTheme() {
+            const name = vuetify.theme.global.name;
+            name.value = name.value === 'dark' ? 'light' : 'dark';
+        },
+    },
+});
+app.component('TableView', TableView).component('BoardView', BoardView).component('StatusButton', StatusButton).component('SubtaskToggle', SubtaskToggle);
+app.use(vuetify).mount('#app');
+</script>
+</body>
+</html>

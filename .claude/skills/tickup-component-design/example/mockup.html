@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expandable subtasks in the list view</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vuetify@3.10.8/dist/vuetify.min.css">
+<style>
+/* From app/components/List/Row.vue */
+.task-row { cursor: pointer; transition: background 0.1s; }
+.task-row:hover { background: rgba(var(--v-theme-secondary), 0.06); }
+.task-row:hover .task-chevron { opacity: 1; }
+.task-row--selected { background: rgb(var(--v-theme-primary-container)); }
+.task-check { width: 18px; height: 18px; border-radius: 4px; background: transparent; cursor: pointer; padding: 0; }
+.task-name { font-size: 0.9375rem; }
+.task-chevron { opacity: 0; transition: opacity 0.1s; }
+
+/* From app/components/List/Simple.vue, with its `background: white` replaced by the theme surface */
+.todo-card { background: rgb(var(--v-theme-surface)); border: 1px solid rgba(var(--v-border-color), 0.18); border-radius: 14px; box-shadow: 0 8px 32px rgba(var(--v-theme-on-surface), 0.06); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- The page around the component. Add ?theme=dark to the URL for dark mode, and
+     resize the window for the phone layout: breakpoints follow the window. -->
+<script type="text/x-template" id="page">
+<v-app>
+    <v-main>
+        <div class="mx-auto pa-2 pa-md-6" style="max-width: 900px">
+            <div class="d-flex align-center mb-4">
+                <h1 class="text-h6 font-weight-bold flex-grow-1">Expandable subtasks in the list view</h1>
+                <v-btn variant="text" icon="mdi-theme-light-dark" aria-label="Switch theme" @click="switchTheme"></v-btn>
+            </div>
+            <section v-for="s in states" :key="s.name" class="mb-8" :data-state="s.name">
+                <h2 class="text-subtitle-1 font-weight-bold">{{ s.name }}</h2>
+                <p class="text-body-2 text-medium-emphasis mb-2">{{ s.note }}</p>
+                <component :is="s.component" v-bind="s.props"></component>
+            </section>
+        </div>
+    </v-main>
+</v-app>
+</script>
+
+<!-- ListRow: the template of app/components/List/Row.vue plus a `prepend` slot and a `meta` slot. -->
+<script type="text/x-template" id="list-row">
+<div class="task-row d-flex align-center ga-3 px-4 py-3 rounded-lg" :class="{ 'task-row--selected': task.selected }">
+    <slot name="prepend"></slot>
+    <button class="task-check d-flex align-center justify-center flex-shrink-0" :style="{ border: `2px solid ${task.closed ? '#2f8a5e' : '#87909e'}` }" :aria-label="`${task.closed ? 'Reopen' : 'Close'} ${task.name}`"></button>
+    <button type="button" class="flex-grow-1 text-start text-truncate text-body-2 font-weight-medium task-name" data-testid="todo-title">{{ task.name }}</button>
+    <slot name="meta"></slot>
+    <div class="d-flex align-center ga-1">
+        <v-icon v-if="task.priority" size="14" color="error" icon="mdi-flag" style="margin-top: -2px"></v-icon>
+    </div>
+    <span class="d-inline-flex align-center ga-1 text-caption font-weight-medium flex-shrink-0" :class="task.overdue ? 'text-error' : 'text-disabled'">
+        <div class="text-no-wrap" style="width: 70px"><v-icon size="13">{{ task.overdue ? 'mdi-calendar-alert' : 'mdi-calendar-blank-outline' }}</v-icon> {{ task.due }}</div>
+    </span>
+    <v-icon class="task-chevron flex-shrink-0 d-none d-sm-inline-flex" size="18" color="medium-emphasis">mdi-chevron-right</v-icon>
+</div>
+</script>
+
+<!-- ListTreeRow (new): a ListRow with its subtasks underneath. -->
+<script type="text/x-template" id="list-tree-row">
+<div :style="{ paddingInlineStart: depth === 1 || depth === 2 ? '30px' : undefined }">
+    <list-row :task="node.task" :class="{ 'opacity-60': node.task.closed }">
+        <template v-if="placement === 'leading' && gutter" #prepend>
+            <v-btn v-if="node.children.length" :icon="open ? 'mdi-menu-down' : 'mdi-menu-right'" variant="text" size="32" class="my-n2 ms-n2 flex-shrink-0"
+                :aria-expanded="open" :aria-controls="`subtasks-${node.task.id}`" :aria-label="label" data-testid="subtasks-toggle" @click.stop="open = !open"></v-btn>
+            <div v-else class="ms-n2 flex-shrink-0" style="width: 32px"></div>
+        </template>
+        <template v-if="node.children.length" #meta>
+            <span v-if="placement === 'leading'" class="text-caption text-medium-emphasis flex-shrink-0" :aria-label="`${done} of ${node.children.length} subtasks done`" data-testid="subtasks-count">{{ done }}/{{ node.children.length }}</span>
+            <v-btn v-else size="small" variant="tonal" density="comfortable" class="my-n2 flex-shrink-0" :append-icon="open ? 'mdi-menu-up' : 'mdi-menu-down'"
+                :aria-expanded="open" :aria-label="label" @click.stop="open = !open">{{ done }}/{{ node.children.length }}</v-btn>
+        </template>
+    </list-row>
+    <v-expand-transition>
+        <div v-if="open && node.children.length" :id="`subtasks-${node.task.id}`" role="group" :aria-label="`Subtasks of ${node.task.name}`">
+            <list-tree-row v-for="c in node.children" :key="c.task.id" :node="c" :depth="depth + 1" :gutter="gutter" :placement="placement"></list-tree-row>
+        </div>
+    </v-expand-transition>
+</div>
+</script>
+
+<script type="text/x-template" id="list-card">
+<div class="todo-card pa-2"><list-tree-row v-for="n in nodes" :key="n.task.id" :node="n" :gutter="gutter" :placement="placement"></list-tree-row></div>
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vuetify@3.10.8/dist/vuetify.min.js"></script>
+<script>
+// Copied from config/vuetify.ts by new-mockup.mjs. Change colours there, not here.
+const theme = {"themes":{"light":{"colors":{"primary":"#005ac2","primary-darken-1":"#004eaa","primary-container":"#dce8ff","on-primary-container":"#004eaa","secondary":"#506076","secondary-darken-1":"#3f4d60","background":"#f7f9fb","on-background":"#2a3439","surface":"#ffffff","surface-light":"#f0f4f7","on-surface":"#2a3439","error":"#ba1b24","success":"#2f8a5e","warning":"#e07b1f"},"variables":{"border-color":"#717c82","border-opacity":0.16}},"dark":{"colors":{"primary":"#FFFFFF","secondary":"#000000","surface":"#000000","background":"#000000","surface-variant":"#1E1E1E","on-surface":"#FFFFFF","on-background":"#FFFFFF"}}}};
+const defaults = {"VAppBar":{"elevation":0},"VSheet":{"elevation":10,"width":300,"class":"pa-4"},"VBtn":{"rounded":"lg","elevation":0,"variant":"plain","ripple":false},"VTextField":{"rounded":"lg","variant":"outlined","density":"compact","hideDetails":"auto"},"VCheckbox":{"rounded":"lg","hideDetails":"auto"},"VTextarea":{"rounded":"lg","variant":"outlined"},"VMenu":{},"VCard":{"rounded":"lg","ripple":false},"VFab":{"rounded":"lg"},"VSelect":{"rounded":"lg","hideDetails":true}};
+
+const ListRow = { template: '#list-row', props: { task: Object } };
+const ListTreeRow = {
+    template: '#list-tree-row',
+    props: { node: Object, depth: { type: Number, default: 0 }, gutter: Boolean, placement: String },
+    data() { return { open: !!this.node.task.expanded }; },
+    computed: {
+        done() { return this.node.children.filter((c) => c.task.closed).length; },
+        label() { return `${this.open ? 'Hide' : 'Show'} subtasks of ${this.node.task.name}`; },
+    },
+};
+const ListCard = {
+    template: '#list-card',
+    props: { nodes: Array, placement: { type: String, default: 'leading' } },
+    computed: { gutter() { return this.nodes.some((n) => n.children.length); } },
+};
+
+let id = 0;
+const t = (name, extra = {}, children = []) => ({ task: { id: ++id, name, ...extra }, children });
+const passport = (extra) => t('Renew passport', { due: 'Today', ...extra }, [
+    t('Get photos taken', { closed: true }),
+    t('Fill in the form', { due: 'Tomorrow' }),
+    t('Post the old passport', { due: '3d ago', overdue: true }),
+]);
+
+// One entry per state in the design.
+const states = [
+    { name: 'Option A: toggle before the checkbox (chosen)', note: 'Collapsed by default. Same icon and position as the Table view groups.', component: 'ListCard',
+        props: { nodes: [passport(), t('Buy groceries', { due: 'Today' }), t('Plan the kitchen refit', { priority: true }, [t('Measure the room')])] } },
+    { name: 'Option B: count button after the name', note: 'No gutter, but the arrow sits next to the due date and the hover arrow.', component: 'ListCard',
+        props: { placement: 'trailing', nodes: [passport(), t('Buy groceries', { due: 'Today' }), t('Plan the kitchen refit', { priority: true }, [t('Measure the room')])] } },
+    { name: 'Expanded', note: 'Closed subtasks stay under their open parent, faded.', component: 'ListCard',
+        props: { nodes: [passport({ expanded: true }), t('Buy groceries', { due: 'Today' })] } },
+    { name: 'Selected subtask', note: 'The side panel is open on a subtask.', component: 'ListCard',
+        props: { nodes: [t('Renew passport', { expanded: true }, [t('Get photos taken', { selected: true }), t('Fill in the form')])] } },
+    { name: 'Deep nesting and long names', note: 'Indent stops growing after two levels. Names truncate, counts and dates never do.', component: 'ListCard',
+        props: { nodes: [t('Prepare everything for the house move at the end of January', { expanded: true, priority: true, due: '30 Jan' }, [
+            t('Sort out the contracts with the energy and water companies', { expanded: true }, [
+                t('Find the account numbers for both addresses', { expanded: true }, [t('Look in the blue folder')])])])] } },
+    { name: 'No subtasks in the list', note: 'No gutter: the list looks exactly as it does today.', component: 'ListCard',
+        props: { nodes: [t('Buy groceries', { due: 'Today' }), t('Email landlord')] } },
+];
+
+const params = new URLSearchParams(location.search);
+const vuetify = Vuetify.createVuetify({
+    defaults,
+    theme: { ...theme, defaultTheme: params.get('theme') === 'dark' ? 'dark' : 'light' },
+});
+const app = Vue.createApp({
+    template: '#page',
+    data: () => ({ states }),
+    methods: {
+        switchTheme() {
+            const name = vuetify.theme.global.name;
+            name.value = name.value === 'dark' ? 'light' : 'dark';
+        },
+    },
+});
+app.component('ListRow', ListRow).component('ListTreeRow', ListTreeRow).component('ListCard', ListCard);
+app.use(vuetify).mount('#app');
+</script>
+</body>
+</html>
