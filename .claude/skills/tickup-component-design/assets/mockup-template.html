@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vuetify@__VUETIFY_VERSION__/dist/vuetify.min.css">
+<style>
+/* Copy the scoped CSS of the real components you are extending here, then add yours. */
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- The page around the component. Add ?theme=dark to the URL for dark mode, and
+     resize the window for the phone layout: breakpoints follow the window. -->
+<script type="text/x-template" id="page">
+<v-app>
+    <v-main>
+        <div class="mx-auto pa-2 pa-md-6" style="max-width: 900px">
+            <div class="d-flex align-center mb-4">
+                <h1 class="text-h6 font-weight-bold flex-grow-1">__TITLE__</h1>
+                <v-btn variant="text" icon="mdi-theme-light-dark" aria-label="Switch theme" @click="switchTheme"></v-btn>
+            </div>
+            <section v-for="s in states" :key="s.name" class="mb-8" :data-state="s.name">
+                <h2 class="text-subtitle-1 font-weight-bold">{{ s.name }}</h2>
+                <p class="text-body-2 text-medium-emphasis mb-2">{{ s.note }}</p>
+                <component :is="s.component" v-bind="s.props"></component>
+            </section>
+        </div>
+    </v-main>
+</v-app>
+</script>
+
+<!-- One template per component. Write it as it would appear in the .vue file. -->
+<script type="text/x-template" id="example-component">
+<v-card variant="flat" border class="pa-4">{{ text }}</v-card>
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vuetify@__VUETIFY_VERSION__/dist/vuetify.min.js"></script>
+<script>
+// Copied from config/vuetify.ts by new-mockup.mjs. Change colours there, not here.
+const theme = __THEME__;
+const defaults = __DEFAULTS__;
+
+const ExampleComponent = { template: '#example-component', props: { text: String } };
+
+// One entry per state in the design: default, empty, long text, closed, selected...
+const states = [
+    { name: 'Default', note: 'What this state shows.', component: 'ExampleComponent', props: { text: 'Replace me' } },
+];
+
+const params = new URLSearchParams(location.search);
+const vuetify = Vuetify.createVuetify({
+    defaults,
+    theme: { ...theme, defaultTheme: params.get('theme') === 'dark' ? 'dark' : 'light' },
+});
+const app = Vue.createApp({
+    template: '#page',
+    data: () => ({ states }),
+    methods: {
+        switchTheme() {
+            const name = vuetify.theme.global.name;
+            name.value = name.value === 'dark' ? 'light' : 'dark';
+        },
+    },
+});
+app.component('ExampleComponent', ExampleComponent);
+app.use(vuetify).mount('#app');
+</script>
+</body>
+</html>
