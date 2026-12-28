@@ -69,6 +69,10 @@ export default defineNuxtConfig({
                 clientSecret: process.env.VERCEL_INTEGRATION_CLIENT_SECRET,
                 redirectUri: process.env.VERCEL_INTEGRATION_REDIRECT_URI,
             },
+            previewLogin: {
+                secret: process.env.PREVIEW_LOGIN_SECRET,
+                adminUserId: process.env.ADMIN_USER_ID,
+            },
         },
 
         public: {
