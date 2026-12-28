@@ -52,6 +52,24 @@ describe('create_todo MCP tool', () => {
         expect(todo.id).toBeDefined();
     });
 
+    mcpTest('should default status to Open when not given', async ({ client }) => {
+        const result = await client.callTool({
+            name: 'create_todo',
+            arguments: { name: 'Todo without status' },
+        });
+
+        expect(firstItem(result).status).toBe('Open');
+    });
+
+    mcpTest('should keep the given status', async ({ client }) => {
+        const result = await client.callTool({
+            name: 'create_todo',
+            arguments: { name: 'Todo with status', status: 'In Progress' },
+        });
+
+        expect(firstItem(result).status).toBe('In Progress');
+    });
+
     mcpTest('should create todo with description field', async ({ client }) => {
         const result = await client.callTool({
             name: 'create_todo',

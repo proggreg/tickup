@@ -11,7 +11,7 @@ export default defineMcpTool({
         list_id: z.string().optional().describe('List ID to add the todo to'),
         parent_id: z.string().optional().describe('Parent todo ID (creates a subtask)'),
         description: z.string().optional(),
-        status: z.string().optional(),
+        status: z.string().optional().describe('Todo status. Defaults to Open.'),
         priority: z.string().optional(),
         start_date: z.string().optional().describe('When work on the todo begins (ISO 8601)'),
         due_date: z.string().optional().describe('Due date (ISO 8601)'),

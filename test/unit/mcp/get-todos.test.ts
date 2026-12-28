@@ -41,7 +41,7 @@ describe('get_todos MCP tool', () => {
             expect(found).toMatchObject({
                 id: expect.anything(),
                 name,
-                status: null,
+                status: 'Open',
                 dueDate: expect.any(String),
             });
         },
@@ -172,7 +172,7 @@ describe('get_todos MCP tool', () => {
             expect(found).toMatchObject({
                 id: expect.anything(),
                 name,
-                status: null,
+                status: 'Open',
             });
         },
     );
